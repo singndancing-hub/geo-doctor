@@ -16,4 +16,4 @@ COPY . .
 
 # 실제 API 키는 이미지에 넣지 말고 실행 시 환경변수로 전달하세요: -e GENRANK_API_KEY=...
 EXPOSE 8000
-CMD ["gunicorn", "--bind", "0.0.0.0:8000", "--workers", "2", "--threads", "4", "--timeout", "60", "app:app"]
+CMD ["sh", "-c", "gunicorn --bind 0.0.0.0:${PORT:-8000} --workers 2 --threads 4 --timeout 60 app:app"]
