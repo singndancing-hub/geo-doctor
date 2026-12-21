@@ -1,0 +1,948 @@
+{
+  "schemaVersion": "geo-doctor-1",
+  "source": "GenRank.com",
+  "language": "ko",
+  "weekStart": "2026-12-20",
+  "weekLabel": "2026-52",
+  "methodologyVersion": "v7.2",
+  "generatedAt": "2026-12-21T15:30:00+09:00",
+  "isExample": true,
+  "dataOrigin": "public-web-2026-52",
+  "region": {
+    "id": "seoul-seocho",
+    "slug": "seoul-seocho",
+    "nameKo": "서초구",
+    "fullName": "서울 서초구",
+    "level": "sigungu",
+    "parentId": "seoul"
+  },
+  "category": {
+    "key": "services-health-dental",
+    "nameKo": "치과",
+    "questions": 5,
+    "regionalQuestions": 73,
+    "brands": 216
+  },
+  "question": {
+    "slug": "services-health-dental--seoul-seocho",
+    "text": "서초 치과 추천해 줘",
+    "intent": "best",
+    "topic": "치과",
+    "gate": {
+      "published": true,
+      "entities": 71,
+      "modelsAgreeing": 5,
+      "weeks": 8
+    }
+  },
+  "districtTotal": 71,
+  "surfaces": [
+    {
+      "modelId": "openai/gpt-6-luna",
+      "name": "ChatGPT",
+      "shortName": "ChatGPT",
+      "provider": "OpenAI",
+      "weight": 0.18,
+      "displayOrder": 1
+    },
+    {
+      "modelId": "naver-ai-briefing",
+      "name": "네이버 AI 브리핑",
+      "shortName": "AI 브리핑",
+      "provider": "NAVER",
+      "weight": 0.33,
+      "displayOrder": 2
+    },
+    {
+      "modelId": "anthropic/claude-haiku-5.5",
+      "name": "Claude",
+      "shortName": "Claude",
+      "provider": "Anthropic",
+      "weight": 0.13,
+      "displayOrder": 3
+    },
+    {
+      "modelId": "google/gemini-3.5-flash-lite",
+      "name": "Gemini",
+      "shortName": "Gemini",
+      "provider": "Google",
+      "weight": 0.12,
+      "displayOrder": 4
+    },
+    {
+      "modelId": "google/ai-overview",
+      "name": "구글 AI 개요",
+      "shortName": "AI 개요",
+      "provider": "Google",
+      "weight": 0.13,
+      "displayOrder": 5
+    },
+    {
+      "modelId": "naver-ai-tab",
+      "name": "네이버 AI탭",
+      "shortName": "AI 탭",
+      "provider": "NAVER",
+      "weight": 0.11,
+      "displayOrder": 6
+    }
+  ],
+  "rankings": [
+    {
+      "id": "ys-goodday",
+      "name": "연세굿데이치과 양재점",
+      "rank": 1,
+      "score": 39.5,
+      "mentions4w": 10,
+      "previousRank": 1
+    },
+    {
+      "id": "gangnam-reong",
+      "name": "강남레옹치과의원",
+      "rank": 2,
+      "score": 31.0,
+      "mentions4w": 10,
+      "previousRank": 3
+    },
+    {
+      "id": "seoul-top",
+      "name": "서울탑치과병원",
+      "rank": 3,
+      "score": 21.3,
+      "mentions4w": 9,
+      "previousRank": 6
+    },
+    {
+      "id": "banpo-i",
+      "name": "반포이치과의원",
+      "rank": 4,
+      "score": 19.8,
+      "mentions4w": 5,
+      "previousRank": 2
+    },
+    {
+      "id": "gangnam-moa",
+      "name": "강남모아치과의원",
+      "rank": 5,
+      "score": 18.5,
+      "mentions4w": 5,
+      "previousRank": 4
+    },
+    {
+      "id": "young-aging",
+      "name": "젊어지는치과의원",
+      "rank": 6,
+      "score": 14.5,
+      "mentions4w": 3,
+      "previousRank": 17
+    },
+    {
+      "id": "goreuda",
+      "name": "고르다치과의원 강남점",
+      "rank": 7,
+      "score": 13.3,
+      "mentions4w": 5,
+      "previousRank": 7
+    },
+    {
+      "id": "sae-i",
+      "name": "새이치과교정과치과의원",
+      "rank": 8,
+      "score": 13.1,
+      "mentions4w": 6,
+      "previousRank": 10
+    },
+    {
+      "id": "gaya",
+      "name": "가야치과병원",
+      "rank": 9,
+      "score": 12.6,
+      "mentions4w": 4,
+      "previousRank": 5
+    },
+    {
+      "id": "haru-implant",
+      "name": "하루플란트치과의원",
+      "rank": 10,
+      "score": 10.7,
+      "mentions4w": 5,
+      "previousRank": 8
+    },
+    {
+      "id": "seoul-lima",
+      "name": "서울리마치과의원",
+      "rank": 11,
+      "score": 10.4,
+      "mentions4w": 3,
+      "previousRank": null
+    },
+    {
+      "id": "81do-dental",
+      "name": "81도치과교정과치과의원",
+      "rank": 12,
+      "score": 10.3,
+      "mentions4w": 4,
+      "previousRank": 9
+    }
+  ],
+  "historyWeeks": [
+    "2026-11-29",
+    "2026-12-06",
+    "2026-12-13",
+    "2026-12-20"
+  ],
+  "historyNames": {
+    "ys-goodday": "연세굿데이치과 양재점",
+    "gangnam-reong": "강남레옹치과의원",
+    "seoul-top": "서울탑치과병원",
+    "banpo-i": "반포이치과의원",
+    "gangnam-moa": "강남모아치과의원",
+    "young-aging": "젊어지는치과의원",
+    "goreuda": "고르다치과의원 강남점",
+    "sae-i": "새이치과교정과치과의원",
+    "gaya": "가야치과병원",
+    "haru-implant": "하루플란트치과의원",
+    "seoul-lima": "서울리마치과의원",
+    "81do-dental": "81도치과교정과치과의원"
+  },
+  "history": [
+    {
+      "weekStart": "2026-11-29",
+      "ranks": {
+        "ys-goodday": 6,
+        "gangnam-reong": 11,
+        "seoul-top": 3,
+        "banpo-i": 2,
+        "gangnam-moa": 7,
+        "young-aging": 50,
+        "goreuda": 18,
+        "sae-i": 8,
+        "gaya": 5,
+        "haru-implant": 26,
+        "81do-dental": 15
+      }
+    },
+    {
+      "weekStart": "2026-12-06",
+      "ranks": {
+        "ys-goodday": 1,
+        "gangnam-reong": 7,
+        "seoul-top": 5,
+        "banpo-i": 2,
+        "gangnam-moa": 4,
+        "young-aging": 27,
+        "goreuda": 21,
+        "sae-i": 10,
+        "gaya": 3,
+        "haru-implant": 15,
+        "81do-dental": 12
+      }
+    },
+    {
+      "weekStart": "2026-12-13",
+      "ranks": {
+        "ys-goodday": 1,
+        "gangnam-reong": 3,
+        "seoul-top": 6,
+        "banpo-i": 2,
+        "gangnam-moa": 4,
+        "young-aging": 17,
+        "goreuda": 7,
+        "sae-i": 10,
+        "gaya": 5,
+        "haru-implant": 8,
+        "81do-dental": 9
+      }
+    },
+    {
+      "weekStart": "2026-12-20",
+      "ranks": {
+        "ys-goodday": 1,
+        "gangnam-reong": 2,
+        "seoul-top": 3,
+        "banpo-i": 4,
+        "gangnam-moa": 5,
+        "young-aging": 6,
+        "goreuda": 7,
+        "sae-i": 8,
+        "gaya": 9,
+        "haru-implant": 10,
+        "81do-dental": 12
+      }
+    }
+  ],
+  "responses": [
+    {
+      "modelId": "naver-ai-briefing",
+      "status": "ok",
+      "weight": 0.33,
+      "entities": [
+        {
+          "id": "ys-goodday",
+          "slug": "ys-goodday",
+          "name": "연세굿데이치과 양재점",
+          "rank": 1
+        },
+        {
+          "id": "young-aging",
+          "slug": "young-aging",
+          "name": "젊어지는치과의원",
+          "rank": 2
+        },
+        {
+          "id": "seoul-lima",
+          "slug": "seoul-lima",
+          "name": "서울리마치과의원",
+          "rank": 3
+        },
+        {
+          "id": "gangnam-reong",
+          "slug": "gangnam-reong",
+          "name": "강남레옹치과의원",
+          "rank": 4
+        }
+      ],
+      "citations": [
+        {
+          "domain": "blog.naver.com",
+          "url": "https://blog.naver.com/",
+          "title": "방배동 치과 잘하는곳, 경험자들이 추천하는 기준",
+          "type": "portal"
+        },
+        {
+          "domain": "dentstat.com",
+          "url": "https://dentstat.com/best/region/seoul/seochogu/cavity",
+          "title": "서초구 충치치료 치과 추천 5곳",
+          "type": "specialty"
+        },
+        {
+          "domain": "dentstat.com",
+          "url": "https://dentstat.com/best/region/seoul/seochogu/cavity",
+          "title": "서초구 충치치료 치과 추천 5곳",
+          "type": "specialty"
+        }
+      ]
+    },
+    {
+      "modelId": "openai/gpt-6-luna",
+      "status": "ok",
+      "weight": 0.18,
+      "entities": [
+        {
+          "id": "seocho-l",
+          "slug": "seocho-l",
+          "name": "서초엘치과",
+          "rank": 1
+        },
+        {
+          "id": "js-dental",
+          "slug": "js-dental",
+          "name": "제이에스(JS)치과",
+          "rank": 2
+        },
+        {
+          "id": "seoul-top",
+          "slug": "seoul-top",
+          "name": "서울탑치과병원",
+          "rank": 3
+        }
+      ],
+      "citations": [
+        {
+          "domain": "seocholdent.com",
+          "url": "https://www.seocholdent.com/",
+          "title": "서초엘치과 - 내방역치과, 방배동 치과",
+          "type": "official"
+        },
+        {
+          "domain": "jsdent.quv.kr",
+          "url": "https://jsdent.quv.kr/",
+          "title": "제이에스치과 - 서초·남부터미널 임플란트/교정/라미네이트",
+          "type": "official"
+        },
+        {
+          "domain": "topimplant.co.kr",
+          "url": "https://topimplant.co.kr/",
+          "title": "서초·남부터미널 임플란트·교정",
+          "type": "official"
+        }
+      ]
+    },
+    {
+      "modelId": "anthropic/claude-haiku-5.5",
+      "status": "ok",
+      "weight": 0.13,
+      "entities": [
+        {
+          "id": "banpo-i",
+          "slug": "banpo-i",
+          "name": "반포이치과의원",
+          "rank": 1
+        },
+        {
+          "id": "maister",
+          "slug": "maister",
+          "name": "마이스터치과의원",
+          "rank": 2
+        },
+        {
+          "id": "gangnam-moa",
+          "slug": "gangnam-moa",
+          "name": "강남모아치과의원",
+          "rank": 3
+        },
+        {
+          "id": "washington",
+          "slug": "washington",
+          "name": "워싱턴치과교정과치과의원",
+          "rank": 4
+        },
+        {
+          "id": "sae-i",
+          "slug": "sae-i",
+          "name": "새이치과교정과치과의원",
+          "rank": 5
+        },
+        {
+          "id": "kimjiyeon",
+          "slug": "kimjiyeon",
+          "name": "김지연소아치과치과의원",
+          "rank": 6
+        },
+        {
+          "id": "t-u",
+          "slug": "t-u",
+          "name": "티유치과의원",
+          "rank": 7
+        },
+        {
+          "id": "image",
+          "slug": "image",
+          "name": "이미지치과의원",
+          "rank": 8
+        },
+        {
+          "id": "yeonse-goodhand",
+          "slug": "yeonse-goodhand",
+          "name": "연세좋은손치과의원",
+          "rank": 10
+        },
+        {
+          "id": "naegok",
+          "slug": "naegok",
+          "name": "서울내곡치과의원",
+          "rank": 10
+        }
+      ],
+      "citations": [
+        {
+          "domain": "dentstat.com",
+          "url": "https://dentstat.com/",
+          "title": "서초구 치과교정과 추천",
+          "type": "specialty"
+        },
+        {
+          "domain": "dentstat.com",
+          "url": "https://dentstat.com/",
+          "title": "서초구 치과교정과 추천",
+          "type": "specialty"
+        },
+        {
+          "domain": "dentstat.com",
+          "url": "https://dentstat.com/",
+          "title": "서초구 치과교정과 추천",
+          "type": "specialty"
+        },
+        {
+          "domain": "my-doctor.io",
+          "url": "https://my-doctor.io/",
+          "title": "서초구 치과교정과 · 치과",
+          "type": "directory"
+        },
+        {
+          "domain": "my-doctor.io",
+          "url": "https://my-doctor.io/",
+          "title": "서초구 치과교정과 · 치과",
+          "type": "directory"
+        },
+        {
+          "domain": "my-doctor.io",
+          "url": "https://my-doctor.io/",
+          "title": "서초구 치과교정과 · 치과",
+          "type": "directory"
+        },
+        {
+          "domain": "my-doctor.io",
+          "url": "https://my-doctor.io/",
+          "title": "서초구 치과교정과 · 치과",
+          "type": "directory"
+        },
+        {
+          "domain": "my-doctor.io",
+          "url": "https://my-doctor.io/",
+          "title": "서초구 치과교정과 · 치과",
+          "type": "directory"
+        }
+      ]
+    },
+    {
+      "modelId": "google/ai-overview",
+      "status": "ok",
+      "weight": 0.13,
+      "entities": [
+        {
+          "id": "ys-goodday",
+          "slug": "ys-goodday",
+          "name": "연세굿데이치과 양재점",
+          "rank": 1
+        },
+        {
+          "id": "seoul-top",
+          "slug": "seoul-top",
+          "name": "서울탑치과병원",
+          "rank": 2
+        },
+        {
+          "id": "yangjae-implantia",
+          "slug": "yangjae-implantia",
+          "name": "양재 임플란티아치과의원",
+          "rank": 3
+        },
+        {
+          "id": "gangnam-reong",
+          "slug": "gangnam-reong",
+          "name": "강남레옹치과의원",
+          "rank": 4
+        },
+        {
+          "id": "lien",
+          "slug": "lien",
+          "name": "리엔장치과의원",
+          "rank": 5
+        },
+        {
+          "id": "washington-dental",
+          "slug": "washington-dental",
+          "name": "워싱턴치과",
+          "rank": 6
+        },
+        {
+          "id": "newen",
+          "slug": "newen",
+          "name": "뉴엔치과",
+          "rank": 7
+        },
+        {
+          "id": "seoul-js",
+          "slug": "seoul-js",
+          "name": "서울제이에스치과의원",
+          "rank": 8
+        }
+      ],
+      "citations": []
+    },
+    {
+      "modelId": "google/gemini-3.5-flash-lite",
+      "status": "ok",
+      "weight": 0.12,
+      "entities": [
+        {
+          "id": "ys-goodday",
+          "slug": "ys-goodday",
+          "name": "연세굿데이치과 양재점",
+          "rank": 1
+        },
+        {
+          "id": "gowoon",
+          "slug": "gowoon",
+          "name": "고운이치과의원",
+          "rank": 2
+        },
+        {
+          "id": "modoodoc",
+          "slug": "modoodoc",
+          "name": "모두닥",
+          "rank": 3
+        },
+        {
+          "id": "gangnam-unni",
+          "slug": "gangnam-unni",
+          "name": "강남언니",
+          "rank": 4
+        }
+      ],
+      "citations": [
+        {
+          "domain": "mediwelfare.net",
+          "url": "https://mediwelfare.net/",
+          "title": null,
+          "type": "other"
+        },
+        {
+          "domain": "gounsdental.com",
+          "url": "https://gounsdental.com/",
+          "title": "고운이치과의원",
+          "type": "official"
+        },
+        {
+          "domain": "modoodoc.com",
+          "url": "https://modoodoc.com/",
+          "title": "모두닥 서초구 치과",
+          "type": "directory"
+        },
+        {
+          "domain": "modoodoc.com",
+          "url": "https://modoodoc.com/",
+          "title": "모두닥 서초구 치과",
+          "type": "directory"
+        }
+      ]
+    },
+    {
+      "modelId": "naver-ai-tab",
+      "status": "ok",
+      "weight": 0.11,
+      "entities": [
+        {
+          "id": "lucent",
+          "slug": "lucent",
+          "name": "루센트치과의원 신논현",
+          "rank": 1
+        },
+        {
+          "id": "whitedream",
+          "slug": "whitedream",
+          "name": "화이트드림치과의원",
+          "rank": 2
+        },
+        {
+          "id": "goreuda",
+          "slug": "goreuda",
+          "name": "고르다치과의원 강남점",
+          "rank": 3
+        },
+        {
+          "id": "newen-gangnam",
+          "slug": "newen-gangnam",
+          "name": "뉴엔치과의원 강남본원",
+          "rank": 4
+        },
+        {
+          "id": "seoul-top",
+          "slug": "seoul-top",
+          "name": "서울탑치과병원",
+          "rank": 5
+        },
+        {
+          "id": "gangnam-reong",
+          "slug": "gangnam-reong",
+          "name": "강남레옹치과의원",
+          "rank": 6
+        },
+        {
+          "id": "isallineun",
+          "slug": "isallineun",
+          "name": "이살리는치과의원 신논현역점",
+          "rank": 7
+        },
+        {
+          "id": "seoul-yang",
+          "slug": "seoul-yang",
+          "name": "서울양치과의원 양재",
+          "rank": 8
+        },
+        {
+          "id": "minish",
+          "slug": "minish",
+          "name": "미니쉬치과의원 강남점",
+          "rank": 9
+        },
+        {
+          "id": "seoul-lima",
+          "slug": "seoul-lima",
+          "name": "서울리마치과의원",
+          "rank": 10
+        }
+      ],
+      "citations": [
+        {
+          "domain": "map.naver.com",
+          "url": "https://map.naver.com/",
+          "title": "루센트치과의원 신논현",
+          "type": "directory"
+        },
+        {
+          "domain": "map.naver.com",
+          "url": "https://map.naver.com/",
+          "title": "루센트치과의원 신논현",
+          "type": "directory"
+        },
+        {
+          "domain": "map.naver.com",
+          "url": "https://map.naver.com/",
+          "title": "루센트치과의원 신논현",
+          "type": "directory"
+        },
+        {
+          "domain": "map.naver.com",
+          "url": "https://map.naver.com/",
+          "title": "루센트치과의원 신논현",
+          "type": "directory"
+        },
+        {
+          "domain": "map.naver.com",
+          "url": "https://map.naver.com/",
+          "title": "루센트치과의원 신논현",
+          "type": "directory"
+        },
+        {
+          "domain": "map.naver.com",
+          "url": "https://map.naver.com/",
+          "title": "루센트치과의원 신논현",
+          "type": "directory"
+        },
+        {
+          "domain": "map.naver.com",
+          "url": "https://map.naver.com/",
+          "title": "루센트치과의원 신논현",
+          "type": "directory"
+        },
+        {
+          "domain": "map.naver.com",
+          "url": "https://map.naver.com/",
+          "title": "루센트치과의원 신논현",
+          "type": "directory"
+        },
+        {
+          "domain": "map.naver.com",
+          "url": "https://map.naver.com/",
+          "title": "루센트치과의원 신논현",
+          "type": "directory"
+        },
+        {
+          "domain": "map.naver.com",
+          "url": "https://map.naver.com/",
+          "title": "루센트치과의원 신논현",
+          "type": "directory"
+        },
+        {
+          "domain": "place.naver.com",
+          "url": "https://place.naver.com/",
+          "title": "루센트치과의원 신논현",
+          "type": "directory"
+        },
+        {
+          "domain": "place.naver.com",
+          "url": "https://place.naver.com/",
+          "title": "루센트치과의원 신논현",
+          "type": "directory"
+        },
+        {
+          "domain": "place.naver.com",
+          "url": "https://place.naver.com/",
+          "title": "루센트치과의원 신논현",
+          "type": "directory"
+        },
+        {
+          "domain": "place.naver.com",
+          "url": "https://place.naver.com/",
+          "title": "루센트치과의원 신논현",
+          "type": "directory"
+        },
+        {
+          "domain": "place.naver.com",
+          "url": "https://place.naver.com/",
+          "title": "루센트치과의원 신논현",
+          "type": "directory"
+        },
+        {
+          "domain": "place.naver.com",
+          "url": "https://place.naver.com/",
+          "title": "루센트치과의원 신논현",
+          "type": "directory"
+        },
+        {
+          "domain": "place.naver.com",
+          "url": "https://place.naver.com/",
+          "title": "루센트치과의원 신논현",
+          "type": "directory"
+        },
+        {
+          "domain": "place.naver.com",
+          "url": "https://place.naver.com/",
+          "title": "루센트치과의원 신논현",
+          "type": "directory"
+        },
+        {
+          "domain": "place.naver.com",
+          "url": "https://place.naver.com/",
+          "title": "루센트치과의원 신논현",
+          "type": "directory"
+        },
+        {
+          "domain": "place.naver.com",
+          "url": "https://place.naver.com/",
+          "title": "루센트치과의원 신논현",
+          "type": "directory"
+        }
+      ]
+    }
+  ],
+  "cells4w": {
+    "fromWeek": "2026-11-29",
+    "toWeek": "2026-12-20",
+    "trialsPerModel": 4,
+    "ourBrandId": "81do-dental",
+    "ourCells": {
+      "naver-ai-briefing": 1,
+      "openai/gpt-6-luna": 0,
+      "anthropic/claude-haiku-5.5": 1,
+      "google/gemini-3.5-flash-lite": 1,
+      "google/ai-overview": 0,
+      "naver-ai-tab": 1
+    }
+  },
+  "ourBrandId": "81do-dental",
+  "extraBrands": [
+    {
+      "id": "demo-oob-seocho",
+      "slug": "demo-oob-seocho",
+      "name": "서초새봄치과의원(예시)",
+      "isDemoBrand": true,
+      "rank": null,
+      "score": null,
+      "mentions4w": 0,
+      "previousRank": null,
+      "badge": "순위권 밖 예시"
+    }
+  ],
+  "nationalBenchmark": {
+    "label": "전국 치과 AI 언급률 (4주 · 답변 120개 기준)",
+    "categoryKey": "services-health-dental",
+    "trialsTotal": 120,
+    "surfaces": [
+      "openai/gpt-6-luna",
+      "naver-ai-briefing",
+      "anthropic/claude-haiku-5.5",
+      "google/gemini-3.5-flash-lite",
+      "google/ai-overview",
+      "naver-ai-tab"
+    ],
+    "rows": [
+      {
+        "id": "n-seoul-national",
+        "name": "서울대학교치과병원",
+        "rank": 1,
+        "mentions": 27,
+        "byModel": {
+          "openai/gpt-6-luna": 4,
+          "naver-ai-briefing": 7,
+          "anthropic/claude-haiku-5.5": 3,
+          "google/gemini-3.5-flash-lite": 5,
+          "google/ai-overview": 4,
+          "naver-ai-tab": 4
+        }
+      },
+      {
+        "id": "n-yonsei-univ",
+        "name": "연세대학교 치과대학병원",
+        "rank": 3,
+        "mentions": 24,
+        "byModel": {
+          "openai/gpt-6-luna": 3,
+          "naver-ai-briefing": 4,
+          "anthropic/claude-haiku-5.5": 4,
+          "google/gemini-3.5-flash-lite": 5,
+          "google/ai-overview": 4,
+          "naver-ai-tab": 4
+        }
+      },
+      {
+        "id": "n-youdi",
+        "name": "유디치과",
+        "rank": 2,
+        "mentions": 20,
+        "byModel": {
+          "openai/gpt-6-luna": 4,
+          "naver-ai-briefing": 4,
+          "anthropic/claude-haiku-5.5": 4,
+          "google/gemini-3.5-flash-lite": 3,
+          "google/ai-overview": 2,
+          "naver-ai-tab": 3
+        }
+      },
+      {
+        "id": "n-kyunghee",
+        "name": "경희대학교치과병원",
+        "rank": 4,
+        "mentions": 16,
+        "byModel": null
+      },
+      {
+        "id": "n-lucid",
+        "name": "루시드 치과의원",
+        "rank": 5,
+        "mentions": 11,
+        "byModel": {
+          "openai/gpt-6-luna": 0,
+          "naver-ai-briefing": 0,
+          "anthropic/claude-haiku-5.5": 4,
+          "google/gemini-3.5-flash-lite": 4,
+          "google/ai-overview": 3,
+          "naver-ai-tab": 0
+        }
+      },
+      {
+        "id": "n-well",
+        "name": "잘해주는치과",
+        "rank": 10,
+        "mentions": 4,
+        "byModel": {
+          "openai/gpt-6-luna": 0,
+          "naver-ai-briefing": 4,
+          "anthropic/claude-haiku-5.5": 0,
+          "google/gemini-3.5-flash-lite": 0,
+          "google/ai-overview": 0,
+          "naver-ai-tab": 0
+        }
+      }
+    ],
+    "callout": "잘해주는치과(#10): 네이버 AI 브리핑 4/20(20%) 한 곳에만 등장 → 5개 AI 미언급"
+  },
+  "domainTypes": {
+    "blog.naver.com": "portal",
+    "dentstat.com": "specialty",
+    "seocholdent.com": "official",
+    "jsdent.quv.kr": "official",
+    "topimplant.co.kr": "official",
+    "my-doctor.io": "directory",
+    "mediwelfare.net": "other",
+    "gounsdental.com": "official",
+    "modoodoc.com": "directory",
+    "map.naver.com": "directory",
+    "place.naver.com": "directory",
+    "i-boss.co.kr": "media",
+    "kin.naver.com": "community",
+    "genrank.com": "other",
+    "dnaskin.co.kr": "official",
+    "themeskin.kr": "official",
+    "jmskin.co.kr": "official",
+    "akd.or.kr": "public",
+    "baram.live": "specialty",
+    "kbeautyguide.kr": "specialty",
+    "xn--939a4q91g19reik37w.com": "other",
+    "coffeenaproasters.com": "official",
+    "perception.kr": "official",
+    "alleymag.com": "media",
+    "place.hongsi.io": "other",
+    "kr.trip.com": "directory",
+    "tourgongdak.com": "other",
+    "siksinhot.com": "media",
+    "eyesmag.com": "media",
+    "esquirekorea.co.kr": "media",
+    "metizen.co.kr": "media"
+  },
+  "notes": [
+    "공개 질문 페이지 2026-52 실측값(순위·점수·이번 주 AI별 답변·인용 출처·4주 순위표) 기준.",
+    "구글 AI 개요 응답의 인용 출처는 공개 페이지 추출본에 없어 빈 값(—)으로 둔다."
+  ]
+}

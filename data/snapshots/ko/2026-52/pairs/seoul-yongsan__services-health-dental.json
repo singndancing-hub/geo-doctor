@@ -1,0 +1,164 @@
+{
+  "schemaVersion": "geo-doctor-1",
+  "source": "GenRank.com",
+  "language": "ko",
+  "weekStart": "2026-12-20",
+  "weekLabel": "2026-52",
+  "methodologyVersion": "v7.2",
+  "generatedAt": "2026-12-21T15:30:00+09:00",
+  "isExample": true,
+  "dataOrigin": "demo-exception-state",
+  "published": false,
+  "region": {
+    "id": "seoul-yongsan",
+    "slug": "seoul-yongsan",
+    "nameKo": "용산구",
+    "fullName": "서울 용산구",
+    "level": "sigungu",
+    "parentId": "seoul"
+  },
+  "category": {
+    "key": "services-health-dental",
+    "nameKo": "치과",
+    "questions": 5,
+    "regionalQuestions": 73,
+    "brands": 216
+  },
+  "question": {
+    "slug": "services-health-dental--seoul-yongsan",
+    "text": "용산 치과 추천해 줘",
+    "gate": {
+      "published": false,
+      "entities": 0,
+      "modelsAgreeing": 0,
+      "weeks": 0
+    }
+  },
+  "districtTotal": null,
+  "surfaces": [
+    {
+      "modelId": "openai/gpt-6-luna",
+      "name": "ChatGPT",
+      "shortName": "ChatGPT",
+      "provider": "OpenAI",
+      "weight": 0.18,
+      "displayOrder": 1
+    },
+    {
+      "modelId": "naver-ai-briefing",
+      "name": "네이버 AI 브리핑",
+      "shortName": "AI 브리핑",
+      "provider": "NAVER",
+      "weight": 0.33,
+      "displayOrder": 2
+    },
+    {
+      "modelId": "anthropic/claude-haiku-5.5",
+      "name": "Claude",
+      "shortName": "Claude",
+      "provider": "Anthropic",
+      "weight": 0.13,
+      "displayOrder": 3
+    },
+    {
+      "modelId": "google/gemini-3.5-flash-lite",
+      "name": "Gemini",
+      "shortName": "Gemini",
+      "provider": "Google",
+      "weight": 0.12,
+      "displayOrder": 4
+    },
+    {
+      "modelId": "google/ai-overview",
+      "name": "구글 AI 개요",
+      "shortName": "AI 개요",
+      "provider": "Google",
+      "weight": 0.13,
+      "displayOrder": 5
+    },
+    {
+      "modelId": "naver-ai-tab",
+      "name": "네이버 AI탭",
+      "shortName": "AI 탭",
+      "provider": "NAVER",
+      "weight": 0.11,
+      "displayOrder": 6
+    }
+  ],
+  "rankings": [],
+  "historyWeeks": [
+    "2026-11-29",
+    "2026-12-06",
+    "2026-12-13",
+    "2026-12-20"
+  ],
+  "historyNames": {},
+  "history": [],
+  "responses": [],
+  "cells4w": {
+    "fromWeek": "2026-11-29",
+    "toWeek": "2026-12-20",
+    "trialsPerModel": 4,
+    "ourBrandId": null,
+    "ourCells": {}
+  },
+  "ourBrandId": null,
+  "extraBrands": [],
+  "nationalBenchmark": null,
+  "domainTypes": {
+    "blog.naver.com": "portal",
+    "dentstat.com": "specialty",
+    "seocholdent.com": "official",
+    "jsdent.quv.kr": "official",
+    "topimplant.co.kr": "official",
+    "my-doctor.io": "directory",
+    "mediwelfare.net": "other",
+    "gounsdental.com": "official",
+    "modoodoc.com": "directory",
+    "map.naver.com": "directory",
+    "place.naver.com": "directory",
+    "i-boss.co.kr": "media",
+    "kin.naver.com": "community",
+    "genrank.com": "other",
+    "dnaskin.co.kr": "official",
+    "themeskin.kr": "official",
+    "jmskin.co.kr": "official",
+    "akd.or.kr": "public",
+    "baram.live": "specialty",
+    "kbeautyguide.kr": "specialty",
+    "xn--939a4q91g19reik37w.com": "other",
+    "coffeenaproasters.com": "official",
+    "perception.kr": "official",
+    "alleymag.com": "media",
+    "place.hongsi.io": "other",
+    "kr.trip.com": "directory",
+    "tourgongdak.com": "other",
+    "siksinhot.com": "media",
+    "eyesmag.com": "media",
+    "esquirekorea.co.kr": "media",
+    "metizen.co.kr": "media"
+  },
+  "nearbyRegions": [
+    {
+      "id": "seoul-gangnam",
+      "nameKo": "서울 강남구",
+      "categoryKey": "services-health-dental",
+      "categoryName": "치과"
+    },
+    {
+      "id": "seoul-songpa",
+      "nameKo": "서울 송파구",
+      "categoryKey": "services-health-dental",
+      "categoryName": "치과"
+    },
+    {
+      "id": "seoul-mapo",
+      "nameKo": "서울 마포구",
+      "categoryKey": "places-cafes",
+      "categoryName": "카페 및 베이커리"
+    }
+  ],
+  "notes": [
+    "예외 상태(지역 미게시) UI 확인용 예시 데이터입니다. 실제 측정 결과가 아닙니다."
+  ]
+}

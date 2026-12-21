@@ -1,0 +1,1061 @@
+{
+  "schemaVersion": "geo-doctor-1",
+  "source": "GenRank.com",
+  "language": "ko",
+  "weekStart": "2026-12-20",
+  "weekLabel": "2026-52",
+  "methodologyVersion": "v7.2",
+  "generatedAt": "2026-12-21T15:30:00+09:00",
+  "isExample": true,
+  "dataOrigin": "public-web-2026-52",
+  "region": {
+    "id": "seoul-gangnam",
+    "slug": "seoul-gangnam",
+    "nameKo": "강남구",
+    "fullName": "서울 강남구",
+    "level": "sigungu",
+    "parentId": "seoul"
+  },
+  "category": {
+    "key": "services-health-dermatology",
+    "nameKo": "피부과",
+    "questions": 5,
+    "regionalQuestions": 72,
+    "brands": 282
+  },
+  "question": {
+    "slug": "services-health-dermatology--seoul-gangnam",
+    "text": "강남 피부과 추천해 줘",
+    "intent": "best",
+    "topic": "피부과",
+    "gate": {
+      "published": true,
+      "entities": 91,
+      "modelsAgreeing": 5,
+      "weeks": 8
+    }
+  },
+  "districtTotal": 91,
+  "surfaces": [
+    {
+      "modelId": "openai/gpt-6-luna",
+      "name": "ChatGPT",
+      "shortName": "ChatGPT",
+      "provider": "OpenAI",
+      "weight": 0.18,
+      "displayOrder": 1
+    },
+    {
+      "modelId": "naver-ai-briefing",
+      "name": "네이버 AI 브리핑",
+      "shortName": "AI 브리핑",
+      "provider": "NAVER",
+      "weight": 0.33,
+      "displayOrder": 2
+    },
+    {
+      "modelId": "anthropic/claude-haiku-5.5",
+      "name": "Claude",
+      "shortName": "Claude",
+      "provider": "Anthropic",
+      "weight": 0.13,
+      "displayOrder": 3
+    },
+    {
+      "modelId": "google/gemini-3.5-flash-lite",
+      "name": "Gemini",
+      "shortName": "Gemini",
+      "provider": "Google",
+      "weight": 0.12,
+      "displayOrder": 4
+    },
+    {
+      "modelId": "google/ai-overview",
+      "name": "구글 AI 개요",
+      "shortName": "AI 개요",
+      "provider": "Google",
+      "weight": 0.13,
+      "displayOrder": 5
+    },
+    {
+      "modelId": "naver-ai-tab",
+      "name": "네이버 AI탭",
+      "shortName": "AI 탭",
+      "provider": "NAVER",
+      "weight": 0.11,
+      "displayOrder": 6
+    }
+  ],
+  "rankings": [
+    {
+      "id": "beautiful-nara",
+      "name": "아름다운나라피부과의원",
+      "rank": 1,
+      "score": 26.1,
+      "mentions4w": 7,
+      "previousRank": 1
+    },
+    {
+      "id": "gangnam-goun",
+      "name": "강남고운세상피부과",
+      "rank": 2,
+      "score": 23.9,
+      "mentions4w": 7,
+      "previousRank": 2
+    },
+    {
+      "id": "tera",
+      "name": "테라피부과의원 강남",
+      "rank": 3,
+      "score": 16.0,
+      "mentions4w": 5,
+      "previousRank": 3
+    },
+    {
+      "id": "morris",
+      "name": "모리스의원 강남",
+      "rank": 4,
+      "score": 11.0,
+      "mentions4w": 4,
+      "previousRank": 4
+    },
+    {
+      "id": "jiyu",
+      "name": "지유클리닉",
+      "rank": 5,
+      "score": 10.0,
+      "mentions4w": 4,
+      "previousRank": 5
+    },
+    {
+      "id": "zero",
+      "name": "제로피부과의원",
+      "rank": 6,
+      "score": 10.0,
+      "mentions4w": 4,
+      "previousRank": 6
+    },
+    {
+      "id": "nine",
+      "name": "나인피부과 강남점",
+      "rank": 7,
+      "score": 9.0,
+      "mentions4w": 5,
+      "previousRank": 7
+    },
+    {
+      "id": "dna",
+      "name": "디앤에이피부과의원",
+      "rank": 8,
+      "score": 8.4,
+      "mentions4w": 3,
+      "previousRank": 51
+    },
+    {
+      "id": "seye",
+      "name": "세예클리닉",
+      "rank": 9,
+      "score": 8.4,
+      "mentions4w": 4,
+      "previousRank": 8
+    },
+    {
+      "id": "dogok",
+      "name": "도곡양재차앤박피부과",
+      "rank": 10,
+      "score": 8.0,
+      "mentions4w": 3,
+      "previousRank": 10
+    },
+    {
+      "id": "bls",
+      "name": "BLS의원 본점",
+      "rank": 11,
+      "score": 7.9,
+      "mentions4w": 4,
+      "previousRank": 16
+    },
+    {
+      "id": "classone",
+      "name": "클래스원의원",
+      "rank": 12,
+      "score": 7.2,
+      "mentions4w": 4,
+      "previousRank": null
+    },
+    {
+      "id": "lifetone",
+      "name": "리프톤피부과의원 신사",
+      "rank": 13,
+      "score": 6.2,
+      "mentions4w": 4,
+      "previousRank": null
+    },
+    {
+      "id": "ochean",
+      "name": "오체안피부과의원",
+      "rank": 14,
+      "score": 6.1,
+      "mentions4w": 3,
+      "previousRank": null
+    },
+    {
+      "id": "thepeak",
+      "name": "더피크의원",
+      "rank": 15,
+      "score": 6.1,
+      "mentions4w": 4,
+      "previousRank": null
+    },
+    {
+      "id": "vsline",
+      "name": "VS라인의원 강남점",
+      "rank": 16,
+      "score": 5.9,
+      "mentions4w": 3,
+      "previousRank": null
+    },
+    {
+      "id": "jiyoung",
+      "name": "지앤영피부과의원",
+      "rank": 17,
+      "score": 5.7,
+      "mentions4w": 3,
+      "previousRank": null
+    },
+    {
+      "id": "oganacell",
+      "name": "오가나셀피부과의원",
+      "rank": 18,
+      "score": 5.6,
+      "mentions4w": 3,
+      "previousRank": null
+    },
+    {
+      "id": "story",
+      "name": "스토리피부과의원",
+      "rank": 19,
+      "score": 5.6,
+      "mentions4w": 3,
+      "previousRank": null
+    },
+    {
+      "id": "barog",
+      "name": "바로그의원 강남",
+      "rank": 20,
+      "score": 5.6,
+      "mentions4w": 3,
+      "previousRank": null
+    },
+    {
+      "id": "cu-cleanup",
+      "name": "CU클린업피부과의원 강남점",
+      "rank": 21,
+      "score": 5.5,
+      "mentions4w": 2,
+      "previousRank": 22
+    },
+    {
+      "id": "themaju",
+      "name": "더마주피부과",
+      "rank": 22,
+      "score": 5.5,
+      "mentions4w": 2,
+      "previousRank": 11
+    },
+    {
+      "id": "yeoreum",
+      "name": "여름의원",
+      "rank": 23,
+      "score": 5.2,
+      "mentions4w": 3,
+      "previousRank": 13
+    },
+    {
+      "id": "rootthema",
+      "name": "루트테마피부과",
+      "rank": 24,
+      "score": 5.1,
+      "mentions4w": 2,
+      "previousRank": 59
+    },
+    {
+      "id": "plan-a",
+      "name": "플랜에스의원 강남역",
+      "rank": 25,
+      "score": 5.0,
+      "mentions4w": 2,
+      "previousRank": 9
+    },
+    {
+      "id": "eureka",
+      "name": "유레카피부과의원",
+      "rank": 26,
+      "score": 5.0,
+      "mentions4w": 2,
+      "previousRank": null
+    },
+    {
+      "id": "vibrone",
+      "name": "비브톤의원 강남",
+      "rank": 27,
+      "score": 4.4,
+      "mentions4w": 3,
+      "previousRank": null
+    },
+    {
+      "id": "freya",
+      "name": "프리아의원",
+      "rank": 28,
+      "score": 4.3,
+      "mentions4w": 2,
+      "previousRank": 18
+    },
+    {
+      "id": "taetha",
+      "name": "강남우태하피부과",
+      "rank": 29,
+      "score": 4.0,
+      "mentions4w": 2,
+      "previousRank": null
+    },
+    {
+      "id": "lumine",
+      "name": "루미인피부과의원",
+      "rank": 30,
+      "score": 3.9,
+      "mentions4w": 2,
+      "previousRank": null
+    }
+  ],
+  "historyWeeks": [
+    "2026-11-29",
+    "2026-12-06",
+    "2026-12-13",
+    "2026-12-20"
+  ],
+  "historyNames": {
+    "beautiful-nara": "아름다운나라피부과의원",
+    "gangnam-goun": "강남고운세상피부과",
+    "tera": "테라피부과의원 강남",
+    "morris": "모리스의원 강남",
+    "jiyu": "지유클리닉",
+    "zero": "제로피부과의원",
+    "nine": "나인피부과 강남점",
+    "dna": "디앤에이피부과의원",
+    "seye": "세예클리닉",
+    "dogok": "도곡양재차앤박피부과",
+    "bls": "BLS의원 본점",
+    "classone": "클래스원의원",
+    "lifetone": "리프톤피부과의원 신사",
+    "ochean": "오체안피부과의원",
+    "thepeak": "더피크의원",
+    "vsline": "VS라인의원 강남점",
+    "jiyoung": "지앤영피부과의원",
+    "oganacell": "오가나셀피부과의원",
+    "story": "스토리피부과의원",
+    "barog": "바로그의원 강남",
+    "cu-cleanup": "CU클린업피부과의원 강남점",
+    "themaju": "더마주피부과",
+    "yeoreum": "여름의원",
+    "rootthema": "루트테마피부과",
+    "plan-a": "플랜에스의원 강남역",
+    "eureka": "유레카피부과의원",
+    "vibrone": "비브톤의원 강남",
+    "freya": "프리아의원",
+    "taetha": "강남우태하피부과",
+    "lumine": "루미인피부과의원"
+  },
+  "history": [
+    {
+      "weekStart": "2026-11-29",
+      "ranks": {
+        "beautiful-nara": 6,
+        "gangnam-goun": 2,
+        "tera": 1,
+        "morris": 13,
+        "jiyu": 8,
+        "zero": 5,
+        "nine": 3,
+        "dna": null,
+        "seye": 10,
+        "dogok": 30,
+        "bls": 18,
+        "cu-cleanup": 58,
+        "themaju": 7,
+        "yeoreum": 9,
+        "rootthema": null,
+        "plan-a": 4,
+        "freya": 11
+      }
+    },
+    {
+      "weekStart": "2026-12-06",
+      "ranks": {
+        "beautiful-nara": 1,
+        "gangnam-goun": 2,
+        "tera": 4,
+        "morris": 12,
+        "jiyu": 7,
+        "zero": 6,
+        "nine": 13,
+        "dna": 51,
+        "seye": 9,
+        "dogok": 28,
+        "bls": 21,
+        "cu-cleanup": 10,
+        "themaju": 8,
+        "yeoreum": 11,
+        "rootthema": null,
+        "plan-a": 3,
+        "freya": 5
+      }
+    },
+    {
+      "weekStart": "2026-12-13",
+      "ranks": {
+        "beautiful-nara": 1,
+        "gangnam-goun": 2,
+        "tera": 3,
+        "morris": 4,
+        "jiyu": 5,
+        "zero": 6,
+        "nine": 7,
+        "dna": 51,
+        "seye": 8,
+        "dogok": 10,
+        "bls": 16,
+        "cu-cleanup": 22,
+        "themaju": 11,
+        "yeoreum": 13,
+        "rootthema": 59,
+        "plan-a": 9,
+        "freya": 18
+      }
+    },
+    {
+      "weekStart": "2026-12-20",
+      "ranks": {
+        "beautiful-nara": 1,
+        "gangnam-goun": 2,
+        "tera": 3,
+        "morris": 4,
+        "jiyu": 5,
+        "zero": 6,
+        "nine": 7,
+        "dna": 8,
+        "seye": 9,
+        "dogok": 10,
+        "bls": 11,
+        "cu-cleanup": 21,
+        "themaju": 22,
+        "yeoreum": 23,
+        "rootthema": 24,
+        "plan-a": 25,
+        "freya": 28
+      }
+    }
+  ],
+  "responses": [
+    {
+      "modelId": "naver-ai-briefing",
+      "status": "ok",
+      "weight": 0.33,
+      "entities": [
+        {
+          "id": "beautiful-nara",
+          "slug": "beautiful-nara",
+          "name": "아름다운나라피부과의원",
+          "rank": 1
+        },
+        {
+          "id": "gangnam-goun",
+          "slug": "gangnam-goun",
+          "name": "강남고운세상피부과",
+          "rank": 2
+        },
+        {
+          "id": "tera",
+          "slug": "tera",
+          "name": "테라피부과의원 강남",
+          "rank": 3
+        }
+      ],
+      "citations": [
+        {
+          "domain": "i-boss.co.kr",
+          "url": "https://i-boss.co.kr/",
+          "title": "강남 피부과 추천",
+          "type": "media"
+        },
+        {
+          "domain": "blog.naver.com",
+          "url": "https://blog.naver.com/",
+          "title": "강남 피부과 추천",
+          "type": "portal"
+        },
+        {
+          "domain": "blog.naver.com",
+          "url": "https://blog.naver.com/",
+          "title": "강남 피부과 추천",
+          "type": "portal"
+        },
+        {
+          "domain": "blog.naver.com",
+          "url": "https://blog.naver.com/",
+          "title": "강남 피부과 추천",
+          "type": "portal"
+        },
+        {
+          "domain": "kin.naver.com",
+          "url": "https://kin.naver.com/",
+          "title": "강남피부과 잘하는곳 추천해주세요",
+          "type": "community"
+        },
+        {
+          "domain": "genrank.com",
+          "url": "https://genrank.com/",
+          "title": "강남 피부과 추천해 줘",
+          "type": "other"
+        }
+      ]
+    },
+    {
+      "modelId": "openai/gpt-6-luna",
+      "status": "ok",
+      "weight": 0.18,
+      "entities": [
+        {
+          "id": "dna",
+          "slug": "dna",
+          "name": "디앤에이피부과의원",
+          "rank": 1
+        },
+        {
+          "id": "rootthema",
+          "slug": "rootthema",
+          "name": "루트테마피부과",
+          "rank": 2
+        },
+        {
+          "id": "jm-derma",
+          "slug": "jm-derma",
+          "name": "JM피부과",
+          "rank": 3
+        },
+        {
+          "id": "akd",
+          "slug": "akd",
+          "name": "대한피부과의사회",
+          "rank": 4
+        }
+      ],
+      "citations": [
+        {
+          "domain": "dnaskin.co.kr",
+          "url": "https://www.dnaskin.co.kr/",
+          "title": "디앤에이피부과",
+          "type": "official"
+        },
+        {
+          "domain": "themeskin.kr",
+          "url": "https://themeskin.kr/",
+          "title": "루트테마피부과",
+          "type": "official"
+        },
+        {
+          "domain": "jmskin.co.kr",
+          "url": "https://www.jmskin.co.kr/",
+          "title": "JM피부과",
+          "type": "official"
+        },
+        {
+          "domain": "akd.or.kr",
+          "url": "https://akd.or.kr/",
+          "title": "대한피부과의사회",
+          "type": "public"
+        }
+      ]
+    },
+    {
+      "modelId": "anthropic/claude-haiku-5.5",
+      "status": "ok",
+      "weight": 0.13,
+      "entities": [
+        {
+          "id": "beautiful-nara",
+          "slug": "beautiful-nara",
+          "name": "아름다운나라피부과의원",
+          "rank": 1
+        },
+        {
+          "id": "taetha",
+          "slug": "taetha",
+          "name": "강남우태하피부과",
+          "rank": 2
+        },
+        {
+          "id": "gangnam-goun",
+          "slug": "gangnam-goun",
+          "name": "강남고운세상피부과",
+          "rank": 3
+        },
+        {
+          "id": "mellow-cheongdam",
+          "slug": "mellow-cheongdam",
+          "name": "멜로우피부과 청담점",
+          "rank": 4
+        },
+        {
+          "id": "nine",
+          "slug": "nine",
+          "name": "나인피부과 강남점",
+          "rank": 5
+        },
+        {
+          "id": "jiyu",
+          "slug": "jiyu",
+          "name": "지유클리닉",
+          "rank": 6
+        },
+        {
+          "id": "seye",
+          "slug": "seye",
+          "name": "세예클리닉",
+          "rank": 7
+        },
+        {
+          "id": "oganacell",
+          "slug": "oganacell",
+          "name": "오가나셀피부과의원",
+          "rank": 8
+        },
+        {
+          "id": "novas",
+          "slug": "novas",
+          "name": "노바에스피부과의원",
+          "rank": 9
+        },
+        {
+          "id": "yein",
+          "slug": "yein",
+          "name": "예인피부과의원",
+          "rank": 10
+        }
+      ],
+      "citations": [
+        {
+          "domain": "baram.live",
+          "url": "https://baram.live/",
+          "title": "강남 피부과 추천, AI 3사가 꼽은 22곳",
+          "type": "specialty"
+        },
+        {
+          "domain": "kbeautyguide.kr",
+          "url": "https://kbeautyguide.kr/",
+          "title": "강남 피부과 추천 7곳",
+          "type": "specialty"
+        },
+        {
+          "domain": "my-doctor.io",
+          "url": "https://my-doctor.io/",
+          "title": "강남(강남구) 피부과 병원 비교",
+          "type": "directory"
+        },
+        {
+          "domain": "my-doctor.io",
+          "url": "https://my-doctor.io/",
+          "title": "강남(강남구) 피부과 병원 비교",
+          "type": "directory"
+        }
+      ]
+    },
+    {
+      "modelId": "google/ai-overview",
+      "status": "ok",
+      "weight": 0.13,
+      "entities": [
+        {
+          "id": "tera",
+          "slug": "tera",
+          "name": "테라피부과의원 강남",
+          "rank": 1
+        },
+        {
+          "id": "zero",
+          "slug": "zero",
+          "name": "제로피부과의원",
+          "rank": 2
+        },
+        {
+          "id": "gangnam-choice",
+          "slug": "gangnam-choice",
+          "name": "강남초이스의원",
+          "rank": 3
+        },
+        {
+          "id": "dna",
+          "slug": "dna",
+          "name": "디앤에이피부과의원",
+          "rank": 4
+        },
+        {
+          "id": "oracle-cheongdam",
+          "slug": "oracle-cheongdam",
+          "name": "청담오라클피부과의원",
+          "rank": 5
+        },
+        {
+          "id": "lumine",
+          "slug": "lumine",
+          "name": "루미인피부과의원",
+          "rank": 6
+        },
+        {
+          "id": "barog",
+          "slug": "barog",
+          "name": "바로그의원 강남",
+          "rank": 7
+        }
+      ],
+      "citations": []
+    },
+    {
+      "modelId": "google/gemini-3.5-flash-lite",
+      "status": "ok",
+      "weight": 0.12,
+      "entities": [
+        {
+          "id": "beautiful-nara",
+          "slug": "beautiful-nara",
+          "name": "아름다운나라피부과의원",
+          "rank": 1
+        },
+        {
+          "id": "yonsei-star",
+          "slug": "yonsei-star",
+          "name": "연세스타피부과 강남점",
+          "rank": 2
+        },
+        {
+          "id": "gangnam-goun",
+          "slug": "gangnam-goun",
+          "name": "강남고운세상피부과",
+          "rank": 3
+        },
+        {
+          "id": "is-clinic",
+          "slug": "is-clinic",
+          "name": "이즈의원",
+          "rank": 4
+        },
+        {
+          "id": "ochean",
+          "slug": "ochean",
+          "name": "오체안피부과의원",
+          "rank": 5
+        },
+        {
+          "id": "doctors",
+          "slug": "doctors",
+          "name": "닥터스피부과",
+          "rank": 6
+        },
+        {
+          "id": "bls-clinic",
+          "slug": "bls-clinic",
+          "name": "BLS클리닉",
+          "rank": 7
+        },
+        {
+          "id": "vans",
+          "slug": "vans",
+          "name": "밴스의원",
+          "rank": 8
+        },
+        {
+          "id": "jfeel",
+          "slug": "jfeel",
+          "name": "제이필의원",
+          "rank": 9
+        }
+      ],
+      "citations": [
+        {
+          "domain": "my-doctor.io",
+          "url": "https://my-doctor.io/",
+          "title": "강남 피부과",
+          "type": "directory"
+        },
+        {
+          "domain": "my-doctor.io",
+          "url": "https://my-doctor.io/",
+          "title": "강남 피부과",
+          "type": "directory"
+        },
+        {
+          "domain": "mediwelfare.net",
+          "url": "https://mediwelfare.net/",
+          "title": null,
+          "type": "other"
+        },
+        {
+          "domain": "baram.live",
+          "url": "https://baram.live/",
+          "title": null,
+          "type": "specialty"
+        },
+        {
+          "domain": "xn--939a4q91g19reik37w.com",
+          "url": "https://xn--939a4q91g19reik37w.com/",
+          "title": null,
+          "type": "other"
+        }
+      ]
+    },
+    {
+      "modelId": "naver-ai-tab",
+      "status": "ok",
+      "weight": 0.11,
+      "entities": [
+        {
+          "id": "morris",
+          "slug": "morris",
+          "name": "모리스의원 강남",
+          "rank": 1
+        },
+        {
+          "id": "bls",
+          "slug": "bls",
+          "name": "BLS의원 본점",
+          "rank": 2
+        },
+        {
+          "id": "classone",
+          "slug": "classone",
+          "name": "클래스원의원",
+          "rank": 3
+        },
+        {
+          "id": "ban-clinic",
+          "slug": "ban-clinic",
+          "name": "반의원",
+          "rank": 4
+        },
+        {
+          "id": "decarat",
+          "slug": "decarat",
+          "name": "디캐럿의원 신사본점",
+          "rank": 5
+        },
+        {
+          "id": "lifetone",
+          "slug": "lifetone",
+          "name": "리프톤피부과의원 신사",
+          "rank": 6
+        },
+        {
+          "id": "vibrone",
+          "slug": "vibrone",
+          "name": "비브톤의원 강남",
+          "rank": 7
+        },
+        {
+          "id": "thepeak",
+          "slug": "thepeak",
+          "name": "더피크의원",
+          "rank": 8
+        },
+        {
+          "id": "vans-cheongdam",
+          "slug": "vans-cheongdam",
+          "name": "청담 밴스의원",
+          "rank": 9
+        },
+        {
+          "id": "moz",
+          "slug": "moz",
+          "name": "모즈의원 청담",
+          "rank": 10
+        }
+      ],
+      "citations": [
+        {
+          "domain": "map.naver.com",
+          "url": "https://map.naver.com/",
+          "title": "모리스의원 강남",
+          "type": "directory"
+        },
+        {
+          "domain": "map.naver.com",
+          "url": "https://map.naver.com/",
+          "title": "모리스의원 강남",
+          "type": "directory"
+        },
+        {
+          "domain": "map.naver.com",
+          "url": "https://map.naver.com/",
+          "title": "모리스의원 강남",
+          "type": "directory"
+        },
+        {
+          "domain": "map.naver.com",
+          "url": "https://map.naver.com/",
+          "title": "모리스의원 강남",
+          "type": "directory"
+        },
+        {
+          "domain": "map.naver.com",
+          "url": "https://map.naver.com/",
+          "title": "모리스의원 강남",
+          "type": "directory"
+        },
+        {
+          "domain": "map.naver.com",
+          "url": "https://map.naver.com/",
+          "title": "모리스의원 강남",
+          "type": "directory"
+        },
+        {
+          "domain": "map.naver.com",
+          "url": "https://map.naver.com/",
+          "title": "모리스의원 강남",
+          "type": "directory"
+        },
+        {
+          "domain": "map.naver.com",
+          "url": "https://map.naver.com/",
+          "title": "모리스의원 강남",
+          "type": "directory"
+        },
+        {
+          "domain": "map.naver.com",
+          "url": "https://map.naver.com/",
+          "title": "모리스의원 강남",
+          "type": "directory"
+        },
+        {
+          "domain": "map.naver.com",
+          "url": "https://map.naver.com/",
+          "title": "모리스의원 강남",
+          "type": "directory"
+        },
+        {
+          "domain": "place.naver.com",
+          "url": "https://place.naver.com/",
+          "title": "모리스의원 강남",
+          "type": "directory"
+        },
+        {
+          "domain": "place.naver.com",
+          "url": "https://place.naver.com/",
+          "title": "모리스의원 강남",
+          "type": "directory"
+        },
+        {
+          "domain": "place.naver.com",
+          "url": "https://place.naver.com/",
+          "title": "모리스의원 강남",
+          "type": "directory"
+        },
+        {
+          "domain": "place.naver.com",
+          "url": "https://place.naver.com/",
+          "title": "모리스의원 강남",
+          "type": "directory"
+        },
+        {
+          "domain": "place.naver.com",
+          "url": "https://place.naver.com/",
+          "title": "모리스의원 강남",
+          "type": "directory"
+        },
+        {
+          "domain": "place.naver.com",
+          "url": "https://place.naver.com/",
+          "title": "모리스의원 강남",
+          "type": "directory"
+        },
+        {
+          "domain": "place.naver.com",
+          "url": "https://place.naver.com/",
+          "title": "모리스의원 강남",
+          "type": "directory"
+        },
+        {
+          "domain": "place.naver.com",
+          "url": "https://place.naver.com/",
+          "title": "모리스의원 강남",
+          "type": "directory"
+        },
+        {
+          "domain": "place.naver.com",
+          "url": "https://place.naver.com/",
+          "title": "모리스의원 강남",
+          "type": "directory"
+        },
+        {
+          "domain": "place.naver.com",
+          "url": "https://place.naver.com/",
+          "title": "모리스의원 강남",
+          "type": "directory"
+        }
+      ]
+    }
+  ],
+  "cells4w": {
+    "fromWeek": "2026-11-29",
+    "toWeek": "2026-12-20",
+    "trialsPerModel": 4,
+    "ourBrandId": "bls",
+    "ourCells": {
+      "naver-ai-briefing": 0,
+      "openai/gpt-6-luna": 0,
+      "anthropic/claude-haiku-5.5": 0,
+      "google/gemini-3.5-flash-lite": 0,
+      "google/ai-overview": 1,
+      "naver-ai-tab": 3
+    }
+  },
+  "ourBrandId": "bls",
+  "extraBrands": [],
+  "nationalBenchmark": null,
+  "domainTypes": {
+    "blog.naver.com": "portal",
+    "dentstat.com": "specialty",
+    "seocholdent.com": "official",
+    "jsdent.quv.kr": "official",
+    "topimplant.co.kr": "official",
+    "my-doctor.io": "directory",
+    "mediwelfare.net": "other",
+    "gounsdental.com": "official",
+    "modoodoc.com": "directory",
+    "map.naver.com": "directory",
+    "place.naver.com": "directory",
+    "i-boss.co.kr": "media",
+    "kin.naver.com": "community",
+    "genrank.com": "other",
+    "dnaskin.co.kr": "official",
+    "themeskin.kr": "official",
+    "jmskin.co.kr": "official",
+    "akd.or.kr": "public",
+    "baram.live": "specialty",
+    "kbeautyguide.kr": "specialty",
+    "xn--939a4q91g19reik37w.com": "other",
+    "coffeenaproasters.com": "official",
+    "perception.kr": "official",
+    "alleymag.com": "media",
+    "place.hongsi.io": "other",
+    "kr.trip.com": "directory",
+    "tourgongdak.com": "other",
+    "siksinhot.com": "media",
+    "eyesmag.com": "media",
+    "esquirekorea.co.kr": "media",
+    "metizen.co.kr": "media"
+  },
+  "notes": [
+    "공개 질문 페이지 2026-52 실측값 기준(순위 30위까지 · 이번 주 AI별 답변 · 인용 출처 · 4주 순위표).",
+    "우리 브랜드 BLS의원 본점: 11위 7.9점 · 4/24. 10위 도곡양재차앤박피부과 8.0점 · 3/24와 점수 0.1점 차이(언급은 우리가 1답변 많음).",
+    "구글 AI 개요 응답의 인용 출처는 공개 페이지 추출본에 없어 빈 값으로 둔다."
+  ]
+}

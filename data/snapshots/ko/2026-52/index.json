@@ -1,0 +1,254 @@
+{
+  "weekStart": "2026-12-20",
+  "weekLabel": "2026-52",
+  "weekDate": "2026-12-20",
+  "methodologyVersion": "v7.2",
+  "source": "GenRank.com",
+  "stats": {
+    "models": 6,
+    "regions": 75,
+    "categories": 561,
+    "questions": 6549,
+    "weeklyAsks": 39294
+  },
+  "regions": [
+    {
+      "id": "seoul-seocho",
+      "slug": "seoul-seocho",
+      "nameKo": "서초구",
+      "fullName": "서울 서초구",
+      "level": "sigungu",
+      "parentId": "seoul",
+      "leaves": [
+        {
+          "key": "services-health-dental",
+          "categoryName": "치과",
+          "published": true,
+          "pairKey": "seoul-seocho__services-health-dental"
+        }
+      ]
+    },
+    {
+      "id": "seoul-gangnam",
+      "slug": "seoul-gangnam",
+      "nameKo": "강남구",
+      "fullName": "서울 강남구",
+      "level": "sigungu",
+      "parentId": "seoul",
+      "leaves": [
+        {
+          "key": "services-health-dermatology",
+          "categoryName": "피부과",
+          "published": true,
+          "pairKey": "seoul-gangnam__services-health-dermatology"
+        }
+      ]
+    },
+    {
+      "id": "seoul-mapo",
+      "slug": "seoul-mapo",
+      "nameKo": "마포구",
+      "fullName": "서울 마포구",
+      "level": "sigungu",
+      "parentId": "seoul",
+      "leaves": [
+        {
+          "key": "places-cafes",
+          "categoryName": "카페 및 베이커리",
+          "published": true,
+          "pairKey": "seoul-mapo__places-cafes"
+        }
+      ]
+    },
+    {
+      "id": "seoul-yongsan",
+      "slug": "seoul-yongsan",
+      "nameKo": "용산구",
+      "fullName": "서울 용산구",
+      "level": "sigungu",
+      "parentId": "seoul",
+      "leaves": [
+        {
+          "key": "services-health-dental",
+          "categoryName": "치과",
+          "published": false,
+          "pairKey": "seoul-yongsan__services-health-dental"
+        }
+      ]
+    }
+  ],
+  "categories": [
+    {
+      "key": "services-health-dental",
+      "nameKo": "치과",
+      "questions": 5,
+      "regionalQuestions": 73,
+      "brands": 216,
+      "published": true
+    },
+    {
+      "key": "services-health-dermatology",
+      "nameKo": "피부과",
+      "questions": 5,
+      "regionalQuestions": 72,
+      "brands": 282,
+      "published": true
+    },
+    {
+      "key": "places-cafes",
+      "nameKo": "카페 및 베이커리",
+      "questions": 8,
+      "regionalQuestions": 75,
+      "brands": 361,
+      "published": true
+    }
+  ],
+  "brands": [
+    {
+      "id": "81do-dental",
+      "slug": "81do-dental",
+      "name": "81도치과교정과치과의원",
+      "regionId": "seoul-seocho",
+      "categoryKey": "services-health-dental",
+      "pairKey": "seoul-seocho__services-health-dental",
+      "rank": 12,
+      "score": 10.3,
+      "mentions4w": 4,
+      "isDemoBrand": false,
+      "isPrimary": true,
+      "badge": "우리 브랜드 예시"
+    },
+    {
+      "id": "ys-goodday",
+      "slug": "ys-goodday",
+      "name": "연세굿데이치과 양재점",
+      "regionId": "seoul-seocho",
+      "categoryKey": "services-health-dental",
+      "pairKey": "seoul-seocho__services-health-dental",
+      "rank": 1,
+      "score": 39.5,
+      "mentions4w": 10,
+      "isDemoBrand": false,
+      "isPrimary": false,
+      "badge": "1위"
+    },
+    {
+      "id": "haru-implant",
+      "slug": "haru-implant",
+      "name": "하루플란트치과의원",
+      "regionId": "seoul-seocho",
+      "categoryKey": "services-health-dental",
+      "pairKey": "seoul-seocho__services-health-dental",
+      "rank": 10,
+      "score": 10.7,
+      "mentions4w": 5,
+      "isDemoBrand": false,
+      "isPrimary": false,
+      "badge": "10위"
+    },
+    {
+      "id": "demo-oob-seocho",
+      "slug": "demo-oob-seocho",
+      "name": "서초새봄치과의원(예시)",
+      "regionId": "seoul-seocho",
+      "categoryKey": "services-health-dental",
+      "pairKey": "seoul-seocho__services-health-dental",
+      "rank": null,
+      "score": null,
+      "mentions4w": 0,
+      "isDemoBrand": true,
+      "isPrimary": false,
+      "badge": "순위권 밖 예시"
+    },
+    {
+      "id": "bls",
+      "slug": "bls",
+      "name": "BLS의원 본점",
+      "regionId": "seoul-gangnam",
+      "categoryKey": "services-health-dermatology",
+      "pairKey": "seoul-gangnam__services-health-dermatology",
+      "rank": 11,
+      "score": 7.9,
+      "mentions4w": 4,
+      "isDemoBrand": false,
+      "isPrimary": true,
+      "badge": "우리 브랜드 예시"
+    },
+    {
+      "id": "beautiful-nara",
+      "slug": "beautiful-nara",
+      "name": "아름다운나라피부과의원",
+      "regionId": "seoul-gangnam",
+      "categoryKey": "services-health-dermatology",
+      "pairKey": "seoul-gangnam__services-health-dermatology",
+      "rank": 1,
+      "score": 26.1,
+      "mentions4w": 7,
+      "isDemoBrand": false,
+      "isPrimary": false,
+      "badge": "1위"
+    },
+    {
+      "id": "dogok",
+      "slug": "dogok",
+      "name": "도곡양재차앤박피부과",
+      "regionId": "seoul-gangnam",
+      "categoryKey": "services-health-dermatology",
+      "pairKey": "seoul-gangnam__services-health-dermatology",
+      "rank": 10,
+      "score": 8.0,
+      "mentions4w": 3,
+      "isDemoBrand": false,
+      "isPrimary": false,
+      "badge": "10위"
+    },
+    {
+      "id": "copea",
+      "slug": "copea",
+      "name": "코페아 신드롬",
+      "regionId": "seoul-mapo",
+      "categoryKey": "places-cafes",
+      "pairKey": "seoul-mapo__places-cafes",
+      "rank": 11,
+      "score": 9.3,
+      "mentions4w": 2,
+      "isDemoBrand": false,
+      "isPrimary": true,
+      "badge": "우리 브랜드 예시"
+    },
+    {
+      "id": "fritz",
+      "slug": "fritz",
+      "name": "프릳츠 도화점",
+      "regionId": "seoul-mapo",
+      "categoryKey": "places-cafes",
+      "pairKey": "seoul-mapo__places-cafes",
+      "rank": 1,
+      "score": 62.9,
+      "mentions4w": 18,
+      "isDemoBrand": false,
+      "isPrimary": false,
+      "badge": "1위"
+    },
+    {
+      "id": "holzwege",
+      "slug": "holzwege",
+      "name": "숲길 holzwege",
+      "regionId": "seoul-mapo",
+      "categoryKey": "places-cafes",
+      "pairKey": "seoul-mapo__places-cafes",
+      "rank": 10,
+      "score": 9.8,
+      "mentions4w": 2,
+      "isDemoBrand": false,
+      "isPrimary": false,
+      "badge": "10위"
+    }
+  ],
+  "pairs": [
+    "seoul-seocho__services-health-dental",
+    "seoul-gangnam__services-health-dermatology",
+    "seoul-mapo__places-cafes",
+    "seoul-yongsan__services-health-dental"
+  ]
+}

@@ -1,0 +1,344 @@
+{
+  "base_url": "http://127.0.0.1:5055",
+  "pages": {
+    "01_home_mobile": {
+      "path": "/",
+      "status": 200,
+      "viewport": [
+        390,
+        844
+      ],
+      "screenshot": "screenshots/01_home_mobile_390x844.png",
+      "full_screenshot": "screenshots/01_home_mobile_full.png",
+      "console_errors": [],
+      "page_errors": [],
+      "request_failed": [],
+      "horizontal_overflow": false,
+      "scroll_width": 390,
+      "inner_width": 390,
+      "has_source_line": true,
+      "has_disclaimer": true,
+      "nan_count": 0,
+      "undefined_count": 0,
+      "has_nan_or_undefined": false,
+      "english_model_name_count": 0,
+      "has_english_model_name": false
+    },
+    "02_diagnosis_mobile": {
+      "path": "/diagnose/seoul-seocho/services-health-dental/81do-dental",
+      "status": 200,
+      "viewport": [
+        390,
+        844
+      ],
+      "screenshot": "screenshots/02_diagnosis_mobile_390x844.png",
+      "full_screenshot": "screenshots/02_diagnosis_mobile_full.png",
+      "console_errors": [],
+      "page_errors": [],
+      "request_failed": [],
+      "horizontal_overflow": false,
+      "scroll_width": 390,
+      "inner_width": 390,
+      "has_source_line": true,
+      "has_disclaimer": true,
+      "nan_count": 0,
+      "undefined_count": 0,
+      "has_nan_or_undefined": false,
+      "english_model_name_count": 0,
+      "has_english_model_name": false
+    },
+    "03_prescription_mobile": {
+      "path": "/prescription/seoul-seocho/services-health-dental/81do-dental",
+      "status": 200,
+      "viewport": [
+        390,
+        844
+      ],
+      "screenshot": "screenshots/03_prescription_mobile_390x844.png",
+      "full_screenshot": "screenshots/03_prescription_mobile_full.png",
+      "console_errors": [],
+      "page_errors": [],
+      "request_failed": [],
+      "horizontal_overflow": false,
+      "scroll_width": 390,
+      "inner_width": 390,
+      "has_source_line": true,
+      "has_disclaimer": true,
+      "nan_count": 0,
+      "undefined_count": 0,
+      "has_nan_or_undefined": false,
+      "english_model_name_count": 0,
+      "has_english_model_name": false
+    },
+    "04_share_mobile": {
+      "path": "/share/seoul-seocho/services-health-dental/81do-dental",
+      "status": 200,
+      "viewport": [
+        390,
+        844
+      ],
+      "screenshot": "screenshots/04_share_mobile_390x844.png",
+      "full_screenshot": "screenshots/04_share_mobile_full.png",
+      "console_errors": [],
+      "page_errors": [],
+      "request_failed": [],
+      "horizontal_overflow": false,
+      "scroll_width": 390,
+      "inner_width": 390,
+      "has_source_line": true,
+      "has_disclaimer": true,
+      "nan_count": 0,
+      "undefined_count": 0,
+      "has_nan_or_undefined": false,
+      "english_model_name_count": 0,
+      "has_english_model_name": false
+    },
+    "05_exception_out_of_rank_mobile": {
+      "path": "/diagnose/seoul-seocho/services-health-dental/demo-oob-seocho",
+      "status": 200,
+      "viewport": [
+        390,
+        844
+      ],
+      "screenshot": "screenshots/05_exception_out_of_rank_mobile_390x844.png",
+      "full_screenshot": "screenshots/05_exception_out_of_rank_mobile_full.png",
+      "console_errors": [],
+      "page_errors": [],
+      "request_failed": [],
+      "horizontal_overflow": false,
+      "scroll_width": 390,
+      "inner_width": 390,
+      "has_source_line": true,
+      "has_disclaimer": true,
+      "nan_count": 0,
+      "undefined_count": 0,
+      "has_nan_or_undefined": false,
+      "english_model_name_count": 0,
+      "has_english_model_name": false
+    },
+    "06_exception_unpublished_mobile": {
+      "path": "/share/seoul-yongsan/services-health-dental/x",
+      "status": 200,
+      "viewport": [
+        390,
+        844
+      ],
+      "screenshot": "screenshots/06_exception_unpublished_mobile_390x844.png",
+      "full_screenshot": "screenshots/06_exception_unpublished_mobile_full.png",
+      "console_errors": [],
+      "page_errors": [],
+      "request_failed": [],
+      "horizontal_overflow": false,
+      "scroll_width": 390,
+      "inner_width": 390,
+      "has_source_line": true,
+      "has_disclaimer": true,
+      "nan_count": 0,
+      "undefined_count": 0,
+      "has_nan_or_undefined": false,
+      "english_model_name_count": 0,
+      "has_english_model_name": false
+    },
+    "07_home_desktop": {
+      "path": "/",
+      "status": 200,
+      "viewport": [
+        1440,
+        900
+      ],
+      "screenshot": "screenshots/07_home_desktop_1440x900.png",
+      "full_screenshot": null,
+      "console_errors": [],
+      "page_errors": [],
+      "request_failed": [],
+      "horizontal_overflow": false,
+      "scroll_width": 1440,
+      "inner_width": 1440,
+      "has_source_line": true,
+      "has_disclaimer": true,
+      "nan_count": 0,
+      "undefined_count": 0,
+      "has_nan_or_undefined": false,
+      "english_model_name_count": 0,
+      "has_english_model_name": false
+    },
+    "08_dashboard_desktop": {
+      "path": "/diagnose/seoul-seocho/services-health-dental/81do-dental",
+      "status": 200,
+      "viewport": [
+        1440,
+        900
+      ],
+      "screenshot": "screenshots/08_dashboard_desktop_1440x900.png",
+      "full_screenshot": "screenshots/08_dashboard_desktop_full.png",
+      "console_errors": [],
+      "page_errors": [],
+      "request_failed": [],
+      "horizontal_overflow": false,
+      "scroll_width": 1440,
+      "inner_width": 1440,
+      "has_source_line": true,
+      "has_disclaimer": true,
+      "nan_count": 0,
+      "undefined_count": 0,
+      "has_nan_or_undefined": false,
+      "english_model_name_count": 0,
+      "has_english_model_name": false
+    },
+    "09_prescription_desktop": {
+      "path": "/prescription/seoul-seocho/services-health-dental/81do-dental",
+      "status": 200,
+      "viewport": [
+        1440,
+        900
+      ],
+      "screenshot": "screenshots/09_prescription_desktop_1440x900.png",
+      "full_screenshot": null,
+      "console_errors": [],
+      "page_errors": [],
+      "request_failed": [],
+      "horizontal_overflow": false,
+      "scroll_width": 1440,
+      "inner_width": 1440,
+      "has_source_line": true,
+      "has_disclaimer": true,
+      "nan_count": 0,
+      "undefined_count": 0,
+      "has_nan_or_undefined": false,
+      "english_model_name_count": 0,
+      "has_english_model_name": false
+    },
+    "10_share_desktop": {
+      "path": "/share/seoul-seocho/services-health-dental/81do-dental",
+      "status": 200,
+      "viewport": [
+        1440,
+        900
+      ],
+      "screenshot": "screenshots/10_share_desktop_1440x900.png",
+      "full_screenshot": null,
+      "console_errors": [],
+      "page_errors": [],
+      "request_failed": [],
+      "horizontal_overflow": false,
+      "scroll_width": 1440,
+      "inner_width": 1440,
+      "has_source_line": true,
+      "has_disclaimer": true,
+      "nan_count": 0,
+      "undefined_count": 0,
+      "has_nan_or_undefined": false,
+      "english_model_name_count": 0,
+      "has_english_model_name": false
+    },
+    "11_diagnosis_gangnam_mobile": {
+      "path": "/diagnose/seoul-gangnam/services-health-dermatology/bls",
+      "status": 200,
+      "viewport": [
+        390,
+        844
+      ],
+      "screenshot": "screenshots/11_diagnosis_gangnam_mobile_390x844.png",
+      "full_screenshot": null,
+      "console_errors": [],
+      "page_errors": [],
+      "request_failed": [],
+      "horizontal_overflow": false,
+      "scroll_width": 390,
+      "inner_width": 390,
+      "has_source_line": true,
+      "has_disclaimer": true,
+      "nan_count": 0,
+      "undefined_count": 0,
+      "has_nan_or_undefined": false,
+      "english_model_name_count": 0,
+      "has_english_model_name": false
+    },
+    "12_diagnosis_mapo_mobile": {
+      "path": "/diagnose/seoul-mapo/places-cafes/copea",
+      "status": 200,
+      "viewport": [
+        390,
+        844
+      ],
+      "screenshot": "screenshots/12_diagnosis_mapo_mobile_390x844.png",
+      "full_screenshot": null,
+      "console_errors": [],
+      "page_errors": [],
+      "request_failed": [],
+      "horizontal_overflow": false,
+      "scroll_width": 390,
+      "inner_width": 390,
+      "has_source_line": true,
+      "has_disclaimer": true,
+      "nan_count": 0,
+      "undefined_count": 0,
+      "has_nan_or_undefined": false,
+      "english_model_name_count": 0,
+      "has_english_model_name": false
+    }
+  },
+  "interactions": {
+    "home_example_to_diagnose": {
+      "ok": true,
+      "brand_field": "BLS의원 본점",
+      "category_field": "피부과",
+      "url_after": "http://127.0.0.1:5055/diagnose/seoul-gangnam/services-health-dermatology/bls",
+      "console_errors": []
+    },
+    "home_region_sheet": {
+      "ok": true,
+      "sheet_open": true,
+      "search_items": 1,
+      "region_value": "서울 마포구",
+      "brand_value": "코페아 신드롬",
+      "console_errors": []
+    },
+    "prescription_simulator_and_checklist": {
+      "ok": true,
+      "js_state": {
+        "surface": "ChatGPT",
+        "added": "2",
+        "new_mentions": "6",
+        "new_score": "12.6",
+        "target_score": "10.7",
+        "beats": "10위 역전 예상 ✓",
+        "missing": "5"
+      },
+      "api_expected": {
+        "surface": "ChatGPT",
+        "added": "2",
+        "new_mentions": "6",
+        "new_score": "12.6",
+        "target_score": "10.7",
+        "beats": "10위 역전 예상 ✓",
+        "missing": "5"
+      },
+      "sim_match": true,
+      "initial_surface_name": "AI 브리핑",
+      "surface_short_ok": true,
+      "channels_text": "자사 홈페이지\n3/3건 (100.0%)\njsdent.quv.kr, seocholdent.com",
+      "channels_ok": true,
+      "checklist_checked_after_reload": true,
+      "status_before": "저장됨 · 1/5 완료 — 이 브라우저에만 저장돼요.",
+      "status_after": "저장됨 · 1/5 완료 — 이 브라우저에만 저장돼요.",
+      "recent_count": 1,
+      "console_errors": []
+    },
+    "share_copy": {
+      "ok": true,
+      "card_image_loaded": true,
+      "toast": "링크를 복사했어요",
+      "console_errors": []
+    }
+  },
+  "simulator_shots": {
+    "mobile": "screenshots/15_simulator_mobile_390x844.png",
+    "desktop": "screenshots/16_simulator_desktop_1440x900.png"
+  },
+  "total_console_errors": 0,
+  "total_page_errors": 0,
+  "total_nan_undefined": 0,
+  "total_english_model_names": 0,
+  "failed_requests": []
+}

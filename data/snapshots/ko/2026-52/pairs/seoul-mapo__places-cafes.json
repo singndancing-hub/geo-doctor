@@ -1,0 +1,1092 @@
+{
+  "schemaVersion": "geo-doctor-1",
+  "source": "GenRank.com",
+  "language": "ko",
+  "weekStart": "2026-12-20",
+  "weekLabel": "2026-52",
+  "methodologyVersion": "v7.2",
+  "generatedAt": "2026-12-21T15:30:00+09:00",
+  "isExample": true,
+  "dataOrigin": "public-web-2026-52",
+  "region": {
+    "id": "seoul-mapo",
+    "slug": "seoul-mapo",
+    "nameKo": "마포구",
+    "fullName": "서울 마포구",
+    "level": "sigungu",
+    "parentId": "seoul"
+  },
+  "category": {
+    "key": "places-cafes",
+    "nameKo": "카페 및 베이커리",
+    "questions": 8,
+    "regionalQuestions": 75,
+    "brands": 361
+  },
+  "question": {
+    "slug": "places-cafes--seoul-mapo",
+    "text": "마포 카페 추천해 줘",
+    "intent": "best",
+    "topic": "카페·베이커리",
+    "gate": {
+      "published": true,
+      "entities": 102,
+      "modelsAgreeing": 6,
+      "weeks": 8
+    }
+  },
+  "districtTotal": 102,
+  "surfaces": [
+    {
+      "modelId": "openai/gpt-6-luna",
+      "name": "ChatGPT",
+      "shortName": "ChatGPT",
+      "provider": "OpenAI",
+      "weight": 0.18,
+      "displayOrder": 1
+    },
+    {
+      "modelId": "naver-ai-briefing",
+      "name": "네이버 AI 브리핑",
+      "shortName": "AI 브리핑",
+      "provider": "NAVER",
+      "weight": 0.33,
+      "displayOrder": 2
+    },
+    {
+      "modelId": "anthropic/claude-haiku-5.5",
+      "name": "Claude",
+      "shortName": "Claude",
+      "provider": "Anthropic",
+      "weight": 0.13,
+      "displayOrder": 3
+    },
+    {
+      "modelId": "google/gemini-3.5-flash-lite",
+      "name": "Gemini",
+      "shortName": "Gemini",
+      "provider": "Google",
+      "weight": 0.12,
+      "displayOrder": 4
+    },
+    {
+      "modelId": "google/ai-overview",
+      "name": "구글 AI 개요",
+      "shortName": "AI 개요",
+      "provider": "Google",
+      "weight": 0.13,
+      "displayOrder": 5
+    },
+    {
+      "modelId": "naver-ai-tab",
+      "name": "네이버 AI탭",
+      "shortName": "AI 탭",
+      "provider": "NAVER",
+      "weight": 0.11,
+      "displayOrder": 6
+    }
+  ],
+  "rankings": [
+    {
+      "id": "fritz",
+      "name": "프릳츠 도화점",
+      "rank": 1,
+      "score": 62.9,
+      "mentions4w": 18,
+      "previousRank": 1
+    },
+    {
+      "id": "chaegro",
+      "name": "채그로",
+      "rank": 2,
+      "score": 21.3,
+      "mentions4w": 7,
+      "previousRank": 2
+    },
+    {
+      "id": "hwandae",
+      "name": "환대커피워크",
+      "rank": 3,
+      "score": 19.4,
+      "mentions4w": 3,
+      "previousRank": 3
+    },
+    {
+      "id": "takt",
+      "name": "탁트커피로스터스",
+      "rank": 4,
+      "score": 16.5,
+      "mentions4w": 2,
+      "previousRank": 12
+    },
+    {
+      "id": "coffeenap",
+      "name": "커피냅로스터스 연남점",
+      "rank": 5,
+      "score": 13.5,
+      "mentions4w": 3,
+      "previousRank": 4
+    },
+    {
+      "id": "jamjam",
+      "name": "잼잼",
+      "rank": 6,
+      "score": 13.0,
+      "mentions4w": 4,
+      "previousRank": 5
+    },
+    {
+      "id": "sandstone",
+      "name": "샌드스톤 커피랩",
+      "rank": 7,
+      "score": 11.2,
+      "mentions4w": 2,
+      "previousRank": 23
+    },
+    {
+      "id": "lowy",
+      "name": "로위하우스",
+      "rank": 8,
+      "score": 11.0,
+      "mentions4w": 4,
+      "previousRank": 13
+    },
+    {
+      "id": "stannbrew",
+      "name": "스탠브루",
+      "rank": 9,
+      "score": 10.7,
+      "mentions4w": 2,
+      "previousRank": 6
+    },
+    {
+      "id": "holzwege",
+      "name": "숲길 holzwege",
+      "rank": 10,
+      "score": 9.8,
+      "mentions4w": 2,
+      "previousRank": 26
+    },
+    {
+      "id": "copea",
+      "name": "코페아 신드롬",
+      "rank": 11,
+      "score": 9.3,
+      "mentions4w": 2,
+      "previousRank": 9
+    },
+    {
+      "id": "electricship",
+      "name": "일렉트릭쉽",
+      "rank": 12,
+      "score": 9.2,
+      "mentions4w": 4,
+      "previousRank": null
+    },
+    {
+      "id": "gongmyeong",
+      "name": "공명 망원책빵",
+      "rank": 13,
+      "score": 8.9,
+      "mentions4w": 3,
+      "previousRank": 14
+    },
+    {
+      "id": "manwol",
+      "name": "만월다방 한강점",
+      "rank": 14,
+      "score": 8.6,
+      "mentions4w": 5,
+      "previousRank": 11
+    },
+    {
+      "id": "butter-shelter",
+      "name": "버터앤쉘터 연남점",
+      "rank": 15,
+      "score": 8.5,
+      "mentions4w": 4,
+      "previousRank": 10
+    },
+    {
+      "id": "dudeoji",
+      "name": "두더지짜이집",
+      "rank": 16,
+      "score": 6.6,
+      "mentions4w": 3,
+      "previousRank": null
+    },
+    {
+      "id": "anthracite",
+      "name": "앤트러사이트 합정",
+      "rank": 17,
+      "score": 6.5,
+      "mentions4w": 2,
+      "previousRank": null
+    },
+    {
+      "id": "woa",
+      "name": "더블유오앤",
+      "rank": 18,
+      "score": 6.3,
+      "mentions4w": 4,
+      "previousRank": null
+    },
+    {
+      "id": "perception-hapjeong",
+      "name": "퍼셉션 합정",
+      "rank": 19,
+      "score": 6.1,
+      "mentions4w": 2,
+      "previousRank": null
+    },
+    {
+      "id": "pasadena",
+      "name": "파사도 망원",
+      "rank": 20,
+      "score": 5.9,
+      "mentions4w": 3,
+      "previousRank": null
+    },
+    {
+      "id": "hipo",
+      "name": "히포 브런치하우스",
+      "rank": 21,
+      "score": 5.5,
+      "mentions4w": 3,
+      "previousRank": null
+    },
+    {
+      "id": "tank6",
+      "name": "문화비축기지 TANK6",
+      "rank": 22,
+      "score": 5.1,
+      "mentions4w": 1,
+      "previousRank": null
+    },
+    {
+      "id": "weare",
+      "name": "위아더",
+      "rank": 23,
+      "score": 5.1,
+      "mentions4w": 1,
+      "previousRank": null
+    },
+    {
+      "id": "maeil",
+      "name": "매일 카페",
+      "rank": 24,
+      "score": 5.0,
+      "mentions4w": 2,
+      "previousRank": null
+    },
+    {
+      "id": "itpuku",
+      "name": "잇푸쿠",
+      "rank": 25,
+      "score": 4.9,
+      "mentions4w": 1,
+      "previousRank": null
+    },
+    {
+      "id": "gongdeok",
+      "name": "공덕 로스터리",
+      "rank": 26,
+      "score": 4.6,
+      "mentions4w": 1,
+      "previousRank": null
+    },
+    {
+      "id": "coffeenap-roastery",
+      "name": "커피냅 로스터스",
+      "rank": 27,
+      "score": 4.5,
+      "mentions4w": 1,
+      "previousRank": null
+    },
+    {
+      "id": "bakery-namu",
+      "name": "베이커리 나무 (Bakery Namu)",
+      "rank": 28,
+      "score": 4.5,
+      "mentions4w": 1,
+      "previousRank": null
+    },
+    {
+      "id": "hahlt",
+      "name": "하흘",
+      "rank": 29,
+      "score": 4.3,
+      "mentions4w": 1,
+      "previousRank": null
+    },
+    {
+      "id": "cafe-kkomma",
+      "name": "카페꼼마 합정점",
+      "rank": 30,
+      "score": 4.0,
+      "mentions4w": 2,
+      "previousRank": null
+    }
+  ],
+  "historyWeeks": [
+    "2026-11-29",
+    "2026-12-06",
+    "2026-12-13",
+    "2026-12-20"
+  ],
+  "historyNames": {
+    "fritz": "프릳츠 도화점",
+    "chaegro": "채그로",
+    "hwandae": "환대커피워크",
+    "takt": "탁트커피로스터스",
+    "coffeenap": "커피냅로스터스 연남점",
+    "jamjam": "잼잼",
+    "sandstone": "샌드스톤 커피랩",
+    "lowy": "로위하우스",
+    "stannbrew": "스탠브루",
+    "holzwege": "숲길 holzwege",
+    "copea": "코페아 신드롬",
+    "electricship": "일렉트릭쉽",
+    "gongmyeong": "공명 망원책빵",
+    "manwol": "만월다방 한강점",
+    "butter-shelter": "버터앤쉘터 연남점",
+    "dudeoji": "두더지짜이집",
+    "anthracite": "앤트러사이트 합정",
+    "woa": "더블유오앤",
+    "perception-hapjeong": "퍼셉션 합정",
+    "pasadena": "파사도 망원",
+    "hipo": "히포 브런치하우스",
+    "tank6": "문화비축기지 TANK6",
+    "weare": "위아더",
+    "maeil": "매일 카페",
+    "itpuku": "잇푸쿠",
+    "gongdeok": "공덕 로스터리",
+    "coffeenap-roastery": "커피냅 로스터스",
+    "bakery-namu": "베이커리 나무 (Bakery Namu)",
+    "hahlt": "하흘",
+    "cafe-kkomma": "카페꼼마 합정점",
+    "imi": "이미커피",
+    "grotto": "그로토",
+    "duks": "듁스커피 쇼룸",
+    "portrait": "포트레이트 커피바"
+  },
+  "history": [
+    {
+      "weekStart": "2026-11-29",
+      "ranks": {
+        "fritz": 1,
+        "chaegro": 2,
+        "hwandae": 5,
+        "takt": null,
+        "coffeenap": 31,
+        "jamjam": 13,
+        "sandstone": null,
+        "lowy": 64,
+        "stannbrew": 19,
+        "holzwege": null,
+        "copea": 6,
+        "gongmyeong": 21,
+        "manwol": 3,
+        "butter-shelter": 11,
+        "woa": 8,
+        "hipo": 16,
+        "itpuku": 24,
+        "gongdeok": 18,
+        "imi": 10,
+        "grotto": 7,
+        "duks": 57,
+        "portrait": 51
+      }
+    },
+    {
+      "weekStart": "2026-12-06",
+      "ranks": {
+        "fritz": 1,
+        "chaegro": 2,
+        "hwandae": 3,
+        "takt": null,
+        "coffeenap": 11,
+        "jamjam": 9,
+        "sandstone": null,
+        "lowy": 22,
+        "stannbrew": 7,
+        "holzwege": null,
+        "copea": 6,
+        "gongmyeong": 25,
+        "manwol": 4,
+        "butter-shelter": 14,
+        "woa": 16,
+        "hipo": 31,
+        "itpuku": 10,
+        "gongdeok": 8,
+        "imi": 12,
+        "grotto": 15,
+        "duks": 54,
+        "portrait": 42
+      }
+    },
+    {
+      "weekStart": "2026-12-13",
+      "ranks": {
+        "fritz": 1,
+        "chaegro": 2,
+        "hwandae": 3,
+        "takt": 12,
+        "coffeenap": 4,
+        "jamjam": 5,
+        "sandstone": 23,
+        "lowy": 13,
+        "stannbrew": 6,
+        "holzwege": 26,
+        "copea": 9,
+        "gongmyeong": 14,
+        "manwol": 11,
+        "butter-shelter": 10,
+        "woa": 18,
+        "hipo": 19,
+        "itpuku": 8,
+        "gongdeok": 7,
+        "imi": 39,
+        "grotto": 52,
+        "duks": null,
+        "portrait": 37
+      }
+    },
+    {
+      "weekStart": "2026-12-20",
+      "ranks": {
+        "fritz": 1,
+        "chaegro": 2,
+        "hwandae": 3,
+        "takt": 4,
+        "coffeenap": 5,
+        "jamjam": 6,
+        "sandstone": 7,
+        "lowy": 8,
+        "stannbrew": 9,
+        "holzwege": 10,
+        "copea": 11,
+        "gongmyeong": 13,
+        "manwol": 14,
+        "butter-shelter": 15,
+        "woa": 18,
+        "hipo": 21,
+        "itpuku": 25,
+        "gongdeok": 26,
+        "imi": 36,
+        "grotto": 48,
+        "duks": 50,
+        "portrait": 64
+      }
+    }
+  ],
+  "responses": [
+    {
+      "modelId": "naver-ai-briefing",
+      "status": "ok",
+      "weight": 0.33,
+      "entities": [
+        {
+          "id": "takt",
+          "slug": "takt",
+          "name": "탁트커피로스터스",
+          "rank": 1
+        },
+        {
+          "id": "fritz",
+          "slug": "fritz",
+          "name": "프릳츠 도화점",
+          "rank": 2
+        },
+        {
+          "id": "sandstone",
+          "slug": "sandstone",
+          "name": "샌드스톤 커피랩",
+          "rank": 3
+        },
+        {
+          "id": "tank6",
+          "slug": "tank6",
+          "name": "문화비축기지 TANK6",
+          "rank": 4
+        },
+        {
+          "id": "hwandae",
+          "slug": "hwandae",
+          "name": "환대커피워크",
+          "rank": 5
+        },
+        {
+          "id": "holzwege",
+          "slug": "holzwege",
+          "name": "숲길 holzwege",
+          "rank": 6
+        },
+        {
+          "id": "bakery-namu",
+          "slug": "bakery-namu",
+          "name": "베이커리 나무 (Bakery Namu)",
+          "rank": 7
+        }
+      ],
+      "citations": [
+        {
+          "domain": "blog.naver.com",
+          "url": "https://blog.naver.com/",
+          "title": "마포구 카페 소개",
+          "type": "portal"
+        },
+        {
+          "domain": "blog.naver.com",
+          "url": "https://blog.naver.com/",
+          "title": "마포구 카페 소개",
+          "type": "portal"
+        },
+        {
+          "domain": "blog.naver.com",
+          "url": "https://blog.naver.com/",
+          "title": "마포구 카페 소개",
+          "type": "portal"
+        },
+        {
+          "domain": "blog.naver.com",
+          "url": "https://blog.naver.com/",
+          "title": "마포구 카페 소개",
+          "type": "portal"
+        },
+        {
+          "domain": "blog.naver.com",
+          "url": "https://blog.naver.com/",
+          "title": "마포구 카페 소개",
+          "type": "portal"
+        },
+        {
+          "domain": "blog.naver.com",
+          "url": "https://blog.naver.com/",
+          "title": "마포구 카페 소개",
+          "type": "portal"
+        },
+        {
+          "domain": "blog.naver.com",
+          "url": "https://blog.naver.com/",
+          "title": "마포구 카페 소개",
+          "type": "portal"
+        },
+        {
+          "domain": "blog.naver.com",
+          "url": "https://blog.naver.com/",
+          "title": "마포구 카페 소개",
+          "type": "portal"
+        }
+      ]
+    },
+    {
+      "modelId": "openai/gpt-6-luna",
+      "status": "ok",
+      "weight": 0.18,
+      "entities": [
+        {
+          "id": "coffeenap",
+          "slug": "coffeenap",
+          "name": "커피냅로스터스 연남점",
+          "rank": 1
+        },
+        {
+          "id": "perception-hapjeong",
+          "slug": "perception-hapjeong",
+          "name": "퍼셉션 합정",
+          "rank": 2
+        },
+        {
+          "id": "gongmyeong",
+          "slug": "gongmyeong",
+          "name": "공명 망원책빵",
+          "rank": 3
+        },
+        {
+          "id": "witwins",
+          "slug": "witwins",
+          "name": "위트윈스 망원",
+          "rank": 4
+        }
+      ],
+      "citations": [
+        {
+          "domain": "coffeenaproasters.com",
+          "url": "https://coffeenaproasters.com/",
+          "title": "커피냅로스터스 매장 안내",
+          "type": "official"
+        },
+        {
+          "domain": "perception.kr",
+          "url": "https://perception.kr/",
+          "title": "Perception Cafe",
+          "type": "official"
+        },
+        {
+          "domain": "alleymag.com",
+          "url": "https://alleymag.com/",
+          "title": "공명 망원책빵",
+          "type": "media"
+        },
+        {
+          "domain": "place.hongsi.io",
+          "url": "https://place.hongsi.io/",
+          "title": "위트윈스 · 서울 마포구 카페",
+          "type": "other"
+        }
+      ]
+    },
+    {
+      "modelId": "anthropic/claude-haiku-5.5",
+      "status": "ok",
+      "weight": 0.13,
+      "entities": [
+        {
+          "id": "jamjam",
+          "slug": "jamjam",
+          "name": "잼잼",
+          "rank": 1
+        },
+        {
+          "id": "maeil",
+          "slug": "maeil",
+          "name": "매일 카페",
+          "rank": 2
+        },
+        {
+          "id": "dudeoji",
+          "slug": "dudeoji",
+          "name": "두더지짜이집",
+          "rank": 3
+        },
+        {
+          "id": "electricship",
+          "slug": "electricship",
+          "name": "일렉트릭쉽",
+          "rank": 4
+        },
+        {
+          "id": "moonsikppang",
+          "slug": "moonsikppang",
+          "name": "문식빵",
+          "rank": 5
+        },
+        {
+          "id": "piano-cafe",
+          "slug": "piano-cafe",
+          "name": "피아노 카페",
+          "rank": 6
+        },
+        {
+          "id": "fritz",
+          "slug": "fritz",
+          "name": "프릳츠 도화점",
+          "rank": 7
+        },
+        {
+          "id": "ddeurang-blanc",
+          "slug": "ddeurang-blanc",
+          "name": "뜨랑블랑",
+          "rank": 8
+        },
+        {
+          "id": "manwol",
+          "slug": "manwol",
+          "name": "만월다방 한강점",
+          "rank": 9
+        },
+        {
+          "id": "oldies",
+          "slug": "oldies",
+          "name": "올디스",
+          "rank": 10
+        }
+      ],
+      "citations": [
+        {
+          "domain": "kr.trip.com",
+          "url": "https://kr.trip.com/",
+          "title": "마포 카페",
+          "type": "directory"
+        },
+        {
+          "domain": "tourgongdak.com",
+          "url": "https://tourgongdak.com/",
+          "title": "마포 카페 추천",
+          "type": "other"
+        }
+      ]
+    },
+    {
+      "modelId": "google/ai-overview",
+      "status": "ok",
+      "weight": 0.13,
+      "entities": [
+        {
+          "id": "fritz",
+          "slug": "fritz",
+          "name": "프릳츠 도화점",
+          "rank": 1
+        },
+        {
+          "id": "chaegro",
+          "slug": "chaegro",
+          "name": "채그로",
+          "rank": 2
+        },
+        {
+          "id": "cafe-kkomma",
+          "slug": "cafe-kkomma",
+          "name": "카페꼼마 합정점",
+          "rank": 3
+        },
+        {
+          "id": "dohwa-apartment",
+          "slug": "dohwa-apartment",
+          "name": "도화아파트먼트 마포",
+          "rank": 4
+        }
+      ],
+      "citations": [
+        {
+          "domain": "blog.naver.com",
+          "url": "https://blog.naver.com/",
+          "title": "마포 카페",
+          "type": "portal"
+        },
+        {
+          "domain": "blog.naver.com",
+          "url": "https://blog.naver.com/",
+          "title": "마포 카페",
+          "type": "portal"
+        },
+        {
+          "domain": "blog.naver.com",
+          "url": "https://blog.naver.com/",
+          "title": "마포 카페",
+          "type": "portal"
+        }
+      ]
+    },
+    {
+      "modelId": "google/gemini-3.5-flash-lite",
+      "status": "ok",
+      "weight": 0.12,
+      "entities": [
+        {
+          "id": "fritz",
+          "slug": "fritz",
+          "name": "프릳츠 도화점",
+          "rank": 1
+        },
+        {
+          "id": "duks",
+          "slug": "duks",
+          "name": "듁스커피 쇼룸",
+          "rank": 2
+        },
+        {
+          "id": "young-daughters",
+          "slug": "young-daughters",
+          "name": "영앤도터스",
+          "rank": 3
+        },
+        {
+          "id": "chaegro",
+          "slug": "chaegro",
+          "name": "채그로",
+          "rank": 4
+        },
+        {
+          "id": "quench-coffee",
+          "slug": "quench-coffee",
+          "name": "퀜치 커피",
+          "rank": 5
+        },
+        {
+          "id": "loose-door",
+          "slug": "loose-door",
+          "name": "루즈도어",
+          "rank": 6
+        }
+      ],
+      "citations": [
+        {
+          "domain": "siksinhot.com",
+          "url": "https://siksinhot.com/",
+          "title": null,
+          "type": "media"
+        },
+        {
+          "domain": "kr.trip.com",
+          "url": "https://kr.trip.com/",
+          "title": "마포 카페",
+          "type": "directory"
+        },
+        {
+          "domain": "eyesmag.com",
+          "url": "https://eyesmag.com/",
+          "title": "마포 카페",
+          "type": "media"
+        },
+        {
+          "domain": "esquirekorea.co.kr",
+          "url": "https://esquirekorea.co.kr/",
+          "title": "마포 카페",
+          "type": "media"
+        },
+        {
+          "domain": "metizen.co.kr",
+          "url": "https://metizen.co.kr/",
+          "title": "마포 카페",
+          "type": "media"
+        }
+      ]
+    },
+    {
+      "modelId": "naver-ai-tab",
+      "status": "ok",
+      "weight": 0.11,
+      "entities": [
+        {
+          "id": "lowy",
+          "slug": "lowy",
+          "name": "로위하우스",
+          "rank": 1
+        },
+        {
+          "id": "butter-shelter",
+          "slug": "butter-shelter",
+          "name": "버터앤쉘터 연남점",
+          "rank": 2
+        },
+        {
+          "id": "konfi",
+          "slug": "konfi",
+          "name": "콘피 합정점",
+          "rank": 3
+        },
+        {
+          "id": "ose",
+          "slug": "ose",
+          "name": "오에세 ose",
+          "rank": 4
+        },
+        {
+          "id": "sogak-coffee",
+          "slug": "sogak-coffee",
+          "name": "홍대카페 소각커피",
+          "rank": 5
+        },
+        {
+          "id": "cafe-de-rabbit",
+          "slug": "cafe-de-rabbit",
+          "name": "카페 드 래빗",
+          "rank": 6
+        },
+        {
+          "id": "rough-rough",
+          "slug": "rough-rough",
+          "name": "러프러프 베이크샵",
+          "rank": 7
+        },
+        {
+          "id": "chagok-patisserie",
+          "slug": "chagok-patisserie",
+          "name": "차곡파티세리 연남점",
+          "rank": 8
+        },
+        {
+          "id": "the-bakerst",
+          "slug": "the-bakerst",
+          "name": "더 베이커스트 망원",
+          "rank": 9
+        },
+        {
+          "id": "woa",
+          "slug": "woa",
+          "name": "더블유오앤",
+          "rank": 10
+        }
+      ],
+      "citations": [
+        {
+          "domain": "map.naver.com",
+          "url": "https://map.naver.com/",
+          "title": "로위하우스",
+          "type": "directory"
+        },
+        {
+          "domain": "map.naver.com",
+          "url": "https://map.naver.com/",
+          "title": "로위하우스",
+          "type": "directory"
+        },
+        {
+          "domain": "map.naver.com",
+          "url": "https://map.naver.com/",
+          "title": "로위하우스",
+          "type": "directory"
+        },
+        {
+          "domain": "map.naver.com",
+          "url": "https://map.naver.com/",
+          "title": "로위하우스",
+          "type": "directory"
+        },
+        {
+          "domain": "map.naver.com",
+          "url": "https://map.naver.com/",
+          "title": "로위하우스",
+          "type": "directory"
+        },
+        {
+          "domain": "map.naver.com",
+          "url": "https://map.naver.com/",
+          "title": "로위하우스",
+          "type": "directory"
+        },
+        {
+          "domain": "map.naver.com",
+          "url": "https://map.naver.com/",
+          "title": "로위하우스",
+          "type": "directory"
+        },
+        {
+          "domain": "map.naver.com",
+          "url": "https://map.naver.com/",
+          "title": "로위하우스",
+          "type": "directory"
+        },
+        {
+          "domain": "map.naver.com",
+          "url": "https://map.naver.com/",
+          "title": "로위하우스",
+          "type": "directory"
+        },
+        {
+          "domain": "map.naver.com",
+          "url": "https://map.naver.com/",
+          "title": "로위하우스",
+          "type": "directory"
+        },
+        {
+          "domain": "place.naver.com",
+          "url": "https://place.naver.com/",
+          "title": "로위하우스",
+          "type": "directory"
+        },
+        {
+          "domain": "place.naver.com",
+          "url": "https://place.naver.com/",
+          "title": "로위하우스",
+          "type": "directory"
+        },
+        {
+          "domain": "place.naver.com",
+          "url": "https://place.naver.com/",
+          "title": "로위하우스",
+          "type": "directory"
+        },
+        {
+          "domain": "place.naver.com",
+          "url": "https://place.naver.com/",
+          "title": "로위하우스",
+          "type": "directory"
+        },
+        {
+          "domain": "place.naver.com",
+          "url": "https://place.naver.com/",
+          "title": "로위하우스",
+          "type": "directory"
+        },
+        {
+          "domain": "place.naver.com",
+          "url": "https://place.naver.com/",
+          "title": "로위하우스",
+          "type": "directory"
+        },
+        {
+          "domain": "place.naver.com",
+          "url": "https://place.naver.com/",
+          "title": "로위하우스",
+          "type": "directory"
+        },
+        {
+          "domain": "place.naver.com",
+          "url": "https://place.naver.com/",
+          "title": "로위하우스",
+          "type": "directory"
+        },
+        {
+          "domain": "place.naver.com",
+          "url": "https://place.naver.com/",
+          "title": "로위하우스",
+          "type": "directory"
+        },
+        {
+          "domain": "place.naver.com",
+          "url": "https://place.naver.com/",
+          "title": "로위하우스",
+          "type": "directory"
+        }
+      ]
+    }
+  ],
+  "cells4w": {
+    "fromWeek": "2026-11-29",
+    "toWeek": "2026-12-20",
+    "trialsPerModel": 4,
+    "ourBrandId": "copea",
+    "ourCells": {
+      "naver-ai-briefing": 2,
+      "openai/gpt-6-luna": 0,
+      "anthropic/claude-haiku-5.5": 0,
+      "google/gemini-3.5-flash-lite": 0,
+      "google/ai-overview": 0,
+      "naver-ai-tab": 0
+    }
+  },
+  "ourBrandId": "copea",
+  "extraBrands": [],
+  "nationalBenchmark": null,
+  "domainTypes": {
+    "blog.naver.com": "portal",
+    "dentstat.com": "specialty",
+    "seocholdent.com": "official",
+    "jsdent.quv.kr": "official",
+    "topimplant.co.kr": "official",
+    "my-doctor.io": "directory",
+    "mediwelfare.net": "other",
+    "gounsdental.com": "official",
+    "modoodoc.com": "directory",
+    "map.naver.com": "directory",
+    "place.naver.com": "directory",
+    "i-boss.co.kr": "media",
+    "kin.naver.com": "community",
+    "genrank.com": "other",
+    "dnaskin.co.kr": "official",
+    "themeskin.kr": "official",
+    "jmskin.co.kr": "official",
+    "akd.or.kr": "public",
+    "baram.live": "specialty",
+    "kbeautyguide.kr": "specialty",
+    "xn--939a4q91g19reik37w.com": "other",
+    "coffeenaproasters.com": "official",
+    "perception.kr": "official",
+    "alleymag.com": "media",
+    "place.hongsi.io": "other",
+    "kr.trip.com": "directory",
+    "tourgongdak.com": "other",
+    "siksinhot.com": "media",
+    "eyesmag.com": "media",
+    "esquirekorea.co.kr": "media",
+    "metizen.co.kr": "media"
+  },
+  "notes": [
+    "공개 질문 페이지 2026-52 실측값 기준(순위 30위까지 · 이번 주 AI별 답변 · 인용 출처 · 4주 순위표).",
+    "우리 브랜드 코페아 신드롬: 11위 9.3점 · 2/24(네이버 AI 브리핑 2). 10위 숲길 holzwege 9.8점 · 2/24와 점수 0.5점 차이(언급 수는 동일).",
+    "구글 AI 개요 응답의 인용 출처는 공개 페이지 추출본에 없어 빈 값으로 둔다."
+  ]
+}

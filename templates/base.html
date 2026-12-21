@@ -1,0 +1,61 @@
+<!doctype html>
+{% set mi = meta if (meta is defined and meta and meta.weekLabel) else meta_info %}
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0F766E">
+  <title>{% block title %}GEO 닥터 — AI 입소문 처방전{% endblock %}</title>
+  <meta name="description" content="GenRank.com API v2 데이터로 우리 브랜드의 AI 입소문을 진단하고, 다음 주 실행할 10위 역전 처방전을 만듭니다.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230F766E'/%3E%3Cpath d='M32 12l5.5 14.5L52 32l-14.5 5.5L32 52l-5.5-14.5L12 32l14.5-5.5z' fill='%23fff'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+</head>
+<body class="page-{{ page|default('home') }}">
+  <header class="app-header">
+    <div class="app-header-inner">
+      <a class="brand" href="{{ url_for('home') }}" aria-label="GEO 닥터 홈">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="26" height="26"><path d="M16 4l3.1 8.9L28 16l-8.9 3.1L16 28l-3.1-8.9L4 16l8.9-3.1z" fill="#fff"/></svg>
+        </span>
+        <span class="brand-text">
+          <strong>GEO 닥터</strong>
+          <span>AI 입소문 처방전</span>
+        </span>
+      </a>
+      <div class="header-right">
+        <span class="edition-badge" title="측정 주 {{ mi.weekLabel }} ({{ mi.weekStart }}) · 방법론 {{ mi.methodologyVersion }}">{{ mi.weekLabel }} 최신</span>
+        <a class="header-link" href="{{ url_for('home') }}">진단 홈</a>
+      </div>
+    </div>
+  </header>
+
+  {% if meta is defined and meta %}
+  <div class="banner {% if meta.mode == 'demo' %}banner-demo{% elif meta.fallback %}banner-fallback{% else %}banner-live{% endif %}" role="status" data-mode="{{ meta.mode }}">
+    {% if meta.mode == 'demo' %}
+      {{ DEMO_BANNER }}
+    {% elif meta.fallback %}
+      {{ meta.banner }}
+    {% else %}
+      {{ meta.banner }}
+    {% endif %}
+  </div>
+  {% endif %}
+
+  <main class="container {% block container_class %}{% endblock %}">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <p class="footer-source">측정 주 {{ mi.weekLabel }} ({{ mi.weekStart }}) · 방법론 {{ mi.methodologyVersion }} · <strong>출처: GenRank.com</strong></p>
+      <p class="footer-disclaimer"><strong>AI가 추천한 브랜드 순위입니다 (품질·판매 순위 아님)</strong> · 진료·계약·금융 결정 전에는 직접 확인하세요.</p>
+      <p class="footer-fine">본 서비스는 GenRank.com의 공식 서비스가 아니며 공식 보증을 의미하지 않습니다. 점수는 같은 카테고리·같은 주 안에서만 비교합니다.</p>
+      <p class="footer-fine footer-demo-note">{% if meta is defined and meta and meta.mode == 'demo' %}데모 스냅샷: 2026-52 공개 페이지 실측값 기반(큐레이션 3개 지역×업종) · 예외 상태는 예시 데이터{% else %}실데이터: GenRank.com API v2 (서버 측 호출){% endif %}</p>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,132 @@
+{% macro thermometer(d) %}
+{% set our_pct = d.brand.mentionRate4w * 100 if d.brand.mentionRate4w is not none else 0 %}
+{% set r10 = d.rank10.mentionRate4w * 100 if d.rank10.mentionRate4w is not none else none %}
+{% set r1 = d.rank1.mentionRate4w * 100 if d.rank1.mentionRate4w is not none else none %}
+{% set scale = 50 %}
+<section class="card thermo-card" aria-labelledby="thermo-title">
+  <div class="thermo-head">
+    <div>
+      <h2 id="thermo-title" class="card-title">AI 입소문 온도</h2>
+      <p class="card-sub">최근 4주 언급률 · 눈금 0~{{ scale }}%</p>
+    </div>
+    <p class="thermo-side">4주 중 {{ d.brand.mentions4w }}번 불렸어요</p>
+  </div>
+  <div class="thermo-big" aria-hidden="true">{{ d.brand.mentionRatePct }}</div>
+  <div class="thermo-wrap">
+    <div class="thermo-bar" role="img" aria-label="우리 4주 언급률 {{ d.brand.mentionRatePct }}, 10위 {{ d.rank10.mentionRatePct }}, 1위 {{ d.rank1.mentionRatePct }}">
+      <div class="thermo-track"><div class="thermo-fill" style="width: {{ [our_pct / scale * 100, 100]|min }}%"></div></div>
+      {% if r10 is not none %}
+      <div class="thermo-mark mark-ten" style="left: {{ [r10 / scale * 100, 99]|min }}%">
+        <span>10위 {{ d.rank10.mentionRatePct }}</span><i></i>
+      </div>
+      {% endif %}
+      {% if r1 is not none %}
+      <div class="thermo-mark mark-one" style="left: {{ [r1 / scale * 100, 99]|min }}%">
+        <span>1위 {{ d.rank1.mentionRatePct }}</span><i></i>
+      </div>
+      {% endif %}
+      <div class="thermo-knob" style="left: {{ [our_pct / scale * 100, 100]|min }}%"></div>
+    </div>
+    <div class="thermo-our" style="left: {{ [our_pct / scale * 100, 100]|min }}%">우리 {{ d.brand.mentionRatePct }}</div>
+  </div>
+  <p class="legend-line">
+    우리 {{ d.brand.mentions4w }}/{{ d.brand.trials4w }}
+    {% if d.rank1.name %} · 1위 {{ d.rank1.name }} {{ d.rank1.mentions4w }}/{{ d.brand.trials4w }}{% endif %}
+    {% if d.rank10.name %} · 10위 {{ d.rank10.name }} {{ d.rank10.mentions4w }}/{{ d.brand.trials4w }}{% endif %}
+  </p>
+  <p class="formula-note">온도 = 최근 4주 언급 답변 수 ÷ {{ d.brand.trials4w }}답변 (AI 6곳 × 4주)</p>
+</section>
+{% endmacro %}
+
+{% macro surface_map(d) %}
+<section class="card surface-card" aria-labelledby="surface-title">
+  <div class="surface-head">
+    <h2 id="surface-title" class="card-title">AI 6곳별 언급 지도</h2>
+    <span class="chip chip-mint">{{ d.weekLabel }} 이번 주 응답</span>
+  </div>
+  <div class="surface-scroll">
+    <table class="surface-table">
+      <thead>
+        <tr>
+          <th class="th-brand">브랜드</th>
+          {% for s in d.surfaces %}<th scope="col"><abbr title="{{ s.shortName }}">{{ s.shortName }}</abbr></th>{% endfor %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in d.presenceRows %}
+        <tr class="{% if row.isOur %}row-our{% endif %}">
+          <th scope="row" class="row-brand">
+            <span class="rname" title="{{ row.name }}">{{ row.name|short_brand }}{% if row.isOur %} <em class="our-tag">우리</em>{% endif %}</span>
+            <span class="rsub">{% if row.rank %}{{ row.rank }}위 · {% if row.score is not none %}{{ '%.1f'|format(row.score) }}점{% else %}점수 미조회{% endif %}{% if row.isOur and row.mentions4w is not none %} · 4주 {{ row.mentions4w }}/{{ d.trialsTotal }}{% endif %}{% else %}순위권 밖{% if row.mentions4w is not none %} · 4주 {{ row.mentions4w }}/{{ d.trialsTotal }}{% endif %}{% endif %}</span>
+          </th>
+          {% for c in row.cells %}
+          {% set sv = d.surfaceById[c.modelId] %}
+          <td>
+            <span class="pcell {{ 'present' if c.present else 'absent' }}" role="img" aria-label="{{ sv.shortName }}: {{ '등장' if c.present else '미언급' }}">{{ '✓' if c.present else '·' }}</span>
+          </td>
+          {% endfor %}
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <details class="table-details">
+    <summary>표로 보기 (AI 서비스별 이번 주 등장 수)</summary>
+    <div class="details-body">
+      <table class="plain-table">
+        <thead><tr><th>브랜드</th><th>이번 주 등장</th>{% for s in d.surfaces %}<th>{{ s.shortName }}</th>{% endfor %}</tr></thead>
+        <tbody>
+          {% for row in d.presenceRows %}
+          <tr>
+            <td>{{ row.name }}{% if row.isOur %} (우리){% endif %}</td>
+            <td>{{ row.presenceCount }}/{{ row.surfaceTotal }}곳</td>
+            {% for c in row.cells %}<td>{{ '✓' if c.present else '·' }}</td>{% endfor %}
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </details>
+  <p class="insight-callout">{{ d.insight }}</p>
+</section>
+{% endmacro %}
+
+{% macro source_rows(d, compact=false) %}
+<div class="source-list">
+  {% for row in d.sourceTypes %}
+  <div class="source-row">
+    <div class="source-top">
+      <span class="source-dot" style="background: {{ row.color }}"></span>
+      <strong class="source-label">{{ row.label }}</strong>
+      <span class="source-num">{{ row.count }}/{{ row.total }} · {{ row.pct }}%</span>
+    </div>
+    {% if not compact %}<p class="source-hint">{{ row.hint }}{% if row.topDomains %} — {% for td in row.topDomains %}{{ td.domain }} ×{{ td.count }}{% if not loop.last %} · {% endif %}{% endfor %}{% endif %}</p>{% endif %}
+    <div class="source-bar"><div class="bar-fill" style="width: {{ row.pct }}%; background: {{ row.color }}"></div></div>
+  </div>
+  {% endfor %}
+  {% if not d.sourceTypes %}<p class="muted">이 주에는 응답 인용 출처가 수집되지 않았어요.</p>{% endif %}
+</div>
+{% endmacro %}
+
+{% macro riser_list(d) %}
+<div class="riser-list">
+  {% for r in d.risers %}
+  <div class="riser-row {% if r.hot %}hot{% endif %}">
+    <div class="riser-main">
+      <strong>{{ r.name }}</strong>
+      <span class="riser-rank">{{ r.rankOld }}→{{ r.rankNew }}</span>
+      <span class="riser-delta">+{{ r.delta }}</span>
+      <span class="riser-rate">({{ '%.1f'|format(r.riseRate) }}%)</span>
+    </div>
+    <div class="riser-spark">{{ r.sparkSvg|safe }}</div>
+  </div>
+  {% endfor %}
+  {% if not d.risers %}<p class="muted">최근 4주 상승한 경쟁사가 없어요.</p>{% endif %}
+</div>
+{% endmacro %}
+
+{% macro pill_weights(d) %}
+{% for s in d.surfaces %}
+<span class="weight-pill">{{ s.shortName }} {{ s.weightPct }}%</span>
+{% endfor %}
+{% endmacro %}

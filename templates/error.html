@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} | GEO 닥터{% endblock %}
+{% block container_class %}container-share{% endblock %}
+{% block content %}
+<div class="topbar">
+  <a class="back-link" href="{{ url_for('home') }}">‹ 홈</a>
+  <h1 class="topbar-title">진단 안내</h1>
+</div>
+<section class="card error-card" role="alert">
+  <span class="error-code">{{ code }}</span>
+  <h2 class="error-title">{{ title }}</h2>
+  <p class="error-message">{{ message }}</p>
+  <div class="error-actions">
+    <a class="btn btn-primary" href="{{ url_for('home') }}">홈으로 돌아가기</a>
+    <button type="button" class="btn btn-outline" onclick="location.reload()">다시 시도</button>
+  </div>
+  <p class="note-small">측정 주 2026-52 (2026-12-20) · 출처: GenRank.com · AI가 추천한 브랜드 순위입니다 (품질·판매 순위 아님)</p>
+</section>
+{% endblock %}

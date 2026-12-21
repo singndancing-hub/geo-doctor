@@ -1,0 +1,171 @@
+{% extends "base.html" %}
+{% block title %}GEO 닥터 — AI 입소문 처방전 | GenRank.com 데이터{% endblock %}
+{% block container_class %}container-home{% endblock %}
+{% block content %}
+<div class="home-grid">
+  <div class="home-main">
+    <section class="hero">
+      <span class="chip chip-teal">AI 입소문 처방전</span>
+      <h1 class="hero-title">손님이 AI에게 물을 때,<br>왜 경쟁사만 나올까요?</h1>
+      <p class="hero-sub">지역×업종 4주 데이터로<br>우리 브랜드의 AI 입소문을 진단하세요.</p>
+    </section>
+
+    <section class="card form-card" aria-labelledby="form-title">
+      <div class="step-row">
+        <div class="step-chips">
+          <span class="step-chip">1 지역</span>
+          <span class="step-chip">2 업종</span>
+          <span class="step-chip">3 브랜드</span>
+        </div>
+        <span class="time-hint">약 10초</span>
+      </div>
+      <h2 id="form-title" class="sr-only">진단 조건 입력</h2>
+
+      <form id="diagnosis-form" action="#" method="get" novalidate>
+        <div class="field">
+          <label for="region-btn">지역</label>
+          <button type="button" id="region-btn" class="field-btn" aria-haspopup="dialog" data-sheet="region">
+            <span class="field-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="20" height="20"><path d="M12 2C8.1 2 5 5.1 5 9c0 5.3 7 13 7 13s7-7.7 7-13c0-3.9-3.1-7-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z" fill="currentColor"/></svg>
+            </span>
+            <span class="field-text">
+              <strong class="field-value" data-value="region">서울 서초구</strong>
+              <small class="field-code" data-code="region">seoul-seocho</small>
+            </span>
+            <svg class="chev" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+
+        <div class="field">
+          <label for="category-btn">업종</label>
+          <button type="button" id="category-btn" class="field-btn" aria-haspopup="dialog" data-sheet="category">
+            <span class="field-text">
+              <span class="field-top"><strong class="field-value" data-value="category">치과</strong> <span class="code-chip" data-code="category">services-health-dental</span></span>
+              <small class="field-meta" data-meta="category">질문 5 · 지역 질문 73 · 브랜드 216개</small>
+            </span>
+            <svg class="chev" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+
+        <div class="field">
+          <label for="brand-btn">우리 브랜드</label>
+          <button type="button" id="brand-btn" class="field-btn field-active" aria-haspopup="dialog" data-sheet="brand">
+            <span class="field-text">
+              <strong class="field-value" data-value="brand">81도치과교정과치과의원</strong>
+              <small class="field-meta field-check" data-meta="brand">✔ 서초구 지역 엔티티로 찾음</small>
+            </span>
+            <svg class="chev" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+
+        <button type="submit" class="btn btn-primary cta" id="diagnose-cta">AI 입소문 진단하기 →</button>
+        <p class="helper">브랜드명·지역·업종 3가지만 고르면 돼요</p>
+        <p class="form-error" id="form-error" role="alert" hidden></p>
+      </form>
+    </section>
+
+    <section class="examples" aria-labelledby="example-title">
+      <h2 id="example-title" class="examples-title">빠른 예시</h2>
+      <div class="example-chips">
+        {% for r in recent %}
+        <button type="button" class="example-chip {% if loop.first %}selected{% endif %}" data-example
+                data-region="{{ r.region }}" data-category="{{ r.category }}" data-brand="{{ r.brand }}">
+          {{ r.regionName }} {{ r.categoryName }}
+        </button>
+        {% endfor %}
+        <button type="button" class="example-chip example-ghost" data-example
+                data-region="seoul-seocho" data-category="services-health-dental" data-brand="demo-oob-seocho">
+          순위권 밖 예시
+        </button>
+        <a class="example-chip example-amber" href="{{ url_for('diagnose', region='seoul-yongsan', category='services-health-dental', brand='x') }}">
+          지역 미게시 예시
+        </a>
+      </div>
+      <p class="examples-note">칩을 누르면 조건이 채워지고, 아래 버튼으로 바로 진단 결과를 볼 수 있어요.</p>
+    </section>
+
+    <section class="card trust-card" aria-label="데이터 신뢰 지표">
+      <div class="trust-stats">
+        <div><strong>6곳</strong><span>AI 서비스</span></div>
+        <div><strong>75개</strong><span>지역</span></div>
+        <div><strong>561개</strong><span>카테고리</span></div>
+      </div>
+      <p class="trust-line">GenRank.com API v2 · 측정 주 {{ meta_info.weekLabel }} ({{ meta_info.weekStart }}) · <strong>출처: GenRank.com</strong></p>
+      <p class="trust-fine">AI가 추천한 브랜드 순위입니다 (품질·판매 순위 아님)</p>
+    </section>
+  </div>
+
+  <aside class="home-preview desktop-only" aria-label="진단 예시 미리보기">
+    {% if preview %}
+    <div class="card preview-card">
+      <div class="preview-head">
+        <span class="chip chip-mint">진단 예시 카드</span>
+        <span class="tiny muted">{{ preview.weekLabel }} · {{ preview.region.nameKo }} {{ preview.category.nameKo }}</span>
+      </div>
+      <div class="preview-brand">
+        <span class="avatar">{{ preview.brand.initial }}</span>
+        <div>
+          <strong>{{ preview.brand.name }}</strong>
+          <p class="muted small">{{ preview.region.nameKo }} {{ preview.category.nameKo }} · 지역 순위</p>
+        </div>
+      </div>
+      <div class="preview-kpis">
+        <div><span class="kpi-label">지역 순위</span><strong class="preview-rank">{{ preview.brand.rankLabel }}</strong><span class="muted small">/ {{ preview.districtTotal }}개 업체</span></div>
+        <div><span class="kpi-label">GenRank 점수</span><strong>{{ preview.brand.scoreLabel }}점</strong><span class="preview-gap">{{ preview.target.label }} {{ preview.gapScoreLabel }}점</span></div>
+        <div><span class="kpi-label">4주 언급률</span><strong>{{ preview.brand.mentionRatePct }}</strong><span class="muted small">{{ preview.brand.mentions4w }}/{{ preview.brand.trials4w }}답변</span></div>
+      </div>
+      <p class="preview-insight">{{ preview.insight }}</p>
+      <div class="preview-actions">
+        <a class="btn btn-primary" href="{{ url_for('diagnose', region=preview.region.id, category=preview.category.key, brand=preview.brand.id) }}">진단 결과 미리 보기 →</a>
+        <a class="btn btn-outline" href="{{ url_for('prescription', region=preview.region.id, category=preview.category.key, brand=preview.brand.id) }}">처방전 카드</a>
+      </div>
+      <p class="preview-fine">측정 주 {{ preview.weekLabel }} ({{ preview.weekStart }}) · 출처: GenRank.com</p>
+    </div>
+    {% endif %}
+    <div class="card recent-card" id="recent-card" hidden>
+      <h2 class="card-title">최근 본 진단</h2>
+      <ul class="recent-list" id="recent-list"></ul>
+    </div>
+    <div class="card how-card">
+      <h2 class="card-title">GEO 닥터는 이렇게 처방해요</h2>
+      <ol class="how-list">
+        <li><strong>AI 입소문 온도</strong> — 최근 4주 6개 AI가 우리를 몇 번 불렀는지</li>
+        <li><strong>10위 격차</strong> — 점수와 언급 답변 격차를 함께</li>
+        <li><strong>1답변 역전 시뮬레이터</strong> — AI 가중치 × 인용 출처로 어디를 먼저 보강할지</li>
+        <li><strong>다음 주 체크리스트</strong> — 오늘 바로 실행할 4가지</li>
+      </ol>
+    </div>
+  </aside>
+</div>
+
+<!-- 입력 시트 3종 -->
+<div class="sheet-backdrop" id="sheet-backdrop" hidden></div>
+<div class="sheet" id="sheet-region" role="dialog" aria-modal="true" aria-labelledby="sheet-region-title" hidden>
+  <div class="sheet-head">
+    <h3 id="sheet-region-title">지역 선택</h3>
+    <button type="button" class="sheet-close" data-close-sheet aria-label="닫기">✕</button>
+  </div>
+  <input type="search" class="sheet-search" id="sheet-region-search" placeholder="지역 이름 검색 (예: 서초, 강남, 마포)" autocomplete="off">
+  <div class="sheet-list" id="sheet-region-list" role="listbox" aria-label="지역 목록"></div>
+</div>
+<div class="sheet" id="sheet-category" role="dialog" aria-modal="true" aria-labelledby="sheet-category-title" hidden>
+  <div class="sheet-head">
+    <h3 id="sheet-category-title">업종 선택</h3>
+    <button type="button" class="sheet-close" data-close-sheet aria-label="닫기">✕</button>
+  </div>
+  <input type="search" class="sheet-search" id="sheet-category-search" placeholder="업종 검색 (예: 치과, 피부과, 카페)" autocomplete="off">
+  <div class="sheet-list" id="sheet-category-list" role="listbox" aria-label="업종 목록"></div>
+</div>
+<div class="sheet" id="sheet-brand" role="dialog" aria-modal="true" aria-labelledby="sheet-brand-title" hidden>
+  <div class="sheet-head">
+    <h3 id="sheet-brand-title">우리 브랜드 선택</h3>
+    <button type="button" class="sheet-close" data-close-sheet aria-label="닫기">✕</button>
+  </div>
+  <input type="search" class="sheet-search" id="sheet-brand-search" placeholder="브랜드명 검색" autocomplete="off">
+  <div class="sheet-list" id="sheet-brand-list" role="listbox" aria-label="브랜드 목록"></div>
+  <p class="sheet-empty" id="sheet-brand-empty" hidden></p>
+</div>
+
+<script type="application/json" id="geo-index-data">{{ index|tojson }}</script>
+<script type="application/json" id="geo-recent-data">{{ recent|tojson }}</script>
+{% endblock %}

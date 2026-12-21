@@ -1,0 +1,16 @@
+# 실제 키 파일 — 절대 커밋하지 않습니다
+.env*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+
+# 운영/로컬
+*.log
+.DS_Store
+verify_server.log

@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% set snap = ctx.snapshot %}
+{% block title %}이 지역·업종은 아직 공개 전이에요 — {{ snap.region.nameKo }} {{ snap.category.nameKo }} | GEO 닥터{% endblock %}
+{% block container_class %}container-share{% endblock %}
+{% block content %}
+<div class="topbar">
+  <a class="back-link" href="{{ url_for('home') }}">‹ 홈</a>
+  <h1 class="topbar-title">공유 카드 &amp; 예외 안내</h1>
+  <div class="topbar-actions">
+    <span class="chip chip-amber">지역 미게시</span>
+  </div>
+</div>
+
+<section class="amber-card large" aria-labelledby="unpub-title">
+  <div class="amber-icon" aria-hidden="true">!</div>
+  <div class="amber-body">
+    <h2 id="unpub-title">{{ snap.region.fullName or snap.region.nameKo }} {{ snap.category.nameKo }}은 아직 공개 전이에요</h2>
+    <p>측정은 됐지만 발행 기준을 통과하지 않은 지역·업종 쌍입니다. 가까운 공개 지역을 추천해 드려요.</p>
+    <div class="chips-row">
+      {% for r in snap.nearbyRegions or [] %}
+      <a class="chip chip-amber chip-link" href="{{ url_for('home') }}?region={{ r.id }}&amp;category={{ r.categoryKey }}">{{ r.nameKo }}</a>
+      {% endfor %}
+    </div>
+    <a class="btn btn-amber" href="{{ url_for('home') }}?region={{ (snap.nearbyRegions or [{}])[0].id if snap.nearbyRegions else '' }}&amp;category={{ (snap.nearbyRegions or [{}])[0].categoryKey if snap.nearbyRegions else '' }}">가까운 지역 보기 →</a>
+    <p class="note-small">결과 대신 가까운 공개 지역을 안내하고, 없는 점수를 0으로 채우지 않습니다.</p>
+    {% if snap.get('dataOrigin') == 'demo-exception-state' %}
+    <p class="note-small"><strong>예외 상태 예시 데이터</strong> — UI 확인용이며 실제 측정 결과가 아닙니다. (서울 강남구·송파구·마포구 추천은 예시)</p>
+    {% endif %}
+  </div>
+</section>
+
+<section class="card exception-links" aria-labelledby="other-ex-title">
+  <h2 id="other-ex-title" class="card-title">다른 예외 상태 예시</h2>
+  <div class="ex-link-list">
+    <a class="btn btn-outline btn-block" href="{{ url_for('share', region='seoul-seocho', category='services-health-dental', brand='demo-oob-seocho') }}">순위권 밖 예시 — 서초 치과</a>
+    <a class="btn btn-outline btn-block" href="{{ url_for('share', region='seoul-gangnam', category='services-health-dermatology', brand='bls') }}">언급 우위인데 점수 열세 — 강남 피부과</a>
+    <a class="btn btn-outline btn-block" href="{{ url_for('share', region='seoul-mapo', category='places-cafes', brand='copea') }}">언급 수 동률 — 마포 카페</a>
+  </div>
+</section>
+
+<p class="regional-note">지역 순위는 전국 순위와 별개로 집계·합산하지 않습니다.</p>
+<p class="footer-inline">측정 주 {{ snap.weekLabel }} ({{ snap.weekStart }}) · 출처: GenRank.com · AI가 추천한 브랜드 순위입니다 (품질·판매 순위 아님)</p>
+{% endblock %}

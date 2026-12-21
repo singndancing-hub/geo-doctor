@@ -1,0 +1,40 @@
+{
+  "schemaVersion": "geo-doctor-1",
+  "generatedAt": "2026-12-21T15:30:00+09:00",
+  "source": "GenRank.com",
+  "language": "ko",
+  "latest": {
+    "weekStart": "2026-12-20",
+    "weekLabel": "2026-52",
+    "methodologyVersion": "v7.2"
+  },
+  "dataOrigin": "public-web-2026-52",
+  "pairs": [
+    "seoul-seocho__services-health-dental",
+    "seoul-gangnam__services-health-dermatology",
+    "seoul-mapo__places-cafes",
+    "seoul-yongsan__services-health-dental"
+  ],
+  "files": {
+    "index.json": {
+      "sha256": "fcf2525f85be35c4cc5242dfa713098fc6c01bb8660f156119a5af2564e1b7c3",
+      "bytes": 6562
+    },
+    "pairs/seoul-seocho__services-health-dental.json": {
+      "sha256": "d5d6db1d34914d27328f3190b1c98d9b41ac0f8b9fef44f7df192e730b6b5112",
+      "bytes": 24680
+    },
+    "pairs/seoul-gangnam__services-health-dermatology.json": {
+      "sha256": "979a1afbc673b148eb9b9f2cdf09f3c62590019287880c3deb4e0e3a0b518d36",
+      "bytes": 26039
+    },
+    "pairs/seoul-mapo__places-cafes.json": {
+      "sha256": "a62aafe952658a6fda3a99d4c26b6aac0c129a5285431ce497334d74e8eb7495",
+      "bytes": 26385
+    },
+    "pairs/seoul-yongsan__services-health-dental.json": {
+      "sha256": "806da626af0c963304b4085274c83a9b36ee82afe1cd864ecc43b8b1e48236e9",
+      "bytes": 4101
+    }
+  }
+}

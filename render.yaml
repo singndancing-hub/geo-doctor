@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: geo-doctor
+    runtime: docker
+    plan: free
+    autoDeploy: true
+    healthCheckPath: /api/health
+    envVars:
+      - key: GENRANK_API_KEY
+        sync: false   # 대시보드에서 서버 전용 환경변수로 입력 (비워 두면 데모 스냅샷 모드)
