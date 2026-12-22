@@ -429,6 +429,15 @@ body.page-prescription{padding-bottom:70px}
 .rx-copy-row{display:flex;flex-direction:column;gap:4px;margin-top:10px}
 .rx-copy-row .btn{min-height:42px;font-size:12.5px;background:#fff}
 .rx-copy-row span{text-align:center}
+.btn[disabled]{opacity:.88;cursor:progress}
+.hero-persona{margin:8px 0 0;font-size:11px;line-height:1.5;color:#475569;background:#F1F5F9;border-left:3px solid var(--primary);border-radius:0 8px 8px 0;padding:6px 9px}
+.findings-card{padding:16px;background:linear-gradient(180deg,#F8FFFD,#FFFFFF);border-color:#A7F3D0}
+.findings-list{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
+.findings-list li{display:flex;gap:9px;align-items:flex-start;background:#fff;border:1px solid #E2E8F0;border-radius:12px;padding:9px 10px;font-size:12px;line-height:1.55;color:#334155}
+.findings-list strong{color:var(--ink)}
+.finding-no{width:20px;height:20px;border-radius:50%;background:var(--primary);color:#fff;font-size:11px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;flex:none;margin-top:1px}
+.thermo-head-right{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:none}
+.surface-head-right{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
 
 @media (max-width:520px){
   .sim-grid{grid-template-columns:1fr}

@@ -119,6 +119,31 @@
       {% endif %}
     </section>
 
+    {% set top_surface = d.surfaces|sort(attribute='weight', reverse=true)|first %}
+    <section class="card findings-card" aria-labelledby="findings-title">
+      <h2 id="findings-title" class="card-title">데이터에서 바로 찾은 발견 3가지</h2>
+      <ol class="findings-list">
+        <li>
+          <span class="finding-no">1</span>
+          <div>
+            {% if d.gapScore is not none %}<strong>{{ d.target.label }} {{ d.gapScoreLabel }}점 차 · {{ d.gapMentionsLabel }}</strong>{% if d.gapMentions is not none and d.gapMentions < 0 %} (언급은 우리가 많지만 점수는 열세 → AI 가중치·언급 순서 때문){% endif %}. {% endif %}{% if d.simulator.combos %}{{ d.simulator.combos[0].surfaceShort }} × {{ d.simulator.combos[0].channelLabel }}(효율 {{ d.simulator.combos[0].efficiencyScore }})가 1순위 공략. {% endif %}{{ sim.surfaceShort }}에서 1답변을 더 받으면 <strong>예상 {{ '%.1f'|format(sim.projectedScore) if sim.projectedScore is not none else '—' }}점{% if sim.beatsTarget %} → {{ sim.targetRank }}위 역전 예상 ✓{% endif %}</strong>.
+          </div>
+        </li>
+        <li>
+          <span class="finding-no">2</span>
+          <div>
+            {% if d.rank1.score is not none and d.rank10.score is not none %}<strong>1위 {{ d.rank1.name }} {{ '%.1f'|format(d.rank1.score) }}점({{ d.rank1.mentions4w }}/{{ d.brand.trials4w }}) vs 10위 {{ d.rank10.name }} {{ '%.1f'|format(d.rank10.score) }}점({{ d.rank10.mentions4w }}/{{ d.brand.trials4w }})</strong> — 답변은 {{ (d.rank1.mentions4w or 0) - (d.rank10.mentions4w or 0) }}개 차인데 점수는 {{ '%.1f'|format(d.rank1.score - d.rank10.score) }}점 차. {% endif %}언급 횟수보다 <strong>어느 AI에서 불리느냐</strong>(가중치 1위 {{ top_surface.shortName }} {{ top_surface.weightPct }}%)가 순위를 가릅니다.
+          </div>
+        </li>
+        <li>
+          <span class="finding-no">3</span>
+          <div>
+            {% if d.sourceTypes %}이번 주 {{ d.region.nameKo }} 응답 인용 {{ d.sourceTypesTotal }}개 중 <strong>{{ d.sourceTypes[0].pct }}%가 {{ d.sourceTypes[0].label }}</strong>{% if d.sourceTypes[0].topDomains %} — 상위 도메인 {{ d.sourceTypes[0].topDomains[0].domain }}(×{{ d.sourceTypes[0].topDomains[0].count }}){% endif %}. {% endif %}이번 주 우리가 빠진 AI는 {{ d.missingCount }}/{{ d.surfaces|length }}곳 — 가중치 높은 AI부터 이 채널에 우리 브랜드가 인용되도록 보강하는 것이 1순위 처방입니다.
+          </div>
+        </li>
+      </ol>
+    </section>
+
     {{ simulator_card(d, sim, compact=True) }}
 
     <div class="grid-two">

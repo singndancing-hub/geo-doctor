@@ -1,6 +1,6 @@
 {
   "reportTitle": "GEO 닥터 — AI 입소문 처방전 검증 리포트",
-  "generatedAt": "2026-12-22T13:32:17+09:00",
+  "generatedAt": "2026-12-22T13:47:31+09:00",
   "app": {
     "name": "GEO 닥터 (AI 입소문 처방전)",
     "stack": "Python 3.12 · Flask 3 · Jinja2 · Vanilla JS/CSS · Pillow(SVG 차트·PNG 공유 카드)",
@@ -18,8 +18,8 @@
     "pillow": "13.0.0"
   },
   "summary": {
-    "total": 78,
-    "passed": 78,
+    "total": 81,
+    "passed": 81,
     "failed": 0,
     "allPassed": true
   },
@@ -778,6 +778,34 @@
       "evidence": ""
     },
     {
+      "id": "feature.calendar_ics",
+      "name": "GET /calendar/...ics 200 · text/calendar · VEVENT(다음 주 월요일 09:00 KST)·체크리스트·처방전 URL",
+      "pass": true,
+      "expected": "200 / text/calendar",
+      "actual": {
+        "status": 200,
+        "ctype": "text/calendar; charset=utf-8; charset=utf-8",
+        "bytes": 1145
+      },
+      "evidence": ""
+    },
+    {
+      "id": "feature.findings",
+      "name": "진단 결과에 ‘데이터에서 바로 찾은 발견 3가지’ 카드(격차·1위 vs 10위·채널 점유)",
+      "pass": true,
+      "expected": "findings card",
+      "actual": "ok",
+      "evidence": ""
+    },
+    {
+      "id": "feature.slow_response_hint",
+      "name": "홈 진단 제출 시 느린 응답 안내 문구(JS) 포함",
+      "pass": true,
+      "expected": "loading text",
+      "actual": "ok",
+      "evidence": ""
+    },
+    {
       "id": "security.no_key_in_frontend",
       "name": "프론트엔드(static/·templates/)에 GENRANK_API_KEY·키 문자열 없음",
       "pass": true,
@@ -835,10 +863,10 @@
     },
     {
       "id": "tests.unittest",
-      "name": "단위 테스트 57건 전체 통과",
+      "name": "단위 테스트 59건 전체 통과",
       "pass": true,
       "expected": "OK",
-      "actual": "Ran 57 tests in 0.597s / OK",
+      "actual": "Ran 59 tests in 0.627s / OK",
       "evidence": ""
     },
     {
@@ -944,7 +972,7 @@
   "unitTests": {
     "command": "python3 -m unittest discover -s tests -v",
     "returncode": 0,
-    "ran": 57,
+    "ran": 59,
     "summary": "OK",
     "output_tail": [
       "test_our_cells_per_model (test_geo_doctor.SeochoHandCalcTests.test_our_cells_per_model) ... ok",
@@ -956,7 +984,7 @@
       "test_surface_presence (test_geo_doctor.SeochoHandCalcTests.test_surface_presence) ... ok",
       "",
       "----------------------------------------------------------------------",
-      "Ran 57 tests in 0.597s",
+      "Ran 59 tests in 0.627s",
       "",
       "OK"
     ]

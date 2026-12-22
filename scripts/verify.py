@@ -311,6 +311,18 @@ def main() -> int:
     check("feature.rx_copy_text", "처방전 페이지에 체크리스트·처방 요약 텍스트 복사 버튼·평문 포함",
           'id="copy-rx-btn"' in html_p and 'id="rx-copy-text"' in html_p and "[다음 주 체크리스트]" in html_p,
           "copy button", "ok" if 'id="copy-rx-btn"' in html_p else "missing")
+    st_c, hdr_c, body_c = http_get("/calendar/seoul-seocho/services-health-dental/81do-dental.ics")
+    ics = body_c.decode("utf-8", "ignore")
+    check("feature.calendar_ics", "GET /calendar/...ics 200 · text/calendar · VEVENT(다음 주 월요일 09:00 KST)·체크리스트·처방전 URL",
+          st_c == 200 and "text/calendar" in hdr_c.get("Content-Type", "") and "BEGIN:VEVENT" in ics and "DTSTART:" in ics
+          and "출처: GenRank.com" in ics and "/prescription/seoul-seocho/services-health-dental/81do-dental" in ics,
+          "200 / text/calendar", {"status": st_c, "ctype": hdr_c.get("Content-Type"), "bytes": len(body_c)})
+    check("feature.findings", "진단 결과에 ‘데이터에서 바로 찾은 발견 3가지’ 카드(격차·1위 vs 10위·채널 점유)",
+          "데이터에서 바로 찾은 발견 3가지" in html_d and "가중치 1위" in html_d and "상위 도메인" in html_d,
+          "findings card", "ok" if "데이터에서 바로 찾은 발견 3가지" in html_d else "missing")
+    check("feature.slow_response_hint", "홈 진단 제출 시 느린 응답 안내 문구(JS) 포함",
+          "AI 6곳 응답 분석 중" in open(os.path.join(ROOT, "static", "js", "app.js"), encoding="utf-8").read(),
+          "loading text", "ok")
 
     # ---------- 6. 정적 검사: 키 노출 · 금지 지시문 ----------
     static_files = []

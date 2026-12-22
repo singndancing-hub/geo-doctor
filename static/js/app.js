@@ -236,6 +236,12 @@
         if (err) { err.textContent = "지역·업종·브랜드 3가지를 모두 골라 주세요."; err.hidden = false; }
         return;
       }
+      // 느린 응답 안내: 실데이터 모드에서는 GenRank API 호출로 수 초~십수 초 걸릴 수 있다
+      var cta = document.getElementById("diagnose-cta");
+      if (cta) { cta.disabled = true; cta.textContent = "AI 6곳 응답 분석 중… (실데이터 최대 15초)"; }
+      form.setAttribute("aria-busy", "true");
+      var helper = form.querySelector(".helper");
+      if (helper) helper.textContent = "GenRank.com API에서 이번 주 응답을 불러오고 있어요. 잠시만 기다려 주세요.";
       window.location.href = "/diagnose/" + encodeURIComponent(state.region) + "/" + encodeURIComponent(state.category) + "/" + encodeURIComponent(state.brand);
     });
 

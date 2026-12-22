@@ -1157,6 +1157,29 @@ class GenRankLinkAndSeoTests(unittest.TestCase):
         payload = json.loads(m.group(1))
         self.assertEqual(len(payload["surfaces"]), 6)
 
+    def test_calendar_ics_export(self):
+        r = self.client.get("/calendar/seoul-seocho/services-health-dental/81do-dental.ics")
+        self.assertEqual(r.status_code, 200)
+        self.assertIn("text/calendar", r.headers.get("Content-Type", ""))
+        body = r.get_data(as_text=True)
+        self.assertIn("BEGIN:VCALENDAR", body)
+        self.assertIn("BEGIN:VEVENT", body)
+        self.assertIn("DTSTART:", body)
+        self.assertIn("[GEO 닥터] 다음 주 AI 입소문 처방 확인", body)
+        self.assertIn("출처: GenRank.com", body)
+        self.assertIn("/prescription/seoul-seocho/services-health-dental/81do-dental", body)
+        self.assertIn("DTSTART:2026", body)
+
+    def test_diagnose_findings_card(self):
+        html = self._get("/diagnose/seoul-seocho/services-health-dental/81do-dental")
+        self.assertIn("데이터에서 바로 찾은 발견 3가지", html)
+        self.assertIn("가중치 1위", html)
+        self.assertIn("1위 연세굿데이치과 양재점", html)
+        self.assertIn("하위 도메인" if False else "상위 도메인", html)
+        rx = self._get("/prescription/seoul-seocho/services-health-dental/81do-dental")
+        self.assertIn("리마인드 캘린더(.ics)", rx)
+        self.assertIn("/calendar/seoul-seocho/services-health-dental/81do-dental.ics", rx)
+
     def test_diagnose_has_compact_simulator_and_prescription_has_copy_text(self):
         diag = self._get("/diagnose/seoul-seocho/services-health-dental/81do-dental")
         self.assertIn('id="simulator"', diag)

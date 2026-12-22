@@ -162,8 +162,10 @@
         <a class="btn btn-outline btn-block" href="{{ url_for('share_card', region=d.region.id, category=d.category.key, brand=d.brand.id, ratio='square') }}" download="geo-doctor-{{ d.region.id }}-{{ d.brand.id }}-square.png">정사각 이미지 저장 (1080×1080)</a>
         <a class="btn btn-outline btn-block" href="{{ url_for('share', region=d.region.id, category=d.category.key, brand=d.brand.id) }}">공유 카드 &amp; 링크 복사</a>
         <button type="button" class="btn btn-outline btn-block" onclick="window.print()">인쇄 / PDF로 저장</button>
+        <a class="btn btn-outline btn-block" href="{{ url_for('calendar_ics', region=d.region.id, category=d.category.key, brand=d.brand.id) }}" download="geo-doctor-{{ d.region.id }}-{{ d.brand.id }}.ics">다음 주 월요일 9시 리마인드 캘린더(.ics) 저장</a>
       </div>
       <p class="save-fine">이미지 하단에 <strong>출처: GenRank.com</strong> · 측정 주 · <strong>AI가 추천한 브랜드 순위입니다 (품질·판매 순위 아님)</strong> 표기가 고정됩니다.</p>
+      <p class="save-fine">.ics 파일은 다음 주 월요일 오전 9시(KST)에 체크리스트와 처방전 링크를 미리 알려 주는 캘린더 일정입니다(Google 캘린더·Apple 캘린더 호환).</p>
       <p class="save-gr"><a class="gr-link gr-link-mini" href="{{ d.links.question }}" target="_blank" rel="noopener">GenRank.com 질문 페이지에서 직접 확인 ↗</a></p>
     </section>
 

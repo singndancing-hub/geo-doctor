@@ -449,6 +449,49 @@ def share_card(region: str, category: str, brand: str):
 _og_bytes: bytes | None = None
 
 
+@app.get("/calendar/<region>/<category>/<brand>.ics")
+def calendar_ics(region: str, category: str, brand: str):
+    """다음 주 월요일 오전 9시(KST)에 처방전 확인을 알려 주는 캘린더(.ics) 파일."""
+    from datetime import datetime, timedelta, timezone
+    ctx = _resolve(region, category, brand)
+    if ctx["unpublished"]:
+        abort(404)
+    d = _enrich(ctx["diagnosis"])
+    kst = timezone(timedelta(hours=9))
+    now = datetime.now(kst)
+    days_ahead = (7 - now.weekday()) % 7 or 7          # 다음 월요일
+    start = (now + timedelta(days=days_ahead)).replace(hour=9, minute=0, second=0, microsecond=0)
+    end = start + timedelta(minutes=30)
+    fmt = "%Y%m%dT%H%M%SZ"
+    start_utc = start.astimezone(timezone.utc).strftime(fmt)
+    end_utc = end.astimezone(timezone.utc).strftime(fmt)
+    base = public_root()
+    rx_url = base + url_for("prescription", region=region, category=category, brand=brand)
+    title = f"[GEO 닥터] 다음 주 AI 입소문 처방 확인 — {d['brand']['name']}"
+    checklist = "\n".join(f"- {a['title']}" for a in d.get("actions") or [])
+    desc = (f"{d['region']['nameKo']} {d['category']['nameKo']} · {d['brand']['name']} {d['brand']['rankLabel']}"
+            f" · {d['target']['label']} {d['gapScoreLabel']}점\n{checklist}\n처방전: {rx_url}\n출처: GenRank.com · 측정 주 {d['weekLabel']} ({d['weekStart']})\n"
+            "AI가 추천한 브랜드 순위입니다 (품질·판매 순위 아님)")
+
+    def esc(s: str) -> str:
+        return str(s).replace("\\", "\\\\").replace(";", "\\;").replace(",", "\\,").replace("\n", "\\n")
+
+    ics = "\r\n".join([
+        "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//GEO Doctor//AI Word-of-Mouth Prescription//KO",
+        "CALSCALE:GREGORIAN", "METHOD:PUBLISH",
+        "BEGIN:VEVENT",
+        f"UID:geo-doctor-{region}-{category}-{d['brand']['id']}@railway.app",
+        f"DTSTAMP:{now.astimezone(timezone.utc).strftime(fmt)}",
+        f"DTSTART:{start_utc}", f"DTEND:{end_utc}",
+        f"SUMMARY:{esc(title)}", f"DESCRIPTION:{esc(desc)}",
+        f"URL:{rx_url}",
+        "BEGIN:VALARM", "TRIGGER:-PT30M", "ACTION:DISPLAY", "DESCRIPTION:GEO 닥터 주간 처방전 확인", "END:VALARM",
+        "END:VEVENT", "END:VCALENDAR", "",
+    ])
+    return Response(ics, mimetype="text/calendar; charset=utf-8",
+                    headers={"Content-Disposition": f'attachment; filename="geo-doctor-{region}-{d["brand"]["id"]}.ics"'})
+
+
 @app.get("/og-image.png")
 def og_image():
     """대표 OG 이미지(1200×630 PNG) — 홈·진단·처방전 모든 페이지의 og:image 대상."""

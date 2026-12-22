@@ -9,7 +9,10 @@
       <h2 id="thermo-title" class="card-title">AI 입소문 온도</h2>
       <p class="card-sub">최근 4주 언급률 · 눈금 0~{{ scale }}%</p>
     </div>
-    <p class="thermo-side">4주 중 {{ d.brand.mentions4w }}번 불렸어요</p>
+    <div class="thermo-head-right">
+      <p class="thermo-side">4주 중 {{ d.brand.mentions4w }}번 불렸어요</p>
+      {% if d.links is defined and d.links and d.links.question %}<a class="gr-link gr-link-mini" href="{{ d.links.question }}" target="_blank" rel="noopener">GenRank 원본 ↗</a>{% endif %}
+    </div>
   </div>
   <div class="thermo-big" aria-hidden="true">{{ d.brand.mentionRatePct }}</div>
   <div class="thermo-wrap">
@@ -42,7 +45,7 @@
 <section class="card surface-card" aria-labelledby="surface-title">
   <div class="surface-head">
     <h2 id="surface-title" class="card-title">AI 6곳별 언급 지도</h2>
-    <span class="chip chip-mint">{{ d.weekLabel }} 이번 주 응답</span>
+    <span class="surface-head-right"><span class="chip chip-mint">{{ d.weekLabel }} 이번 주 응답</span> {% if d.links is defined and d.links and d.links.question %}<a class="gr-link gr-link-mini" href="{{ d.links.question }}" target="_blank" rel="noopener">GenRank 원본 ↗</a>{% endif %}</span>
   </div>
   <div class="surface-scroll">
     <table class="surface-table">
