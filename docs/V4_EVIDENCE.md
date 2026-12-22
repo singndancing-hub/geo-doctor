@@ -120,3 +120,12 @@ A3. 서울 서초구에서 치과를 운영하며, 최근 4주 AI 언급 4/24(16
 - 브라우저: `python3 scripts/screenshots.py http://127.0.0.1:5000` → **15개 화면 200 · 콘솔 에러 0 · 페이지 에러 0 · 가로 오버플로 0 · NaN/undefined 0 · 영문 모델명 0 · 상호작용 7종 통과** (`verify_screens.json`)
 - 실데이터(live) 로컬 실호출: `GET /api/battle/seoul-seocho/services-health-dental/81do-dental` → 200 (7.8s) · `mode: "live"` · `target ChatGPT × 기타(실 API 채널 라벨)` · `flipsWithOneAnswer 6/6` · `disagreementPct 88` · `discoveries [7/10, 8.5점, ×3.0]` (실응답 기준값)
 - 시크릿: `GENRANK_API_KEY`는 서버 환경변수에서만 읽으며 저장소·화면·검증 리포트에 값이 없습니다.
+
+## 7. v4.1 보정 (첫 재제출 뒤 회귀 바로잡기)
+
+- 홈 첫 화면 수치 옆·신뢰 지표·푸터에 GenRank.com **질문 원본 / 브랜드 페이지(/ko-kr/e/…-seoul-seocho) / 지역×업종 결과(/ko-kr/c/…/r/seoul-seocho) / 인용 출처** 링크 복원 + 푸터에 **브랜드별 주소(작전서·진단) 링크 6개** 추가.
+- 실행 브리프 문단·FAQ에서 `[ ]` 빈칸 제거 → 완성 문장(예: ③ “방문 전 치과 항목·위치·예약 방법은 jsdent.quv.kr에서 확인하세요.”).
+- README 최상단 **30초 요약**(무엇인지·실행 방법·호출 API v2 11개 경로·브랜드별 주소·페이지별 메타·빈 결과/느린 응답/API 오류) 추가.
+- 빈 응답/인용 → `.empty-box` “빈 결과 — 이번 주 응답이 아직 수집되지 않았습니다” / 느린 응답 → 버튼 문구 + `aria-busy` + 정적 `.slow-note` / 요청 20초 초과·API 오류 → 마지막 저장본 자동 전환 + 배너.
+- 리드 문구 축소 + 첫 화면 ‘내 브랜드로 바로 받기 ↓’ CTA.
+- 재검증: 단위 테스트 **70건 OK** · `verify.py` **100 / 100 PASS** · Playwright 15화면 콘솔에러 0·오버플로 0·상호작용 7종 통과 · 라이브 `/api/battle` 브리프에 `[` 없음 확인.
