@@ -360,6 +360,7 @@ def prescription(region: str, category: str, brand: str):
     return render_template("prescription.html", d=d, ctx=ctx, meta=ctx["meta"], page="prescription",
                            sim=sim_default, sim_payload=sim_payload,
                            copy_text=_prescription_copy_text(d, sim_default),
+                           calendar_url=url_for("calendar_ics", region=region, category=category, brand=brand),
                            print_mode=request.args.get("print") == "1")
 
 
