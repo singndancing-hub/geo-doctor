@@ -1109,6 +1109,7 @@ class GenRankLinkAndSeoTests(unittest.TestCase):
     def test_og_and_twitter_meta_on_all_pages(self):
         for path in ("/", "/diagnose/seoul-seocho/services-health-dental/81do-dental",
                      "/prescription/seoul-seocho/services-health-dental/81do-dental",
+                     "/battle/seoul-seocho/services-health-dental/81do-dental",
                      "/share/seoul-seocho/services-health-dental/81do-dental"):
             html = self._get(path)
             self.assertIn('property="og:title"', html, path)
@@ -1117,9 +1118,27 @@ class GenRankLinkAndSeoTests(unittest.TestCase):
             self.assertIn('name="twitter:card" content="summary_large_image"', html, path)
             m = re.search(r'<meta property="og:image" content="(https?://[^"]+)"', html)
             self.assertIsNotNone(m, path)
-            self.assertTrue(m.group(1).endswith("/og-image.png"), m.group(1))
+            if path == "/":
+                self.assertTrue(m.group(1).endswith("/og-image.png"), m.group(1))
+            else:
+                # v4: 페이지(브랜드)마다 그 내용에 맞는 공유 그림(브랜드 공유 카드 PNG)을 og:image 로 쓴다
+                self.assertTrue(m.group(1).endswith("/share-card/seoul-seocho/services-health-dental/81do-dental.png"), m.group(1))
+                self.assertNotIn(m.group(1), html.replace('property="og:image" content="' + m.group(1) + '"', '').replace('name="twitter:image" content="' + m.group(1) + '"', ''), path)
             self.assertIn('application/ld+json', html, path)
             self.assertIn('<link rel="canonical"', html, path)
+            # 페이지마다 제목·설명이 다르다
+            self.assertRegex(html, r'<title>[^<]+</title>')
+
+    def test_page_meta_is_page_specific(self):
+        home = self._get("/")
+        diag = self._get("/diagnose/seoul-gangnam/services-health-dermatology/bls")
+        bat = self._get("/battle/seoul-gangnam/services-health-dermatology/bls")
+        titles = [re.search(r'<title>(.*?)</title>', h, re.S).group(1) for h in (home, diag, bat)]
+        self.assertEqual(len(set(titles)), 3, titles)
+        for h, must in ((diag, "BLS의원 본점"), (bat, "주간 1답변 역전 작전서")):
+            desc = re.search(r'<meta name="description" content="([^"]+)"', h).group(1)
+            self.assertIn(must, desc + h[:3000])
+        self.assertIn("/share-card/seoul-gangnam/services-health-dermatology/bls.png", bat)
 
     def test_og_image_route_serves_png_1200x630(self):
         from PIL import Image
@@ -1152,10 +1171,18 @@ class GenRankLinkAndSeoTests(unittest.TestCase):
         self.assertIn('id="home-sim"', html)
         self.assertIn('AI 순위 역전 처방 시뮬레이터', html)
         self.assertIn('<script type="application/json" id="home-sim-data">', html)
-        self.assertIn('<strong id="hsim-surface-name">AI 브리핑</strong>', html)
+        # v4: 첫 화면의 기본 선택은 '이번 주 뒤집을 1곳'(역전 타깃 = ChatGPT × 자사 홈페이지)
+        self.assertIn('<strong id="hsim-surface-name">ChatGPT</strong>', html)
+        self.assertIn('id="hsim-brief-channel"', html)
+        self.assertIn('id="copy-brief-btn"', html)
+        self.assertIn('id="brief-copy-text"', html)
+        self.assertIn('주간 1답변 역전 작전', html)
         m = re.search(r'<script type="application/json" id="home-sim-data">(.*?)</script>', html, re.S)
         payload = json.loads(m.group(1))
         self.assertEqual(len(payload["surfaces"]), 6)
+        self.assertEqual(len(payload["briefs"]), 6)
+        self.assertEqual(payload["battleTargetSurfaceId"], "openai/gpt-6-luna")
+        self.assertTrue(all("domainList" in b and "efficiencyScore" in b for b in payload["briefs"]))
 
     def test_calendar_ics_export(self):
         r = self.client.get("/calendar/seoul-seocho/services-health-dental/81do-dental.ics")
@@ -1194,6 +1221,194 @@ class GenRankLinkAndSeoTests(unittest.TestCase):
         self.assertIn("[다음 주 체크리스트]", txt)
         self.assertIn("GenRank.com 질문 원본: https://www.genrank.com/ko-kr/q/services-health-dental--seoul-seocho", txt)
         self.assertIn("출처: GenRank.com", txt)
+
+
+class V4BattlePlanTests(unittest.TestCase):
+    """v4: 주간 1답변 역전 작전실 — 역전 타깃 · AI 불일치 인덱스 · 발견 3 · 실행 브리프."""
+
+    @classmethod
+    def setUpClass(cls):
+        os.environ.pop("GENRANK_API_KEY", None)
+        import app as app_module
+        cls.app_module = app_module
+        app_module._live_cache.clear()
+        cls.client = app_module.app.test_client()
+        cls.seocho = derive_diagnosis(load_pair("seoul-seocho__services-health-dental.json"), "81do-dental")
+
+    def _get(self, path: str):
+        return self.client.get(path)
+
+    def test_reversal_target_seocho(self):
+        bt = self.seocho["battle"]
+        t = bt["target"]
+        self.assertEqual(t["surfaceShort"], "ChatGPT")
+        self.assertEqual(t["channelLabel"], "자사 홈페이지")
+        self.assertEqual(t["answersNeeded"], 1)
+        self.assertEqual(t["efficiencyScore"], 18.0)
+        self.assertEqual(t["gain1"], 1.2)
+        self.assertEqual(t["projected1"], 11.5)
+        self.assertEqual(t["projectedRank1"], 10)
+        self.assertTrue(t["beatsAt1"])
+        self.assertEqual(bt["flipsWithOneAnswer"], 6)
+        self.assertTrue(bt["anyAiFlipsWith1"])
+        self.assertEqual(len(bt["options"]), 6)
+        # 두 번째 효율은 AI 브리핑 × 지역 전문 사이트
+        self.assertEqual(t["topDomains"][0]["domain"], "jsdent.quv.kr")
+
+    def test_leverage_per_ai(self):
+        lev = self.seocho["battle"]["leverage"]
+        self.assertEqual(lev["strongest"]["shortName"], "AI 브리핑")
+        self.assertEqual(lev["strongest"]["gain1"], 2.1)
+        self.assertEqual(lev["weakest"]["shortName"], "AI 탭")
+        self.assertEqual(lev["weakest"]["gain1"], 0.7)
+        self.assertEqual(lev["ratio"], 3.0)
+        opts = {o["shortName"]: o for o in self.seocho["battle"]["options"]}
+        self.assertEqual(opts["AI 브리핑"]["projectedRank1"], 10)
+        self.assertEqual(opts["AI 브리핑"]["rankGain1"], 2)
+        self.assertEqual(opts["AI 탭"]["projected1"], 11.0)
+        self.assertEqual(opts["AI 탭"]["projectedRank1"], 10)
+        self.assertEqual(opts["AI 탭"]["rankGain1"], 2)
+        # 약한 AI(11%) 1답변 0.7점도 현재 격차 0.4점을 넘는다 → 6/6곳 모두 1답변으로 역전
+        self.assertTrue(all(o["beatsAt1"] for o in self.seocho["battle"]["options"]))
+
+    def test_disagreement_index(self):
+        dis = self.seocho["disagreement"]
+        self.assertEqual(dis["unionCount"], 32)
+        self.assertEqual(dis["oneAiOnlyCount"], 28)
+        self.assertEqual(dis["disagreementPct"], 88)
+        self.assertEqual(dis["consensus3Count"], 3)
+        self.assertEqual(dis["avgOutsidePct"], 61.5)
+        self.assertEqual(len(dis["perAi"]), 6)
+        self.assertEqual(dis["ourWeekCount"], 0)
+        self.assertEqual(dis["mostBiased"]["shortName"], "Gemini")
+        self.assertEqual(dis["mostBiased"]["outsidePct"], 75.0)
+        ai = {a["shortName"]: a for a in dis["perAi"]}
+        self.assertEqual(ai["ChatGPT"]["outsideTop10"], 2)
+        self.assertEqual(ai["AI 브리핑"]["matchPct"], 75.0)
+
+    def test_discoveries_three_real_numbers(self):
+        disc = self.seocho["discoveries"]
+        self.assertEqual(len(disc), 3)
+        self.assertEqual(disc[0]["eyebrow"], "사각지대 브랜드")
+        self.assertEqual(disc[0]["stat"], "7/10")
+        self.assertIn("#4 반포이치과의원", disc[0]["body"])
+        self.assertTrue(disc[0]["evidence"])
+        self.assertEqual(disc[1]["stat"], "9.1점")
+        self.assertIn("19.8", disc[1]["title"])
+        self.assertIn("10.7", disc[1]["title"])
+        self.assertIn("우리 81도치과교정과치과의원", " ".join(disc[1]["evidence"]))
+        self.assertEqual(disc[2]["stat"], "×3.0")
+        self.assertIn("AI 브리핑 +2.1점", disc[2]["title"])
+        self.assertIn("상위 도메인", " ".join(disc[2]["evidence"]))
+        blob = json.dumps(disc, ensure_ascii=False)
+        self.assertNotIn("None", blob)
+        self.assertNotIn("NaN", blob)
+
+    def test_disagreement_and_discoveries_per_pair(self):
+        g = derive_diagnosis(load_pair("seoul-gangnam__services-health-dermatology.json"), "bls")
+        m = derive_diagnosis(load_pair("seoul-mapo__places-cafes.json"), "copea")
+        self.assertEqual(g["battle"]["target"]["surfaceShort"], "AI 브리핑")
+        self.assertEqual(g["battle"]["target"]["channelLabel"], "포털")
+        self.assertEqual(g["battle"]["target"]["projectedRank1"], 5)
+        self.assertEqual(g["battle"]["target"]["answersNeeded"], 1)
+        self.assertEqual(g["disagreement"]["disagreementPct"], 89)
+        self.assertEqual(g["discoveries"][1]["stat"], "7.0점")
+        self.assertEqual(m["battle"]["target"]["surfaceShort"], "AI 브리핑")
+        self.assertEqual(m["battle"]["target"]["channelLabel"], "포털")
+        self.assertEqual(m["disagreement"]["disagreementPct"], 95)
+        self.assertEqual(m["discoveries"][1]["stat"], "6.7점")
+        self.assertIn("blog.naver.com", m["battle"]["target"]["topDomains"][0]["domain"])
+
+    def test_weekly_brief_content(self):
+        from geo_doctor.battle import build_weekly_brief
+        brief = build_weekly_brief(self.seocho)
+        self.assertEqual(brief["surfaceShort"], "ChatGPT")
+        self.assertEqual(brief["channelLabel"], "자사 홈페이지")
+        self.assertIn("jsdent.quv.kr", brief["domainList"])
+        self.assertEqual(brief["answersNeeded"], 1)
+        self.assertEqual(brief["projectedScore"], 11.5)
+        self.assertTrue(brief["beatsTarget"])
+        self.assertIn("역전 예상", brief["verdict"])
+        self.assertIn("12위 → 10위", brief["rankLine"])
+        self.assertIn("서울 서초구에서 치과를 운영하는 곳", brief["paragraph"])
+        self.assertEqual(len(brief["faq"]), 3)
+        self.assertIn("서초 치과 추천해 줘", brief["faq"][0]["q"])
+        self.assertIn("[GEO 닥터 주간 1답변 역전 작전 브리프]", brief["briefText"])
+        self.assertIn("출처: GenRank.com", brief["briefText"])
+        self.assertIn("09:00 KST", brief["checkLabel"])
+        self.assertEqual(len(brief["steps"]), 3)
+        self.assertIn("# GEO 닥터 주간 1답변 역전 작전서", brief["briefMarkdown"])
+        # 다른 AI 를 고르면 채널·근거가 바뀐다
+        brief2 = build_weekly_brief(self.seocho, "naver-ai-briefing", 1)
+        self.assertEqual(brief2["channelLabel"], "지역 전문 사이트")
+        self.assertIn("dentstat.com", brief2["domainList"])
+        self.assertEqual(brief2["projectedScore"], 12.4)
+
+    def test_battle_page_and_api(self):
+        r = self._get("/battle/seoul-seocho/services-health-dental/81do-dental")
+        self.assertEqual(r.status_code, 200)
+        html = r.get_data(as_text=True)
+        for needle in ("주간 1답변 역전 작전서", "ChatGPT", "자사 홈페이지", "FAQ 3문항 초안", "주간 브리프 복사",
+                       "다음 주 월요일 9시 알림(.ics)", "AI 6곳 불일치 인덱스", "데이터에서 바로 찾은 발견 3가지",
+                       "출처: GenRank.com", "AI가 추천한 브랜드 순위입니다 (품질·판매 순위 아님)"):
+            self.assertIn(needle, html)
+        self.assertNotIn("NaN", html)
+        self.assertNotIn("undefined", html)
+        self.assertIn("/share-card/seoul-seocho/services-health-dental/81do-dental.png", html)
+        # 다른 AI로 바꾼 작전서
+        r2 = self._get("/battle/seoul-seocho/services-health-dental/81do-dental?surface=naver-ai-briefing&extra=1")
+        self.assertEqual(r2.status_code, 200)
+        html2 = r2.get_data(as_text=True)
+        self.assertIn("지역 전문 사이트", html2)
+        self.assertIn("12.4", html2)
+        # Markdown 내려받기
+        rmd = self._get("/battle/seoul-seocho/services-health-dental/81do-dental.md")
+        self.assertEqual(rmd.status_code, 200)
+        self.assertIn("text/markdown", rmd.headers.get("Content-Type", ""))
+        md = rmd.get_data(as_text=True)
+        self.assertIn("# GEO 닥터 주간 1답변 역전 작전서", md)
+        self.assertIn("## FAQ 3문항", md)
+        # API
+        rj = self._get("/api/battle/seoul-seocho/services-health-dental/81do-dental?surface=naver-ai-briefing")
+        self.assertEqual(rj.status_code, 200)
+        data = rj.get_json()
+        self.assertTrue(data["ok"])
+        for key in ("battle", "disagreement", "discoveries", "brief"):
+            self.assertIn(key, data)
+        self.assertEqual(data["brief"]["surfaceShort"], "AI 브리핑")
+        self.assertEqual(data["disagreement"]["disagreementPct"], 88)
+        self.assertEqual(len(data["discoveries"]), 3)
+
+    def test_battle_pages_for_other_pairs_and_exceptions(self):
+        for path in ("/battle/seoul-gangnam/services-health-dermatology/bls",
+                     "/battle/seoul-mapo/places-cafes/copea",
+                     "/battle/seoul-seocho/services-health-dental/demo-oob-seocho"):
+            r = self._get(path)
+            self.assertEqual(r.status_code, 200, path)
+            html = r.get_data(as_text=True)
+            self.assertIn("주간 1답변 역전 작전서", html, path)
+            self.assertNotIn("NaN", html, path)
+            self.assertNotIn("undefined", html, path)
+        # 지역 미게시는 예외 안내
+        r = self._get("/battle/seoul-yongsan/services-health-dental/x")
+        self.assertEqual(r.status_code, 200)
+        self.assertIn("아직 공개 전이에요", r.get_data(as_text=True))
+
+    def test_diagnose_and_home_show_v4_sections(self):
+        diag = self._get("/diagnose/seoul-seocho/services-health-dental/81do-dental").get_data(as_text=True)
+        for needle in ("이번 주 뒤집을 1곳", "AI 6곳 불일치 인덱스", "사각지대 브랜드", "같은 언급, 다른 점수",
+                       "1답변 레버리지", "주간 작전서 · 실행 브리프 열기", "상위 도메인"):
+            self.assertIn(needle, diag)
+        home = self._get("/").get_data(as_text=True)
+        for needle in ("이번 주, 딱", "AI 6곳 불일치 인덱스", "데이터에서 바로 찾은 발견 3가지",
+                       "원클릭 주간 실행 브리프", "이번 주 작전서 받기"):
+            self.assertIn(needle, home)
+        rx = self._get("/prescription/seoul-seocho/services-health-dental/81do-dental").get_data(as_text=True)
+        for needle in ("이번 주 뒤집을 1곳 — 실행 브리프", "FAQ 3문항 초안", "주간 실행 브리프 복사",
+                       ".md", "/battle/seoul-seocho/services-health-dental/81do-dental"):
+            self.assertIn(needle, rx)
+        sm = self._get("/sitemap.xml").get_data(as_text=True)
+        self.assertIn("/battle/seoul-seocho/services-health-dental/81do-dental", sm)
 
 
 if __name__ == "__main__":

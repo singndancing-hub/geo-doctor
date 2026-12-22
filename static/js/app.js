@@ -366,6 +366,99 @@
   initSimulator({ dataId: "sim-data", initialId: "sim-initial" });
   initSimulator({ dataId: "home-sim-data", initialId: "home-sim-initial", prefix: "hsim-", root: "#home-sim" });
 
+  /* ---------------- 주간 실행 브리프 (홈 — AI 칩/답변 수에 따라 즉시 갱신) ---------------- */
+  function initBrief(cfg) {
+    var data = readJSON(cfg.dataId), init = readJSON(cfg.initialId);
+    if (!data || !init) return;
+    var root = cfg.root ? $(cfg.root) : document;
+    if (!root) return;
+    var prefix = cfg.prefix || "";
+    function byId(n) { return document.getElementById(prefix + n); }
+    function setText(n, v) { var el = byId(n); if (el) el.textContent = v; }
+    function fmt1(x) { return (x == null || isNaN(x)) ? "—" : (Math.round((x + 1e-9) * 10) / 10).toFixed(1); }
+    function fmt0(x) {
+      if (x == null || isNaN(x)) return "—";
+      var r = Math.round(x * 10) / 10;
+      return (r % 1 === 0) ? String(r) : r.toFixed(1);
+    }
+    function briefFor(id) { return (data.briefs || []).filter(function (b) { return b.modelId === id; })[0]; }
+    function surfaceFor(id) { return (data.surfaces || []).filter(function (s) { return s.modelId === id; })[0]; }
+    var state = { surface: init.surfaceId, extra: init.extraRequested || 1 };
+    function renderBrief() {
+      var b = briefFor(state.surface);
+      var s = surfaceFor(state.surface);
+      if (!b || !s) return;
+      var k = Math.max(1, Math.min(5, parseInt(state.extra, 10) || 1));
+      var trialsM = s.trials4w || 4, oldM = s.mentions4w || 0;
+      var added = Math.max(0, Math.min(trialsM, oldM + k) - oldM);
+      var ourScore = data.our ? data.our.score : null;
+      var ourRank = data.our ? data.our.rank : null;
+      var targetScore = data.target ? data.target.score : null;
+      var targetRank = data.target ? (data.target.rank || 10) : 10;
+      var maxW = data.maxWeight || 1;
+      var gain = (data.perMentionTarget != null && added > 0) ? round1(data.perMentionTarget * (s.weight / maxW) * added) : null;
+      var projected = (ourScore != null && gain != null) ? round1(ourScore + gain) : null;
+      var beats = (projected != null && targetScore != null) ? (projected >= targetScore) : null;
+      var gapAfter = (projected != null && targetScore != null) ? round1(Math.max(0, targetScore - projected)) : null;
+      var projRank = null;
+      if (projected != null && data.rankReliable && data.scores && data.scores.length) {
+        var above = 0;
+        data.scores.forEach(function (sc) { if (sc > projected + 1e-9) above += 1; });
+        projRank = 1 + above;
+      }
+      var rankLine = (projRank != null && ourRank != null) ? (" (" + ourRank + "위 → " + projRank + "위)") : "";
+      var verdict = beats === true ? (targetRank + "위 역전 예상 ✓" + rankLine)
+        : (beats === false ? ("격차 " + fmt1(gapAfter) + "점 남음") : "점수 미공개");
+      setText("brief-surface", b.shortName);
+      setText("brief-added", String(added));
+      setText("brief-proj", projected != null ? projected.toFixed(1) : "—");
+      var vEl = byId("brief-verdict");
+      if (vEl) { vEl.textContent = verdict; vEl.classList.toggle("is-win", beats === true); }
+      setText("brief-channel", b.channelLabel);
+      setText("brief-domain", b.domainList);
+      setText("brief-surf2", b.shortName);
+      setText("brief-surf3", b.shortName);
+      setText("brief-ctotal", b.channelTotal != null ? String(b.channelTotal) : "—");
+      setText("brief-ccount", b.count != null ? String(b.count) : "—");
+      setText("brief-share2", b.sharePct != null ? String(b.sharePct) : "—");
+      setText("brief-weight", fmt0(b.weightPct));
+      setText("brief-deficit", fmt0(b.deficitPct));
+      setText("brief-share", b.sharePct != null ? String(b.sharePct) : "—");
+      setText("brief-eff", b.efficiencyScore != null ? String(b.efficiencyScore) : "—");
+      var ta = document.getElementById("brief-copy-text");
+      if (ta) {
+        var paras = $all(".snippet p", root).map(function (p) { return p.textContent.trim(); }).join("\n");
+        var faqTa = document.getElementById("faq-copy-text");
+        var lines = [
+          "[GEO 닥터 주간 1답변 역전 작전 브리프] " + (data.brand ? data.brand.name : "") + " · " + (data.weekLabel || ""),
+          "이번 주 뒤집을 1곳: " + b.shortName + " × " + b.channelLabel + " (역전 효율 " + (b.efficiencyScore != null ? b.efficiencyScore : "—") + ")",
+          "근거: 가중치 " + fmt0(b.weightPct) + "% × 언급 결손 " + fmt0(b.deficitPct) + "% × 채널 점유 " + (b.sharePct != null ? b.sharePct : "—") + "%",
+          "가정: " + b.shortName + " " + added + "답변 추가 → 예상 " + (projected != null ? projected.toFixed(1) : "—") + "점 · " + verdict,
+          "",
+          "[어디에] " + b.channelLabel + " · " + b.domainList,
+          "",
+          "[추가할 문단 초안]",
+          paras,
+          "",
+          "[FAQ 3문항]",
+          faqTa ? faqTa.value : "",
+          "",
+          "[확인] " + (data.checkLabel || "다음 측정 주 월요일 09:00 KST") + " · 출처: GenRank.com"
+        ];
+        ta.value = lines.join("\n");
+      }
+      var qs = "?surface=" + encodeURIComponent(state.surface) + "&extra=" + k;
+      ["hsim-battle-link", "hsim-md-link"].forEach(function (id) {
+        var a = document.getElementById(id);
+        if (a) { var base = (a.getAttribute("href") || "").split("?")[0]; a.setAttribute("href", base + qs); }
+      });
+    }
+    $all(".sim-chip", root).forEach(function (b) { b.addEventListener("click", function () { state.surface = b.getAttribute("data-sim-surface"); renderBrief(); }); });
+    $all(".extra-btn", root).forEach(function (b) { b.addEventListener("click", function () { state.extra = parseInt(b.getAttribute("data-extra"), 10); renderBrief(); }); });
+    renderBrief();
+  }
+  initBrief({ dataId: "home-sim-data", initialId: "home-sim-initial", prefix: "hsim-", root: "#home-sim" });
+
   /* ---------------- 처방전 텍스트 복사 ---------------- */
   $all("[data-copy-target]").forEach(function (btn) {
     btn.addEventListener("click", function () {

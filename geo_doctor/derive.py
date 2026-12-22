@@ -456,6 +456,9 @@ def derive_diagnosis(snapshot: dict, brand_id: str | None = None) -> dict:
     diagnosis["warnings"] = _warnings(rank_state, trials_total, gap_score, gap_mentions, target_mode, diagnosis)
     diagnosis["simulator"] = build_simulator(snapshot, diagnosis)
     diagnosis["actions"] = build_next_week_actions(diagnosis)
+    # v4: 주간 1답변 역전 작전실 — 역전 타깃 · AI 불일치 인덱스 · 발견 3가지
+    from .battle import attach_strategy
+    attach_strategy(snapshot, diagnosis)
     return diagnosis
 
 

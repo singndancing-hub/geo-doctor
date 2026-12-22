@@ -1,5 +1,5 @@
-{% extends "base.html" %}
-{% from "_macros.html" import thermometer, surface_map, source_rows, riser_list, simulator_card %}
+{% set og_desc = d.brand.name ~ "(" ~ d.region.nameKo ~ " " ~ d.category.nameKo ~ ") 진단: " ~ d.brand.rankLabel ~ " " ~ d.brand.scoreLabel ~ "점 · 10위까지 " ~ d.gapScoreLabel ~ "점 · 이번 주 뒤집을 1곳 " ~ d.battle.target.surfaceShort ~ " × " ~ d.battle.target.channelLabel ~ " · AI 불일치 지수 " ~ d.disagreement.disagreementPct ~ " · 출처: GenRank.com" %}{% extends "base.html" %}
+{% from "_macros.html" import thermometer, surface_map, source_rows, riser_list, simulator_card, discoveries_card, disagreement_card %}
 {% block title %}{{ d.brand.name }} — {{ d.region.nameKo }} {{ d.category.nameKo }} AI 입소문 진단 | GEO 닥터{% endblock %}
 {% block container_class %}container-wide{% endblock %}
 {% block content %}
@@ -120,29 +120,32 @@
     </section>
 
     {% set top_surface = d.surfaces|sort(attribute='weight', reverse=true)|first %}
-    <section class="card findings-card" aria-labelledby="findings-title">
-      <h2 id="findings-title" class="card-title">데이터에서 바로 찾은 발견 3가지</h2>
-      <ol class="findings-list">
-        <li>
-          <span class="finding-no">1</span>
-          <div>
-            {% if d.gapScore is not none %}<strong>{{ d.target.label }} {{ d.gapScoreLabel }}점 차 · {{ d.gapMentionsLabel }}</strong>{% if d.gapMentions is not none and d.gapMentions < 0 %} (언급은 우리가 많지만 점수는 열세 → AI 가중치·언급 순서 때문){% endif %}. {% endif %}{% if d.simulator.combos %}{{ d.simulator.combos[0].surfaceShort }} × {{ d.simulator.combos[0].channelLabel }}(효율 {{ d.simulator.combos[0].efficiencyScore }})가 1순위 공략. {% endif %}{{ sim.surfaceShort }}에서 1답변을 더 받으면 <strong>예상 {{ '%.1f'|format(sim.projectedScore) if sim.projectedScore is not none else '—' }}점{% if sim.beatsTarget %} → {{ sim.targetRank }}위 역전 예상 ✓{% endif %}</strong>.
-          </div>
-        </li>
-        <li>
-          <span class="finding-no">2</span>
-          <div>
-            {% if d.rank1.score is not none and d.rank10.score is not none %}<strong>1위 {{ d.rank1.name }} {{ '%.1f'|format(d.rank1.score) }}점({{ d.rank1.mentions4w }}/{{ d.brand.trials4w }}) vs 10위 {{ d.rank10.name }} {{ '%.1f'|format(d.rank10.score) }}점({{ d.rank10.mentions4w }}/{{ d.brand.trials4w }})</strong> — 답변은 {{ (d.rank1.mentions4w or 0) - (d.rank10.mentions4w or 0) }}개 차인데 점수는 {{ '%.1f'|format(d.rank1.score - d.rank10.score) }}점 차. {% endif %}언급 횟수보다 <strong>어느 AI에서 불리느냐</strong>(가중치 1위 {{ top_surface.shortName }} {{ top_surface.weightPct }}%)가 순위를 가릅니다.
-          </div>
-        </li>
-        <li>
-          <span class="finding-no">3</span>
-          <div>
-            {% if d.sourceTypes %}이번 주 {{ d.region.nameKo }} 응답 인용 {{ d.sourceTypesTotal }}개 중 <strong>{{ d.sourceTypes[0].pct }}%가 {{ d.sourceTypes[0].label }}</strong>{% if d.sourceTypes[0].topDomains %} — 상위 도메인 {{ d.sourceTypes[0].topDomains[0].domain }}(×{{ d.sourceTypes[0].topDomains[0].count }}){% endif %}. {% endif %}이번 주 우리가 빠진 AI는 {{ d.missingCount }}/{{ d.surfaces|length }}곳 — 가중치 높은 AI부터 이 채널에 우리 브랜드가 인용되도록 보강하는 것이 1순위 처방입니다.
-          </div>
-        </li>
-      </ol>
+    {% if d.battle and d.battle.target %}
+    <section class="card battle-card" aria-labelledby="battle-card-title">
+      <div class="battle-card-head">
+        <div>
+          <span class="mono-label">THIS WEEK'S ONE PLACE — 이번 주 뒤집을 1곳</span>
+          <h2 id="battle-card-title" class="card-title">{{ d.battle.target.surfaceShort }} × {{ d.battle.target.channelLabel }}</h2>
+        </div>
+        <span class="battle-eff"><strong>{{ d.battle.target.efficiencyScore }}</strong><span>역전 효율</span></span>
+      </div>
+      <p class="battle-card-sub">가중치 {{ d.battle.target.weightPct|pct0 }}% × 언급 결손 {{ d.battle.target.deficitPct }}% × 채널 점유 {{ d.battle.target.sharePct }}% · 상위 도메인 {{ d.battle.target.topDomains[0].domain if d.battle.target.topDomains else d.battle.target.channelLabel }}</p>
+      <div class="battle-card-row">
+        <div><span>필요 답변</span><strong>{% if d.battle.target.answersNeeded %}{{ d.battle.target.answersNeeded }}답변{% else %}—{% endif %}</strong></div>
+        <div><span>1답변 후 예상</span><strong>{% if d.battle.target.projected1 is not none %}{{ '%.1f'|format(d.battle.target.projected1) }}점{% else %}—{% endif %}</strong></div>
+        <div><span>역전 판정</span><strong class="{% if d.battle.target.beatsAt1 %}win{% else %}lose{% endif %}">{% if d.battle.target.beatsAt1 %}{{ d.target.rank }}위 역전 예상 ✓{% elif d.battle.target.beatsAt1 is none %}점수 미공개{% else %}격차 {{ d.battle.target.gapAfter1 }}점{% endif %}</strong></div>
+      </div>
+      <p class="battle-card-note">이번 주 실행 브리프: {{ brief.channelLabel }}({{ brief.domainList }})에 문단 3줄 + FAQ 3문항 · 확인 {{ brief.checkLabel }}</p>
+      <div class="battle-card-actions">
+        <a class="btn btn-primary" href="{{ url_for('battle', region=d.region.id, category=d.category.key, brand=d.brand.id) }}">주간 작전서 · 실행 브리프 열기 →</a>
+        <a class="btn btn-outline" href="{{ url_for('prescription', region=d.region.id, category=d.category.key, brand=d.brand.id) }}">처방전 카드</a>
+      </div>
     </section>
+    {% endif %}
+
+    {{ discoveries_card(d) }}
+
+    {{ disagreement_card(d) }}
 
     {{ simulator_card(d, sim, compact=True) }}
 

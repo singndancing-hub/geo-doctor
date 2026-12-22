@@ -156,9 +156,11 @@ def main() -> int:
 
     # ---------- 4. HTML 렌더링 검증 ----------
     pages = [
-        ("home", "/", ["손님이 AI에게 물을 때", "6곳", "75개", "561개", DEMO_BANNER, SOURCE, DISC]),
-        ("diagnose_seocho", "/diagnose/seoul-seocho/services-health-dental/81do-dental", ["#12", "10.3점", "16.7%", "20.8%", "41.7%", "10위까지 0.4점", "1~3위는 6곳 중 3곳에서 불렀고, 우리는 0곳 · 4주 4/24", "출처: GenRank.com", DISC]),
-        ("prescription_seocho", "/prescription/seoul-seocho/services-health-dental/81do-dental", ["처방전", "No. 2026-52-SEOCHO-", "1답변 역전 시뮬레이터", "27/38", "71.1%", "10위까지 0.4점", "1답변 차이", "측정 주 2026-52 (2026-12-20) · 출처: GenRank.com", "AI가 추천한 순위이며 품질·판매 순위가 아님", "geodoctor:checklist:" ]),
+        ("home", "/", ["손님이 AI에게 물을 때", "6곳", "75개", "561개", "이번 주, 딱", "원클릭 주간 실행 브리프", "AI 6곳 불일치 인덱스", "데이터에서 바로 찾은 발견 3가지", DEMO_BANNER, SOURCE, DISC]),
+        ("diagnose_seocho", "/diagnose/seoul-seocho/services-health-dental/81do-dental", ["#12", "10.3점", "16.7%", "20.8%", "41.7%", "10위까지 0.4점", "1~3위는 6곳 중 3곳에서 불렀고, 우리는 0곳 · 4주 4/24", "이번 주 뒤집을 1곳", "AI 6곳 불일치 인덱스", "사각지대 브랜드", "같은 언급, 다른 점수", "1답변 레버리지", "출처: GenRank.com", DISC]),
+        ("prescription_seocho", "/prescription/seoul-seocho/services-health-dental/81do-dental", ["처방전", "No. 2026-52-SEOCHO-", "1답변 역전 시뮬레이터", "이번 주 뒤집을 1곳 — 실행 브리프", "FAQ 3문항 초안", "주간 실행 브리프 복사", "27/38", "71.1%", "10위까지 0.4점", "1답변 차이", "측정 주 2026-52 (2026-12-20) · 출처: GenRank.com", "AI가 추천한 순위이며 품질·판매 순위가 아님", "geodoctor:checklist:" ]),
+        ("battle_seocho", "/battle/seoul-seocho/services-health-dental/81do-dental", ["주간 1답변 역전 작전서", "이번 주 뒤집을 1곳", "ChatGPT", "자사 홈페이지", "주간 브리프 복사", "FAQ 3문항 초안", "다음 주 월요일 9시 알림(.ics)", "/share-card/seoul-seocho/services-health-dental/81do-dental.png", "측정 주 2026-52", SOURCE, DISC]),
+        ("battle_gangnam", "/battle/seoul-gangnam/services-health-dermatology/bls", ["BLS의원 본점", "AI 브리핑", "포털", "blog.naver.com", SOURCE, DISC]),
         ("share_seocho", "/share/seoul-seocho/services-health-dental/81do-dental", ["공유 카드", "/share-card/seoul-seocho/services-health-dental/81do-dental.png", "순위권 밖도 진단", SOURCE, DISC]),
         ("diagnose_gangnam", "/diagnose/seoul-gangnam/services-health-dermatology/bls", ["BLS의원 본점", "#11", "7.9점", "0.1점", "도곡양재차앤박피부과", SOURCE, DISC]),
         ("diagnose_mapo", "/diagnose/seoul-mapo/places-cafes/copea", ["코페아 신드롬", "#11", "9.3점", "0.5점", "숲길 holzwege", SOURCE, DISC]),
@@ -263,23 +265,39 @@ def main() -> int:
           "200 / image/png / 1200x630", {"status": st, "dims": og_dims, "format": og_fmt, "bytes": len(og_body), "content_type": hdr.get("Content-Type")})
     seo_paths = ["/", "/diagnose/seoul-seocho/services-health-dental/81do-dental",
                  "/prescription/seoul-seocho/services-health-dental/81do-dental",
+                 "/battle/seoul-seocho/services-health-dental/81do-dental",
                  "/share/seoul-seocho/services-health-dental/81do-dental"]
     seo_detail = {}
     for pth in seo_paths:
         st2, _, body = http_get(pth)
         html = body.decode("utf-8", "ignore")
+        og_m = re.search(r'<meta property="og:image" content="([^"]+)"', html)
+        og_url = og_m.group(1) if og_m else ""
+        want_og = "/og-image.png" if pth == "/" else "/share-card/seoul-seocho/services-health-dental/81do-dental.png"
+        title_m = re.search(r"<title>(.*?)</title>", html, re.S)
+        desc_m = re.search(r'<meta name="description" content="([^"]+)"', html)
         seo_detail[pth] = {
             "status": st2,
             "og_title": 'property="og:title"' in html,
             "og_description": 'property="og:description"' in html,
-            "og_image": re.search(r'<meta property="og:image" content="[^"]+/og-image\.png"', html) is not None,
+            "og_image": og_url.startswith("http") and og_url.endswith(want_og),
+            "og_image_url": og_url,
             "twitter_card": 'name="twitter:card" content="summary_large_image"' in html,
             "canonical": '<link rel="canonical"' in html,
             "jsonld": 'application/ld+json' in html,
+            "title": (title_m.group(1).strip() if title_m else ""),
+            "description": (desc_m.group(1).strip() if desc_m else ""),
         }
-    check("seo.og_meta", "홈·진단·처방전·공유 페이지에 og:title/og:description/og:image(+1200×630)·twitter:card·canonical·JSON-LD",
+    check("seo.og_meta", "홈·진단·처방전·작전서·공유 페이지에 og:title/og:description/og:image(+1200×630)·twitter:card·canonical·JSON-LD",
           all(all(v[k] for k in ("og_title", "og_description", "og_image", "twitter_card", "canonical", "jsonld")) for v in seo_detail.values()),
           "all true", seo_detail)
+    check("seo.page_specific_meta", "v4: 페이지마다 제목·설명·공유 그림(og:image)이 그 내용에 맞게 다르다(진단·작전서는 브랜드 공유 카드 PNG)",
+          len({v["title"] for v in seo_detail.values()}) >= 4
+          and len({v["description"] for v in seo_detail.values()}) >= 4
+          and seo_detail["/"]["og_image_url"].endswith("/og-image.png")
+          and all(v["og_image_url"].endswith("/share-card/seoul-seocho/services-health-dental/81do-dental.png") for k, v in seo_detail.items() if k != "/"),
+          "5 unique titles/descriptions + per-brand og:image",
+          {k: {"title": v["title"], "og_image": v["og_image_url"]} for k, v in seo_detail.items()})
     gr_detail = {}
     for pth in seo_paths[1:]:
         st2, _, body = http_get(pth)
@@ -290,12 +308,13 @@ def main() -> int:
             "brand": re.search(r'href="https://www\.genrank\.com/ko-kr/e/[^"]+-seoul-seocho"', html) is not None,
             "sources": "https://www.genrank.com/ko-kr/sources" in html,
         }
-    check("genrank.deep_links", "진단·처방전·공유 화면에 GenRank.com 질문/지역·카테고리/브랜드/출처 원본 링크",
+    check("genrank.deep_links", "진단·처방전·작전서·공유 화면에 GenRank.com 질문/지역·카테고리/브랜드/출처 원본 링크",
           all(all(v.values()) for v in gr_detail.values()), "all true", gr_detail)
     st_r, hdr_r, body_r = http_get("/robots.txt")
     st_s, hdr_s, body_s = http_get("/sitemap.xml")
-    check("seo.robots_sitemap", "robots.txt(사이트맵 안내)·sitemap.xml 200",
-          st_r == 200 and b"Sitemap:" in body_r and st_s == 200 and b"/diagnose/seoul-seocho/services-health-dental/81do-dental" in body_s,
+    check("seo.robots_sitemap", "robots.txt(사이트맵 안내)·sitemap.xml 200 (+ 작전서 주소 포함)",
+          st_r == 200 and b"Sitemap:" in body_r and st_s == 200 and b"/diagnose/seoul-seocho/services-health-dental/81do-dental" in body_s
+          and b"/battle/seoul-seocho/services-health-dental/81do-dental" in body_s,
           "200", {"robots": st_r, "sitemap": st_s})
     st_h, _, body_h = http_get("/")
     html_h = body_h.decode("utf-8", "ignore")
@@ -323,6 +342,73 @@ def main() -> int:
     check("feature.slow_response_hint", "홈 진단 제출 시 느린 응답 안내 문구(JS) 포함",
           "AI 6곳 응답 분석 중" in open(os.path.join(ROOT, "static", "js", "app.js"), encoding="utf-8").read(),
           "loading text", "ok")
+
+    # ---------- 5c. v4: 주간 1답변 역전 작전실 — 역전 타깃 · 불일치 인덱스 · 발견 3 · 실행 브리프 ----------
+    st_b, _, battle = get_json("/api/battle/seoul-seocho/services-health-dental/81do-dental")
+    bt = battle.get("battle") or {}
+    tg = bt.get("target") or {}
+    check("v4.battle_api", "GET /api/battle 200 · 이번 주 뒤집을 1곳 = ChatGPT × 자사 홈페이지 · 1답변 필요 · 예상 11.5점 → 10위 역전 · 6/6곳 1답변으로 역전",
+          st_b == 200 and battle.get("ok") is True and tg.get("surfaceShort") == "ChatGPT" and tg.get("channelLabel") == "자사 홈페이지"
+          and tg.get("answersNeeded") == 1 and tg.get("efficiencyScore") == 18.0 and tg.get("projected1") == 11.5
+          and tg.get("projectedRank1") == 10 and tg.get("beatsAt1") is True and bt.get("flipsWithOneAnswer") == 6,
+          "ChatGPT × 자사 홈페이지 / 1답변 / 11.5점 / 10위 / 6곳",
+          {k: tg.get(k) for k in ("surfaceShort", "channelLabel", "answersNeeded", "efficiencyScore", "projected1", "projectedRank1", "beatsAt1")})
+    dis = battle.get("disagreement") or {}
+    check("v4.disagreement_api", "AI 불일치 인덱스: 6개 AI가 부른 32곳 중 28곳(88%)이 단 1개 AI에서만 · 1개 AI만 믿으면 평균 61.5%가 10위권 밖 · 우리 이번 주 0/6곳",
+          dis.get("unionCount") == 32 and dis.get("oneAiOnlyCount") == 28 and dis.get("disagreementPct") == 88
+          and dis.get("consensus3Count") == 3 and dis.get("avgOutsidePct") == 61.5 and dis.get("ourWeekCount") == 0
+          and len(dis.get("perAi") or []) == 6 and (dis.get("mostBiased") or {}).get("shortName") == "Gemini",
+          "32/28/88% / 61.5% / 0/6 / 6 AI",
+          {k: dis.get(k) for k in ("unionCount", "oneAiOnlyCount", "disagreementPct", "consensus3Count", "avgOutsidePct", "ourWeekCount")})
+    disc = battle.get("discoveries") or []
+    check("v4.discoveries_api", "놀라운 발견 3가지(실측 계산): 사각지대 7/10 · 같은 5답변 점수차 9.1점 · 1답변 레버리지 ×3.0",
+          len(disc) == 3 and disc[0].get("stat") == "7/10" and disc[1].get("stat") == "9.1점" and disc[2].get("stat") == "×3.0"
+          and all(d.get("evidence") for d in disc)
+          and "#4 반포이치과의원" in disc[0].get("body", "") and "상위 도메인" in " ".join(disc[2].get("evidence") or []),
+          "7/10 · 9.1점 · ×3.0",
+          [{"eyebrow": d.get("eyebrow"), "stat": d.get("stat"), "title": d.get("title")} for d in disc])
+    br = battle.get("brief") or {}
+    check("v4.brief_api", "원클릭 주간 실행 브리프: 채널·도메인·문단 초안·FAQ 3문항·확인 일정 포함(모두 실측 수치)",
+          br.get("surfaceShort") == "ChatGPT" and br.get("channelLabel") == "자사 홈페이지"
+          and "jsdent.quv.kr" in (br.get("domainList") or "") and "서울 서초구에서 치과를 운영하는 곳" in (br.get("paragraph") or "")
+          and len(br.get("faq") or []) == 3 and "[GEO 닥터 주간 1답변 역전 작전 브리프]" in (br.get("briefText") or "")
+          and "09:00 KST" in (br.get("checkLabel") or ""),
+          "ChatGPT × 자사 홈페이지 · 문단 · FAQ 3 · 확인 일정",
+          {"surfaceShort": br.get("surfaceShort"), "channelLabel": br.get("channelLabel"), "domainList": br.get("domainList"),
+           "projectedScore": br.get("projectedScore"), "verdict": br.get("verdict"), "checkLabel": br.get("checkLabel")})
+    st_b2, _, battle2 = get_json("/api/battle/seoul-seocho/services-health-dental/81do-dental?surface=naver-ai-briefing&extra=1")
+    br2 = battle2.get("brief") or {}
+    check("v4.brief_switch_surface", "AI 칩을 바꾸면 브리프가 그 AI 기준으로 바뀐다(AI 브리핑 → 지역 전문 사이트 dentstat.com · 예상 12.4점)",
+          st_b2 == 200 and br2.get("surfaceShort") == "AI 브리핑" and br2.get("channelLabel") == "지역 전문 사이트"
+          and "dentstat.com" in (br2.get("domainList") or "") and br2.get("projectedScore") == 12.4,
+          "AI 브리핑 × 지역 전문 사이트 / 12.4점",
+          {"surfaceShort": br2.get("surfaceShort"), "channelLabel": br2.get("channelLabel"), "domainList": br2.get("domainList"), "projectedScore": br2.get("projectedScore")})
+    st_md, hdr_md, body_md = http_get("/battle/seoul-seocho/services-health-dental/81do-dental.md")
+    md_text = body_md.decode("utf-8", "ignore")
+    check("v4.brief_markdown", "GET /battle/...md 200 · text/markdown · 문단 초안·FAQ 3문항·출처 포함(메모·노션에 붙여넣기용)",
+          st_md == 200 and "text/markdown" in hdr_md.get("Content-Type", "") and "# GEO 닥터 주간 1답변 역전 작전서" in md_text
+          and "## FAQ 3문항" in md_text and "출처: GenRank.com" in md_text and "AI가 추천한 브랜드 순위입니다" in md_text,
+          "200 / text/markdown", {"status": st_md, "ctype": hdr_md.get("Content-Type"), "bytes": len(body_md)})
+    st_bt, _, body_bt = http_get("/battle/seoul-seocho/services-health-dental/81do-dental")
+    html_bt = body_bt.decode("utf-8", "ignore")
+    check("v4.battle_page", "주간 1답변 역전 작전서 전용 페이지: 1곳·실행 브리프·FAQ·.ics·AI별 레버리지·GenRank 원본 링크 + 브랜드별 고유 주소",
+          st_bt == 200 and "이번 주 뒤집을 1곳" in html_bt and "주간 브리프 복사" in html_bt and "FAQ 3문항 초안" in html_bt
+          and "/calendar/seoul-seocho/services-health-dental/81do-dental.ics" in html_bt
+          and "AI별 1답변 레버리지" in html_bt and "https://www.genrank.com/ko-kr/q/services-health-dental--seoul-seocho" in html_bt
+          and 'rel="canonical" href="' in html_bt and "/battle/seoul-seocho/services-health-dental/81do-dental" in html_bt,
+          "200 + 브리프/FAQ/.ics/원본 링크",
+          {"status": st_bt, "has_canonical": 'rel="canonical"' in html_bt, "has_ics": "calendar/seoul-seocho" in html_bt})
+    css_src = open(os.path.join(ROOT, "static", "css", "app.css"), encoding="utf-8").read()
+    check("v4.design_no_gradient", "v4 디자인: CSS 그라데이션 0건(단색 종이·잉크·솔잎·신호 4색) · 왼쪽 색 띠 카드 장식 0건",
+          ("gradient(" not in css_src) and ("border-left:3px solid" not in css_src) and ("--paper:#F3F0E7" in css_src),
+          "no gradient / no left strip",
+          {"gradient": "gradient(" in css_src, "left_strip": "border-left:3px solid" in css_src})
+    check("v4.home_first_screen", "홈 첫 화면에 역전 타깃(1곳)·실행 브리프·AI 불일치 인덱스·발견 3가지가 첫 스크롤 안에 순서대로 배치",
+          all(x in html_h for x in ("이번 주, 딱", "battle-slip", "원클릭 주간 실행 브리프", "주간 브리프 복사",
+                                     "AI 6곳 불일치 인덱스", "데이터에서 바로 찾은 발견 3가지", "내 브랜드로 받기"))
+          and html_h.index("battle-slip") < html_h.index("diagnosis-form-card") < html_h.index("disagreement") < html_h.index("discoveries"),
+          "작전 슬립 → 폼 → 불일치 → 발견",
+          "order ok" if html_h.index("battle-slip") < html_h.index("diagnosis-form-card") < html_h.index("disagreement") < html_h.index("discoveries") else "order differs")
 
     # ---------- 6. 정적 검사: 키 노출 · 금지 지시문 ----------
     static_files = []
@@ -389,23 +475,31 @@ def main() -> int:
         check("browser.console_errors", "브라우저 콘솔 에러 0건 · 페이지 에러 0건",
               screens.get("total_console_errors") == 0 and screens.get("total_page_errors") == 0,
               "0 / 0", f"{screens.get('total_console_errors')} / {screens.get('total_page_errors')}")
-        check("browser.no_nan_undefined", "브라우저 12개 화면 DOM 전체에 NaN·undefined 0건(B1 회귀)",
+        check("browser.no_nan_undefined", "브라우저 15개 화면 DOM 전체에 NaN·undefined 0건(B1 회귀)",
               screens.get("total_nan_undefined") == 0 and all(not v.get("has_nan_or_undefined", False) for v in screens["pages"].values()),
               "0", {"total": screens.get("total_nan_undefined")})
-        check("browser.no_english_model_names", "브라우저 12개 화면 DOM에 영문 모델명(Naver AI Briefing 등) 0건(B5 잔여)",
+        check("browser.no_english_model_names", "브라우저 15개 화면 DOM에 영문 모델명(Naver AI Briefing 등) 0건(B5 잔여)",
               screens.get("total_english_model_names") == 0 and all(not v.get("has_english_model_name", False) for v in screens["pages"].values()),
               "0", {"total": screens.get("total_english_model_names")})
-        check("browser.pages", "12개 화면 뷰포트(모바일 390×844·데스크톱 1440×900) 렌더링 200 · 가로 오버플로 없음",
+        check("browser.pages", "15개 화면 뷰포트(모바일 390×844·데스크톱 1440×900) 렌더링 200 · 가로 오버플로 없음",
               all(v["status"] == 200 and not v["horizontal_overflow"] for v in screens["pages"].values()),
               "all 200, no overflow", {k: v["status"] for k, v in screens["pages"].items()})
-        check("browser.interactions", "상호작용 4종(예시→진단 이동, 지역 시트 검색, 시뮬레이터=서버 계산·채널 표시, 체크리스트 localStorage, 링크 복사) 통과",
+        check("browser.interactions", "상호작용 7종(예시→진단, 지역 시트, 홈 브리프 즉시 갱신, 시뮬레이터=서버 계산, 체크리스트 localStorage, 처방전 복사, 링크 복사, 작전서 브리프·FAQ 복사) 통과",
               all(v["ok"] for v in screens["interactions"].values()), "all true", {k: v["ok"] for k, v in screens["interactions"].items()})
         sim_inter = screens["interactions"].get("prescription_simulator_and_checklist", {})
         check("browser.simulator_channels", "시뮬레이터 채널 목록에 NaN·undefined 없고 'n/m건 (x%)' 형식 표시",
               bool(sim_inter.get("channels_ok")) and "NaN" not in (sim_inter.get("channels_text") or "") and "undefined" not in (sim_inter.get("channels_text") or ""),
               "n/m건 (x%)", sim_inter.get("channels_text"))
-        check("browser.simulator_short_name", "시뮬레이터 결과 AI 이름이 한국어 짧은 이름('AI 브리핑')으로 표시(B5 잔여)",
-              bool(sim_inter.get("surface_short_ok")), "AI 브리핑", sim_inter.get("initial_surface_name"))
+        check("browser.simulator_short_name", "시뮬레이터 기본 결과 AI 이름이 한국어 짧은 이름('ChatGPT')으로 표시(v4: 기본=이번 주 뒤집을 1곳)",
+              bool(sim_inter.get("surface_short_ok")), "ChatGPT", sim_inter.get("initial_surface_name"))
+        home_inter = screens["interactions"].get("home_reversal_simulator", {})
+        check("browser.home_brief_live_update", "홈에서 AI 칩을 바꾸면 결과·실행 브리프(채널·도메인·예상점수·복사 텍스트)가 즉시 서버 계산과 일치하게 갱신(ChatGPT → AI 브리핑 2답변 14.6점·지역 전문 사이트)",
+              bool(home_inter.get("ok")) and (home_inter.get("after") or {}).get("brief_channel") == "지역 전문 사이트"
+              and (home_inter.get("after") or {}).get("score") == "14.6",
+              "AI 브리핑 2답변 14.6점 · 지역 전문 사이트", home_inter.get("after"))
+        battle_inter = screens["interactions"].get("battle_brief_copy", {})
+        check("browser.battle_brief_copy", "작전서 페이지에서 '주간 브리프 복사'·'FAQ 초안만 복사' 클립보드 동작", bool(battle_inter.get("ok")),
+              "clipboard text", {"toast": battle_inter.get("toast"), "brief_head": battle_inter.get("brief_head")})
         sim_shots = screens.get("simulator_shots") or {}
         check("screenshots.simulator", "시뮬레이터 화면 스크린샷 2종(모바일·데스크톱) 저장",
               bool(sim_shots) and all(os.path.exists(os.path.join(ROOT, p)) for p in sim_shots.values()),
@@ -415,9 +509,10 @@ def main() -> int:
                           "06_exception_unpublished_mobile_390x844.png", "07_home_desktop_1440x900.png",
                           "08_dashboard_desktop_1440x900.png", "09_prescription_desktop_1440x900.png",
                           "10_share_desktop_1440x900.png", "13_share_card_og_1200x630.png", "14_share_card_square_1080x1080.png",
-                          "15_simulator_mobile_390x844.png", "16_simulator_desktop_1440x900.png"]
+                          "15_simulator_mobile_390x844.png", "16_simulator_desktop_1440x900.png",
+                          "17_battle_mobile_390x844.png", "18_battle_desktop_1440x900.png", "19_battle_gangnam_mobile_390x844.png"]
         missing_shots = [f for f in required_shots if not os.path.exists(os.path.join(ROOT, "screenshots", f))]
-        check("screenshots.files", "필수 스크린샷 14종 저장(시뮬레이터 포함)", len(missing_shots) == 0, "14 files", missing_shots or "all present")
+        check("screenshots.files", "필수 스크린샷 17종 저장(시뮬레이터·작전서 포함)", len(missing_shots) == 0, "17 files", missing_shots or "all present")
     else:
         check("browser.console_errors", "브라우저 검증 파일(verify_screens.json) 존재", False, "exists", "missing")
 

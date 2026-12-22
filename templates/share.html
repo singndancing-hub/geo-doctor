@@ -1,4 +1,4 @@
-{% extends "base.html" %}
+{% set og_desc = d.brand.name ~ " 공유 카드 & 예외 안내 — " ~ d.region.nameKo ~ " " ~ d.category.nameKo ~ " AI 입소문 처방전: " ~ d.brand.rankLabel ~ " · " ~ d.target.label ~ " " ~ d.gapScoreLabel ~ "점 · 순위권 밖도 진단 · 출처: GenRank.com" %}{% extends "base.html" %}
 {% block title %}공유 카드 &amp; 예외 안내 — {{ d.brand.name }} | GEO 닥터{% endblock %}
 {% block container_class %}container-share{% endblock %}
 {% block content %}

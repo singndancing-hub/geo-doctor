@@ -13,6 +13,7 @@ import time
 from flask import Flask, Response, abort, jsonify, redirect, render_template, request, send_file, url_for
 
 from geo_doctor import config
+from geo_doctor.battle import build_weekly_brief, josa, next_check_datetime
 from geo_doctor.charts import donut_svg, rank_history_svg, sparkline_svg
 from geo_doctor.derive import derive_diagnosis, derive_prescription, simulate
 from geo_doctor.genrank_client import GenRankClient, GenRankError
@@ -31,7 +32,7 @@ from geo_doctor.share_card import render_share_card
 from geo_doctor.snapshots import SnapshotStore, get_store
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-APP_VERSION = "2026-12-22.2"
+APP_VERSION = "2026-12-22.3"
 OG_IMAGE_PATH = os.path.join(BASE_DIR, "static", "og", "geo-doctor-og-1200x630.png")
 app = Flask(__name__, template_folder=os.path.join(BASE_DIR, "templates"), static_folder=os.path.join(BASE_DIR, "static"))
 app.config["JSON_AS_ASCII"] = False
@@ -191,6 +192,41 @@ def _enrich(d: dict) -> dict:
     return d
 
 
+def _ranks_reliable(d: dict) -> bool:
+    """우리 순위 이상(top N)의 순위 행에 점수가 모두 채워져 있을 때만 순위 추정을 신뢰한다."""
+    our_rank = (d.get("brand") or {}).get("rank")
+    if our_rank is None:
+        return False
+    rows = d.get("rankingRowsAll") or []
+    return all(r.get("score") is not None for r in rows if r.get("rank") is not None and r["rank"] <= our_rank)
+
+
+def _brief_options(d: dict) -> list[dict]:
+    """JS 가 AI 칩·답변 수를 바꿀 때 브리프 문구를 즉시 다시 쓰도록 AI 별 값을 넘긴다."""
+    options = ((d.get("battle") or {}).get("options") or [])
+    out = []
+    for o in options:
+        combo = o.get("topCombo") or {}
+        doms = combo.get("topDomains") or []
+        out.append({
+            "modelId": o["modelId"], "shortName": o.get("shortName"),
+            "weightPct": o.get("weightPct"), "deficitPct": o.get("deficitPct"),
+            "gain1": o.get("gain1"), "projected1": o.get("projected1"),
+            "projectedRank1": o.get("projectedRank1"), "rankGain1": o.get("rankGain1"),
+            "answersNeeded": o.get("answersNeeded"), "beatsAt1": o.get("beatsAt1"),
+            "efficiencyScore": o.get("comboEfficiency"),
+            "channelLabel": combo.get("channelLabel"), "channelColor": combo.get("channelColor"),
+            "sharePct": combo.get("sharePct"), "count": combo.get("count"),
+            "channelTotal": combo.get("channelTotal"),
+            "domains": [{"domain": x.get("domain"), "count": x.get("count")} for x in doms[:3]],
+            "mainDomain": (doms[0].get("domain") if doms else (combo.get("channelLabel") or "")),
+            "domainList": (", ".join(f"{x.get('domain')}(×{x.get('count')})" for x in doms[:3])
+                           or (combo.get("channelLabel") or "")),
+            "mentions4w": o.get("mentions4w"), "trials4w": o.get("trials4w"),
+        })
+    return out
+
+
 def _sim_payload(d: dict) -> str:
     """시뮬레이터 JS에 넘기는 입력(공략 AI·가중치·목표 점수)을 JSON 으로 직렬화한다."""
     return json.dumps({
@@ -201,6 +237,18 @@ def _sim_payload(d: dict) -> str:
         "target": d["simulator"]["target"],
         "missingCount": d["simulator"]["missingCount"],
         "trialsTotal": d["trialsTotal"],
+        "briefs": _brief_options(d),
+        "gapScoreLabel": d.get("gapScoreLabel"),
+        "brand": {"id": d["brand"]["id"], "name": d["brand"]["name"], "rankLabel": d["brand"]["rankLabel"],
+                  "scoreLabel": d["brand"].get("scoreLabel")},
+        "region": {"id": (d.get("region") or {}).get("id"), "nameKo": (d.get("region") or {}).get("nameKo"),
+                   "fullName": (d.get("region") or {}).get("fullName")},
+        "category": {"key": (d.get("category") or {}).get("key"), "nameKo": (d.get("category") or {}).get("nameKo")},
+        "weekLabel": d.get("weekLabel"),
+        "battleTargetSurfaceId": (d.get("battle") or {}).get("targetSurfaceId"),
+        "checkLabel": next_check_datetime()[1],
+        "scores": [float(r["score"]) for r in (d.get("rankingRowsAll") or []) if r.get("score") is not None],
+        "rankReliable": _ranks_reliable(d),
     }, ensure_ascii=False).replace("</", "<\\/")
 
 
@@ -227,6 +275,11 @@ def _prescription_copy_text(d: dict, sim: dict) -> str:
     lines.append(f"■ 이번 주 누락 AI: {d['missingCount']}/{len(d['surfaces'])}곳 ({missing})")
     if top:
         lines.append(f"■ 1순위 공략: {top['surfaceShort']} × {top['channelLabel']} (역전 효율 {top['efficiencyScore']}) · 가중치 {top['weightPct']}% · 언급 결손 {int(round(top['deficit'] * 100))}% · 채널 점유 {top['sharePct']}%")
+    brief = build_weekly_brief(d, sim.get("surfaceId"), sim.get("extraRequested") or 1)
+    if brief:
+        lines.append(f"■ 이번 주 뒤집을 1곳: {brief['surfaceShort']} × {brief['channelLabel']} (역전 효율 {brief.get('efficiencyScore')}) · {brief['verdict']}{brief.get('rankLine') or ''}")
+        lines.append(f"■ 어디에: {brief['channelLabel']} — {brief['domainList']}")
+        lines.append("■ 추가할 문단 초안: " + brief["paragraphLines"][0])
     lines.append(f"■ 시뮬레이터 기본값: {sim['surfaceShort']} {sim['added']}답변 추가 가정 → 예상 {('%.1f' % sim['projectedScore']) if sim.get('projectedScore') is not None else '—'}점 · " + (f"{sim['targetRank']}위 역전 예상 ✓" if sim.get("beatsTarget") else f"격차 {sim['gapAfter']}점 남음" if sim.get("beatsTarget") is False else "점수 미공개"))
     lines.append("")
     lines.append("[다음 주 체크리스트]")
@@ -242,6 +295,10 @@ def _prescription_copy_text(d: dict, sim: dict) -> str:
 
 
 def _default_surface(d: dict) -> str:
+    """v4: 이번 주 뒤집을 1곳(역전 타깃)의 AI — 없으면 가중치 높은 누락 AI."""
+    target_surface = (d.get("battle") or {}).get("targetSurfaceId")
+    if target_surface:
+        return target_surface
     if d["missingSurfaces"]:
         return d["missingSurfaces"][0]["modelId"]
     cards = d["simulator"]["surfaceCards"]
@@ -287,6 +344,8 @@ def short_brand(name: str) -> str:
 
 
 app.jinja_env.filters["short_brand"] = short_brand
+app.jinja_env.filters["josa"] = josa
+app.jinja_env.filters["pct0"] = lambda v: ("—" if v is None else (str(int(v)) if float(v) == int(float(v)) else ("%.1f" % float(v))))
 
 
 @app.context_processor
@@ -323,15 +382,18 @@ def home():
     preview = None
     home_sim = None
     home_sim_payload = None
+    home_brief = None
     pair = _store.get_pair("seoul-seocho", "services-health-dental")
     if pair and not _store.is_unpublished(pair):
         preview = derive_diagnosis(pair, pair.get("ourBrandId"))
         preview["links"] = build_links(preview)
+        preview["prescriptionNo"] = _prescription_no(pair, preview["brand"]["id"])
         sim_surface = _default_surface(preview)
         home_sim = simulate(pair, preview, sim_surface, 1)
+        home_brief = build_weekly_brief(preview, sim_surface, 1)
         home_sim_payload = _sim_payload(preview)
     return render_template("home.html", index=idx, meta=meta, recent=_recent_pairs(), preview=preview,
-                           home_sim=home_sim, home_sim_payload=home_sim_payload)
+                           home_sim=home_sim, home_sim_payload=home_sim_payload, home_brief=home_brief)
 
 
 @app.get("/diagnose/<region>/<category>/<brand>")
@@ -340,10 +402,13 @@ def diagnose(region: str, category: str, brand: str):
     if ctx["unpublished"]:
         return render_template("unpublished.html", ctx=ctx, page="diagnose", meta=ctx["meta"])
     d = _enrich(ctx["diagnosis"])
+    d["prescriptionNo"] = _prescription_no(ctx["snapshot"], d["brand"]["id"])
     sim_default = simulate(ctx["snapshot"], ctx["diagnosis"], _default_surface(d), 1)
     sim_payload = _sim_payload(d)
+    brief = build_weekly_brief(d, _default_surface(d), 1)
     return render_template("diagnose.html", d=d, ctx=ctx, meta=ctx["meta"], page="diagnose",
-                           sim=sim_default, sim_payload=sim_payload)
+                           sim=sim_default, sim_payload=sim_payload, brief=brief,
+                           og_image_override=public_root() + url_for("share_card", region=region, category=category, brand=brand))
 
 
 @app.get("/prescription/<region>/<category>/<brand>")
@@ -357,11 +422,72 @@ def prescription(region: str, category: str, brand: str):
     extra = request.args.get("extra", type=int) or 1
     sim_default = simulate(ctx["snapshot"], ctx["diagnosis"], surface_id, extra)
     sim_payload = _sim_payload(d)
+    brief = build_weekly_brief(d, surface_id, extra)
     return render_template("prescription.html", d=d, ctx=ctx, meta=ctx["meta"], page="prescription",
-                           sim=sim_default, sim_payload=sim_payload,
+                           sim=sim_default, sim_payload=sim_payload, brief=brief,
                            copy_text=_prescription_copy_text(d, sim_default),
                            calendar_url=url_for("calendar_ics", region=region, category=category, brand=brand),
+                           battle_url=url_for("battle", region=region, category=category, brand=brand),
+                           brief_md_url=url_for("battle_md", region=region, category=category, brand=brand),
+                           print_mode=request.args.get("print") == "1",
+                           og_image_override=public_root() + url_for("share_card", region=region, category=category, brand=brand))
+
+
+@app.get("/battle/<region>/<category>/<brand>")
+def battle(region: str, category: str, brand: str):
+    """v4: 주간 1답변 역전 작전서 — 이번 주 뒤집을 1곳 + 실행 브리프(문단·FAQ)."""
+    ctx = _resolve(region, category, brand)
+    if ctx["unpublished"]:
+        return render_template("unpublished.html", ctx=ctx, page="battle", meta=ctx["meta"])
+    d = _enrich(ctx["diagnosis"])
+    d["prescriptionNo"] = _prescription_no(ctx["snapshot"], d["brand"]["id"])
+    surface_id = request.args.get("surface") or _default_surface(d)
+    extra = request.args.get("extra", type=int) or 1
+    brief = build_weekly_brief(d, surface_id, extra)
+    sim_default = simulate(ctx["snapshot"], ctx["diagnosis"], surface_id, extra)
+    sim_payload = _sim_payload(d)
+    return render_template("battle.html", d=d, ctx=ctx, meta=ctx["meta"], page="battle", brief=brief,
+                           sim=sim_default, sim_payload=sim_payload,
+                           copy_text=brief.get("briefText"),
+                           calendar_url=url_for("calendar_ics", region=region, category=category, brand=brand),
+                           brief_md_url=url_for("battle_md", region=region, category=category, brand=brand),
+                           og_image_override=public_root() + url_for("share_card", region=region, category=category, brand=brand),
                            print_mode=request.args.get("print") == "1")
+
+
+@app.get("/battle/<region>/<category>/<brand>.md")
+def battle_md(region: str, category: str, brand: str):
+    """주간 실행 브리프를 메모·노션·메신저에 붙일 수 있는 Markdown 파일로 내려받는다."""
+    ctx = _resolve(region, category, brand)
+    if ctx["unpublished"]:
+        abort(404)
+    d = ctx["diagnosis"]
+    d["prescriptionNo"] = _prescription_no(ctx["snapshot"], d["brand"]["id"])
+    surface_id = request.args.get("surface") or _default_surface(d)
+    extra = request.args.get("extra", type=int) or 1
+    brief = build_weekly_brief(d, surface_id, extra)
+    base = public_root()
+    md = brief.get("briefMarkdown", "") + f"\n\n——\n라이브 작전서: {base}{url_for('battle', region=region, category=category, brand=brand)}\n"
+    return Response(md, mimetype="text/markdown; charset=utf-8", headers={
+        "Content-Disposition": f'attachment; filename="geo-doctor-brief-{region}-{brand}.md"',
+        "Cache-Control": "no-store",
+    })
+
+
+@app.get("/api/battle/<region>/<category>/<brand>")
+def api_battle(region: str, category: str, brand: str):
+    ctx = _resolve(region, category, brand)
+    if ctx["unpublished"]:
+        abort(404)
+    d = ctx["diagnosis"]
+    d["prescriptionNo"] = _prescription_no(ctx["snapshot"], d["brand"]["id"])
+    surface_id = request.args.get("surface") or _default_surface(d)
+    extra = request.args.get("extra", default=1, type=int)
+    brief = build_weekly_brief(d, surface_id, extra)
+    brief_out = {k: v for k, v in brief.items() if k not in ("paragraphLines",)}
+    return jsonify({"ok": True, "mode": ctx["mode"], "meta": ctx["meta"],
+                    "battle": d["battle"], "disagreement": d["disagreement"],
+                    "discoveries": d["discoveries"], "brief": brief_out})
 
 
 def _prescription_no(snapshot: dict, brand_id: str) -> str:
@@ -377,7 +503,8 @@ def share(region: str, category: str, brand: str):
     d = _enrich(ctx["diagnosis"])
     card_out = request.args.get("card") == "out"
     return render_template("share.html", d=d, ctx=ctx, meta=ctx["meta"], page="share", card_out=card_out,
-                           share_url=request.url_root.rstrip("/") + url_for("share", region=region, category=category, brand=brand))
+                           share_url=request.url_root.rstrip("/") + url_for("share", region=region, category=category, brand=brand),
+                           og_image_override=public_root() + url_for("share_card", region=region, category=category, brand=brand))
 
 
 # ---------------------------------------------------------------- API
@@ -519,6 +646,7 @@ def sitemap_xml():
         ("seoul-gangnam", "services-health-dermatology", "bls"),
         ("seoul-mapo", "places-cafes", "copea"),
     ):
+        paths.append(f"/battle/{region}/{category}/{brand}")
         paths.append(f"/diagnose/{region}/{category}/{brand}")
         paths.append(f"/prescription/{region}/{category}/{brand}")
         paths.append(f"/share/{region}/{category}/{brand}")

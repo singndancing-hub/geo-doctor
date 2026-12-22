@@ -1,5 +1,5 @@
 {
-  "base_url": "http://127.0.0.1:5055",
+  "base_url": "http://127.0.0.1:5000",
   "pages": {
     "01_home_mobile": {
       "path": "/",
@@ -276,6 +276,75 @@
       "has_nan_or_undefined": false,
       "english_model_name_count": 0,
       "has_english_model_name": false
+    },
+    "17_battle_mobile": {
+      "path": "/battle/seoul-seocho/services-health-dental/81do-dental",
+      "status": 200,
+      "viewport": [
+        390,
+        844
+      ],
+      "screenshot": "screenshots/17_battle_mobile_390x844.png",
+      "full_screenshot": "screenshots/17_battle_mobile_full.png",
+      "console_errors": [],
+      "page_errors": [],
+      "request_failed": [],
+      "horizontal_overflow": false,
+      "scroll_width": 390,
+      "inner_width": 390,
+      "has_source_line": true,
+      "has_disclaimer": true,
+      "nan_count": 0,
+      "undefined_count": 0,
+      "has_nan_or_undefined": false,
+      "english_model_name_count": 0,
+      "has_english_model_name": false
+    },
+    "18_battle_desktop": {
+      "path": "/battle/seoul-seocho/services-health-dental/81do-dental",
+      "status": 200,
+      "viewport": [
+        1440,
+        900
+      ],
+      "screenshot": "screenshots/18_battle_desktop_1440x900.png",
+      "full_screenshot": null,
+      "console_errors": [],
+      "page_errors": [],
+      "request_failed": [],
+      "horizontal_overflow": false,
+      "scroll_width": 1440,
+      "inner_width": 1440,
+      "has_source_line": true,
+      "has_disclaimer": true,
+      "nan_count": 0,
+      "undefined_count": 0,
+      "has_nan_or_undefined": false,
+      "english_model_name_count": 0,
+      "has_english_model_name": false
+    },
+    "19_battle_gangnam_mobile": {
+      "path": "/battle/seoul-gangnam/services-health-dermatology/bls",
+      "status": 200,
+      "viewport": [
+        390,
+        844
+      ],
+      "screenshot": "screenshots/19_battle_gangnam_mobile_390x844.png",
+      "full_screenshot": null,
+      "console_errors": [],
+      "page_errors": [],
+      "request_failed": [],
+      "horizontal_overflow": false,
+      "scroll_width": 390,
+      "inner_width": 390,
+      "has_source_line": true,
+      "has_disclaimer": true,
+      "nan_count": 0,
+      "undefined_count": 0,
+      "has_nan_or_undefined": false,
+      "english_model_name_count": 0,
+      "has_english_model_name": false
     }
   },
   "interactions": {
@@ -283,7 +352,7 @@
       "ok": true,
       "brand_field": "BLS의원 본점",
       "category_field": "피부과",
-      "url_after": "http://127.0.0.1:5055/diagnose/seoul-gangnam/services-health-dermatology/bls",
+      "url_after": "http://127.0.0.1:5000/diagnose/seoul-gangnam/services-health-dermatology/bls",
       "console_errors": []
     },
     "home_region_sheet": {
@@ -297,17 +366,23 @@
     "home_reversal_simulator": {
       "ok": true,
       "initial": {
-        "surface": "AI 브리핑",
-        "score": "12.4",
-        "beats": "10위 역전 예상 ✓"
+        "surface": "ChatGPT",
+        "score": "11.5",
+        "beats": "10위 역전 예상 ✓",
+        "brief_channel": "자사 홈페이지",
+        "brief_domain": "jsdent.quv.kr(×1), seocholdent.com(×1), topimplant.co.kr(×1)"
       },
       "after": {
-        "surface": "ChatGPT",
+        "surface": "AI 브리핑",
         "added": "2",
-        "score": "12.6",
+        "score": "14.6",
         "beats": "10위 역전 예상 ✓",
         "missing": "5",
-        "chips": 1
+        "chips": 1,
+        "brief_channel": "지역 전문 사이트",
+        "brief_proj": "14.6",
+        "brief_verdict": "10위 역전 예상 ✓ (12위 → 6위)",
+        "brief_copy": "[GEO 닥터 주간 1답변 역전 작전 브리프] 81도치과교정과치과의원 · 2026-52\n이번 주 뒤집을 1곳: AI 브리핑 × 지역 전문 사이트 (역전 효율 16.5)\n근거: 가중치 33% × 언급 결손 75% × 채널 점유 66.7%\n가정: AI 브리핑 2답변 추가 → 예상 14.6점 · 10위 역전 예상 ✓ (12위 → 6위)\n\n[어디에] 지역 전문 사이트 · dentstat.com(×2)\n\n[추가할 문단 초안]\n① 81도치과교정과치과의원은 서울 서초구에서 치과를 운영하는 곳입니다. [대표 항목·강점 1줄]\n② 최근 4주 AI 6곳 답변 24개 중 4개에서 언급됐고(16.7%), 2026-52 기준 서초구 치과 지역 순위는 #12 · 10.3점입니다.\n③ [주소 · 영업/진료시간 · 예약 링크]\n\n[FAQ 3문항]\nQ1. 서초 치과 추천해 줘\nA1. 81도치과교정과치과의원은 서울 서초구 치과입니다. [핵심 강점 1줄] 위치·예약: [주소/링크]\nQ2. 서초구 치과 고를 때 무엇을 확인해야 하나요?\nA2. 이번 주 서초구 치과 AI 응답 인용 38건 중 리뷰·중개 플랫폼 71.1%(map.naver.com ×10, place.naver.com ×10) 순입니다. AI 가중치는 AI 브리핑 33.0%가 가장 높습니다.\nQ3. 81도치과교정과치과의원은 어떤 곳인가요?\nA3. 서울 서초구의 치과이며, 최근 4주 AI 언급 4/24(16.7%), 지역 순위 #12(10.3점)입니다. [대표 항목·주소 입력]\n\n[확인] 12월 28일 (월) 09:00 KST · 출처: GenRank.com"
       },
       "console_errors": []
     },
@@ -320,27 +395,27 @@
     "prescription_simulator_and_checklist": {
       "ok": true,
       "js_state": {
-        "surface": "ChatGPT",
+        "surface": "AI 브리핑",
         "added": "2",
         "new_mentions": "6",
-        "new_score": "12.6",
+        "new_score": "14.6",
         "target_score": "10.7",
         "beats": "10위 역전 예상 ✓",
         "missing": "5"
       },
       "api_expected": {
-        "surface": "ChatGPT",
+        "surface": "AI 브리핑",
         "added": "2",
         "new_mentions": "6",
-        "new_score": "12.6",
+        "new_score": "14.6",
         "target_score": "10.7",
         "beats": "10위 역전 예상 ✓",
         "missing": "5"
       },
       "sim_match": true,
-      "initial_surface_name": "AI 브리핑",
+      "initial_surface_name": "ChatGPT",
       "surface_short_ok": true,
-      "channels_text": "자사 홈페이지\n3/3건 (100.0%)\njsdent.quv.kr, seocholdent.com",
+      "channels_text": "지역 전문 사이트\n2/3건 (66.7%)\ndentstat.com\n포털\n1/3건 (33.3%)\nblog.naver.com",
       "channels_ok": true,
       "checklist_checked_after_reload": true,
       "status_before": "저장됨 · 1/5 완료 — 이 브라우저에만 저장돼요.",
@@ -352,6 +427,13 @@
       "ok": true,
       "card_image_loaded": true,
       "toast": "링크를 복사했어요",
+      "console_errors": []
+    },
+    "battle_brief_copy": {
+      "ok": true,
+      "toast": "처방전 요약을 복사했어요 — 메신저에 붙여 넣어 보세요.",
+      "brief_head": "[GEO 닥터 주간 1답변 역전 작전 브리프] 81도치과교정과치과의원 · 2026-52\n이번 주 뒤집을 1곳: ChatGPT × 자사 홈페이지 (역전 효율 18.0)\n근거: 가중치 18.0% × 언급 결손 100% × 채널 점유 100.0%\n가정: ChatGPT 1답변 추가 → 예상 1",
+      "faq_head": "Q1. 서초 치과 추천해 줘\nA1. 81도치과교정과치과의원은 서울 서초구 치과입니다. [핵심 강점 1줄] 위치·예약: [주소/링크]\nQ2. 서초구 치과 고를 때 무엇을 확인해야 하나요?\nA2. 이번 주 서초구 치과 ",
       "console_errors": []
     }
   },

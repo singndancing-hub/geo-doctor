@@ -226,3 +226,101 @@
   <p class="sim-disclaimer">{{ d.simulator.disclaimer }}</p>
 </section>
 {% endmacro %}
+
+{% macro discoveries_card(d) %}
+<section class="card findings-card v4-discoveries" aria-labelledby="findings-title" id="discoveries">
+  <div class="sec-kicker">
+    <span class="mono-label">DISCOVERIES</span>
+    <h2 id="findings-title" class="card-title">데이터에서 바로 찾은 발견 3가지</h2>
+  </div>
+  <ol class="disc-list">
+    {% for x in d.discoveries %}
+    <li class="disc-item">
+      <div class="disc-head"><span class="disc-no">0{{ x.no }}</span><span class="disc-eyebrow">{{ x.eyebrow }}</span></div>
+      <div class="disc-stat"><strong>{{ x.stat }}</strong><span>{{ x.statLabel }}</span></div>
+      <h3 class="disc-title">{{ x.title }}</h3>
+      <p class="disc-body">{{ x.body }}</p>
+      {% if x.evidence %}
+      <ul class="disc-ev">{% for e in x.evidence %}<li>{{ e }}</li>{% endfor %}</ul>
+      {% endif %}
+      <p class="disc-method">근거: {{ x.method }}</p>
+    </li>
+    {% endfor %}
+  </ol>
+</section>
+{% endmacro %}
+
+{% macro disagreement_card(d) %}
+{% set dis = d.disagreement %}
+{% if dis %}
+<section class="card dis-card v4-disagreement" id="disagreement" aria-labelledby="dis-title">
+  <div class="dis-head">
+    <div class="sec-kicker">
+      <span class="mono-label">AI DISAGREEMENT INDEX</span>
+      <h2 id="dis-title" class="card-title">AI 6곳 불일치 인덱스</h2>
+    </div>
+    <div class="dis-score" aria-label="불일치 지수 {{ dis.disagreementPct }}"><strong>{{ dis.disagreementPct }}</strong><span>/100</span></div>
+  </div>
+  <p class="dis-lead">이번 주 6개 AI가 부른 브랜드 {{ dis.unionCount }}곳 중 <strong>{{ dis.oneAiOnlyCount }}곳({{ dis.disagreementPct }}%)</strong>은 단 1개 AI에서만 불렸어요. 1개 AI만 믿으면 그 AI 추천의 평균 <strong>{{ dis.avgOutsidePct }}%</strong>가 전체 10위권 밖입니다.</p>
+  <div class="dis-bar" role="img" aria-label="단 1개 AI에서만 불린 브랜드 {{ dis.oneAiOnlyCount }}곳, 3곳 이상 합의 {{ dis.consensus3Count }}곳">
+    <div class="dis-bar-one" style="width: {{ dis.disagreementPct }}%"><span>1개 AI만 {{ dis.oneAiOnlyCount }}곳</span></div>
+    <div class="dis-bar-many" style="width: {{ 100 - dis.disagreementPct }}%"><span>합의 {{ dis.unionCount - dis.oneAiOnlyCount }}곳</span></div>
+  </div>
+  <div class="dis-ai-list">
+    {% for a in dis.perAi %}
+    <div class="dis-ai-row{% if a.ourPresent %} is-our{% endif %}">
+      <span class="dis-ai-name">{{ a.shortName }}{% if a.ourPresent %} <em>우리 등장</em>{% endif %}</span>
+      <div class="dis-ai-track"><div class="dis-ai-fill" style="width: {{ a.outsidePct if a.outsidePct is not none else 0 }}%"></div></div>
+      <span class="dis-ai-val">{{ a.outsideTop10 }}/{{ a.count }}곳 10위권 밖{% if a.outsidePct is not none %} ({{ a.outsidePct }}%){% endif %}</span>
+    </div>
+    {% endfor %}
+  </div>
+  <p class="dis-foot">
+    {% if dis.mostBiased %}가장 제멋대로인 AI: <strong>{{ dis.mostBiased.shortName }}</strong> — 부른 {{ dis.mostBiased.count }}곳 중 {{ dis.mostBiased.outsidePct }}%가 10위권 밖 · {% endif %}
+    우리 브랜드: 이번 주 {{ dis.ourWeekCount }}/{{ dis.surfaceCount }}곳 등장, 4주 {{ dis.our4wAiCount }}/{{ dis.surfaceCount }}곳 · {{ dis.formula }}
+  </p>
+</section>
+{% endif %}
+{% endmacro %}
+
+{% macro brief_steps(brief, d) %}
+{% set dis = d.disagreement %}
+<ol class="brief-steps">
+  <li>
+    <span class="step-no">01</span>
+    <div class="step-body">
+      <span class="step-label">어디에</span>
+      <h3 class="step-title">{{ brief.channelLabel }} · <span class="mono-inline">{{ brief.mainDomain }}</span></h3>
+      <p>{{ brief.surfaceShort }}이(가) 이번 주 인용한 {{ brief.channelTotal or '—' }}건 중 {{ brief.count or '—' }}건({{ brief.sharePct if brief.sharePct is not none else '—' }}%)이 {{ brief.channelLabel }}입니다. 상위 도메인: <strong>{{ brief.domainList }}</strong></p>
+    </div>
+  </li>
+  <li>
+    <span class="step-no">02</span>
+    <div class="step-body">
+      <span class="step-label">무엇을</span>
+      <h3 class="step-title">아래 문단 3줄 + FAQ 3문항</h3>
+      <p>그대로 붙여 넣고 <code>[ ]</code> 안만 우리 정보로 채우세요. 4주 언급·순위 수치는 GenRank.com 실측값이라 지우지 않는 게 좋아요.</p>
+      <div class="snippet">
+        {% for line in brief.paragraphLines %}<p>{{ line }}</p>{% endfor %}
+      </div>
+      <div class="faq-block">
+        <h4 class="faq-title">FAQ 3문항 초안</h4>
+        {% for f in brief.faq %}
+        <div class="faq-item">
+          <p class="faq-q">Q{{ loop.index }}. {{ f.q }}</p>
+          <p class="faq-a">A{{ loop.index }}. {{ f.a }}</p>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </li>
+  <li>
+    <span class="step-no">03</span>
+    <div class="step-body">
+      <span class="step-label">언제 확인</span>
+      <h3 class="step-title">다음 측정 주 월요일 09:00 — {{ brief.checkLabel }}</h3>
+      <p>반영한 뒤 {{ brief.checkLabel }}에 공개되는 다음 주 결과에서 '<strong>{{ brief.surfaceShort }}</strong>' 등장 여부를 확인하세요. 아래 캘린더(.ics)로 알림을 받을 수 있어요.</p>
+    </div>
+  </li>
+</ol>
+{% endmacro %}

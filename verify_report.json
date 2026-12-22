@@ -1,10 +1,10 @@
 {
   "reportTitle": "GEO 닥터 — AI 입소문 처방전 검증 리포트",
-  "generatedAt": "2026-12-22T13:47:31+09:00",
+  "generatedAt": "2026-12-22T18:01:33+09:00",
   "app": {
     "name": "GEO 닥터 (AI 입소문 처방전)",
     "stack": "Python 3.12 · Flask 3 · Jinja2 · Vanilla JS/CSS · Pillow(SVG 차트·PNG 공유 카드)",
-    "baseUrl": "http://127.0.0.1:5055",
+    "baseUrl": "http://127.0.0.1:5000",
     "week": "2026-52",
     "weekStart": "2026-12-20",
     "methodologyVersion": "v7.2",
@@ -18,8 +18,8 @@
     "pillow": "13.0.0"
   },
   "summary": {
-    "total": 81,
-    "passed": 81,
+    "total": 95,
+    "passed": 95,
     "failed": 0,
     "allPassed": true
   },
@@ -414,7 +414,7 @@
       "id": "page.home",
       "name": "HTML / — 200 · 필수 문구/출처/면책 포함 · NaN/undefined 0",
       "pass": true,
-      "expected": "HTTP 200, 문구 7개, NaN/undefined 0",
+      "expected": "HTTP 200, 문구 11개, NaN/undefined 0",
       "actual": {
         "status": 200,
         "missing": [],
@@ -427,7 +427,7 @@
       "id": "page.diagnose_seocho",
       "name": "HTML /diagnose/seoul-seocho/services-health-dental/81do-dental — 200 · 필수 문구/출처/면책 포함 · NaN/undefined 0",
       "pass": true,
-      "expected": "HTTP 200, 문구 9개, NaN/undefined 0",
+      "expected": "HTTP 200, 문구 14개, NaN/undefined 0",
       "actual": {
         "status": 200,
         "missing": [],
@@ -440,7 +440,33 @@
       "id": "page.prescription_seocho",
       "name": "HTML /prescription/seoul-seocho/services-health-dental/81do-dental — 200 · 필수 문구/출처/면책 포함 · NaN/undefined 0",
       "pass": true,
-      "expected": "HTTP 200, 문구 10개, NaN/undefined 0",
+      "expected": "HTTP 200, 문구 13개, NaN/undefined 0",
+      "actual": {
+        "status": 200,
+        "missing": [],
+        "banner": true,
+        "nan_or_undefined": false
+      },
+      "evidence": ""
+    },
+    {
+      "id": "page.battle_seocho",
+      "name": "HTML /battle/seoul-seocho/services-health-dental/81do-dental — 200 · 필수 문구/출처/면책 포함 · NaN/undefined 0",
+      "pass": true,
+      "expected": "HTTP 200, 문구 11개, NaN/undefined 0",
+      "actual": {
+        "status": 200,
+        "missing": [],
+        "banner": true,
+        "nan_or_undefined": false
+      },
+      "evidence": ""
+    },
+    {
+      "id": "page.battle_gangnam",
+      "name": "HTML /battle/seoul-gangnam/services-health-dermatology/bls — 200 · 필수 문구/출처/면책 포함 · NaN/undefined 0",
+      "pass": true,
+      "expected": "HTTP 200, 문구 6개, NaN/undefined 0",
       "actual": {
         "status": 200,
         "missing": [],
@@ -672,7 +698,7 @@
     },
     {
       "id": "seo.og_meta",
-      "name": "홈·진단·처방전·공유 페이지에 og:title/og:description/og:image(+1200×630)·twitter:card·canonical·JSON-LD",
+      "name": "홈·진단·처방전·작전서·공유 페이지에 og:title/og:description/og:image(+1200×630)·twitter:card·canonical·JSON-LD",
       "pass": true,
       "expected": "all true",
       "actual": {
@@ -681,43 +707,96 @@
           "og_title": true,
           "og_description": true,
           "og_image": true,
+          "og_image_url": "http://127.0.0.1:5000/og-image.png",
           "twitter_card": true,
           "canonical": true,
-          "jsonld": true
+          "jsonld": true,
+          "title": "GEO 닥터 — 주간 1답변 역전 작전실 | GenRank.com 데이터",
+          "description": "AI 6곳 중 어느 한 곳에서 답변 1개만 더 확보하면 순위를 뒤집는 지점을 계산해, 이번 주 어디에 무슨 문단을 쓸지 주간 작전 브리프로 만듭니다. GenRank.com API v2 실데이터."
         },
         "/diagnose/seoul-seocho/services-health-dental/81do-dental": {
           "status": 200,
           "og_title": true,
           "og_description": true,
           "og_image": true,
+          "og_image_url": "http://127.0.0.1:5000/share-card/seoul-seocho/services-health-dental/81do-dental.png",
           "twitter_card": true,
           "canonical": true,
-          "jsonld": true
+          "jsonld": true,
+          "title": "81도치과교정과치과의원 — 서초구 치과 AI 입소문 진단 | GEO 닥터",
+          "description": "81도치과교정과치과의원(서초구 치과) 진단: #12 10.3점 · 10위까지 0.4점 · 이번 주 뒤집을 1곳 ChatGPT × 자사 홈페이지 · AI 불일치 지수 88 · 출처: GenRank.com"
         },
         "/prescription/seoul-seocho/services-health-dental/81do-dental": {
           "status": 200,
           "og_title": true,
           "og_description": true,
           "og_image": true,
+          "og_image_url": "http://127.0.0.1:5000/share-card/seoul-seocho/services-health-dental/81do-dental.png",
           "twitter_card": true,
           "canonical": true,
-          "jsonld": true
+          "jsonld": true,
+          "title": "AI 입소문 처방전 — 81도치과교정과치과의원 · 서초구 치과 | GEO 닥터",
+          "description": "81도치과교정과치과의원 주간 1답변 역전 작전서: 이번 주 뒤집을 1곳 ChatGPT × 자사 홈페이지 · 1답변 후 예상 11.5점 · 역전 예상 · 출처: GenRank.com"
+        },
+        "/battle/seoul-seocho/services-health-dental/81do-dental": {
+          "status": 200,
+          "og_title": true,
+          "og_description": true,
+          "og_image": true,
+          "og_image_url": "http://127.0.0.1:5000/share-card/seoul-seocho/services-health-dental/81do-dental.png",
+          "twitter_card": true,
+          "canonical": true,
+          "jsonld": true,
+          "title": "주간 1답변 역전 작전서 — 81도치과교정과치과의원 · 서초구 치과 | GEO 닥터",
+          "description": "81도치과교정과치과의원 주간 1답변 역전 작전서 (2026-52): 이번 주 뒤집을 1곳 ChatGPT × 자사 홈페이지 · 역전 예상 (12위 → 10위) · 실행 문단·FAQ 3문항·확인 일정 포함 · 출처: GenRank.com"
         },
         "/share/seoul-seocho/services-health-dental/81do-dental": {
           "status": 200,
           "og_title": true,
           "og_description": true,
           "og_image": true,
+          "og_image_url": "http://127.0.0.1:5000/share-card/seoul-seocho/services-health-dental/81do-dental.png",
           "twitter_card": true,
           "canonical": true,
-          "jsonld": true
+          "jsonld": true,
+          "title": "공유 카드 &amp; 예외 안내 — 81도치과교정과치과의원 | GEO 닥터",
+          "description": "81도치과교정과치과의원 공유 카드 &amp; 예외 안내 — 서초구 치과 AI 입소문 처방전: #12 · 10위까지 0.4점 · 순위권 밖도 진단 · 출처: GenRank.com"
+        }
+      },
+      "evidence": ""
+    },
+    {
+      "id": "seo.page_specific_meta",
+      "name": "v4: 페이지마다 제목·설명·공유 그림(og:image)이 그 내용에 맞게 다르다(진단·작전서는 브랜드 공유 카드 PNG)",
+      "pass": true,
+      "expected": "5 unique titles/descriptions + per-brand og:image",
+      "actual": {
+        "/": {
+          "title": "GEO 닥터 — 주간 1답변 역전 작전실 | GenRank.com 데이터",
+          "og_image": "http://127.0.0.1:5000/og-image.png"
+        },
+        "/diagnose/seoul-seocho/services-health-dental/81do-dental": {
+          "title": "81도치과교정과치과의원 — 서초구 치과 AI 입소문 진단 | GEO 닥터",
+          "og_image": "http://127.0.0.1:5000/share-card/seoul-seocho/services-health-dental/81do-dental.png"
+        },
+        "/prescription/seoul-seocho/services-health-dental/81do-dental": {
+          "title": "AI 입소문 처방전 — 81도치과교정과치과의원 · 서초구 치과 | GEO 닥터",
+          "og_image": "http://127.0.0.1:5000/share-card/seoul-seocho/services-health-dental/81do-dental.png"
+        },
+        "/battle/seoul-seocho/services-health-dental/81do-dental": {
+          "title": "주간 1답변 역전 작전서 — 81도치과교정과치과의원 · 서초구 치과 | GEO 닥터",
+          "og_image": "http://127.0.0.1:5000/share-card/seoul-seocho/services-health-dental/81do-dental.png"
+        },
+        "/share/seoul-seocho/services-health-dental/81do-dental": {
+          "title": "공유 카드 &amp; 예외 안내 — 81도치과교정과치과의원 | GEO 닥터",
+          "og_image": "http://127.0.0.1:5000/share-card/seoul-seocho/services-health-dental/81do-dental.png"
         }
       },
       "evidence": ""
     },
     {
       "id": "genrank.deep_links",
-      "name": "진단·처방전·공유 화면에 GenRank.com 질문/지역·카테고리/브랜드/출처 원본 링크",
+      "name": "진단·처방전·작전서·공유 화면에 GenRank.com 질문/지역·카테고리/브랜드/출처 원본 링크",
       "pass": true,
       "expected": "all true",
       "actual": {
@@ -728,6 +807,12 @@
           "sources": true
         },
         "/prescription/seoul-seocho/services-health-dental/81do-dental": {
+          "question": true,
+          "region_category": true,
+          "brand": true,
+          "sources": true
+        },
+        "/battle/seoul-seocho/services-health-dental/81do-dental": {
           "question": true,
           "region_category": true,
           "brand": true,
@@ -744,7 +829,7 @@
     },
     {
       "id": "seo.robots_sitemap",
-      "name": "robots.txt(사이트맵 안내)·sitemap.xml 200",
+      "name": "robots.txt(사이트맵 안내)·sitemap.xml 200 (+ 작전서 주소 포함)",
       "pass": true,
       "expected": "200",
       "actual": {
@@ -806,6 +891,132 @@
       "evidence": ""
     },
     {
+      "id": "v4.battle_api",
+      "name": "GET /api/battle 200 · 이번 주 뒤집을 1곳 = ChatGPT × 자사 홈페이지 · 1답변 필요 · 예상 11.5점 → 10위 역전 · 6/6곳 1답변으로 역전",
+      "pass": true,
+      "expected": "ChatGPT × 자사 홈페이지 / 1답변 / 11.5점 / 10위 / 6곳",
+      "actual": {
+        "surfaceShort": "ChatGPT",
+        "channelLabel": "자사 홈페이지",
+        "answersNeeded": 1,
+        "efficiencyScore": 18.0,
+        "projected1": 11.5,
+        "projectedRank1": 10,
+        "beatsAt1": true
+      },
+      "evidence": ""
+    },
+    {
+      "id": "v4.disagreement_api",
+      "name": "AI 불일치 인덱스: 6개 AI가 부른 32곳 중 28곳(88%)이 단 1개 AI에서만 · 1개 AI만 믿으면 평균 61.5%가 10위권 밖 · 우리 이번 주 0/6곳",
+      "pass": true,
+      "expected": "32/28/88% / 61.5% / 0/6 / 6 AI",
+      "actual": {
+        "unionCount": 32,
+        "oneAiOnlyCount": 28,
+        "disagreementPct": 88,
+        "consensus3Count": 3,
+        "avgOutsidePct": 61.5,
+        "ourWeekCount": 0
+      },
+      "evidence": ""
+    },
+    {
+      "id": "v4.discoveries_api",
+      "name": "놀라운 발견 3가지(실측 계산): 사각지대 7/10 · 같은 5답변 점수차 9.1점 · 1답변 레버리지 ×3.0",
+      "pass": true,
+      "expected": "7/10 · 9.1점 · ×3.0",
+      "actual": [
+        {
+          "eyebrow": "사각지대 브랜드",
+          "stat": "7/10",
+          "title": "상위 10곳 중 7곳은 AI 1곳 이하에서만 불림"
+        },
+        {
+          "eyebrow": "같은 언급, 다른 점수",
+          "stat": "9.1점",
+          "title": "#4 19.8점 vs #10 10.7점 — 언급 수만으론 순위가 안 정해져요"
+        },
+        {
+          "eyebrow": "1답변 레버리지",
+          "stat": "×3.0",
+          "title": "같은 1답변이어도 AI 브리핑 +2.1점, AI 탭 +0.7점"
+        }
+      ],
+      "evidence": ""
+    },
+    {
+      "id": "v4.brief_api",
+      "name": "원클릭 주간 실행 브리프: 채널·도메인·문단 초안·FAQ 3문항·확인 일정 포함(모두 실측 수치)",
+      "pass": true,
+      "expected": "ChatGPT × 자사 홈페이지 · 문단 · FAQ 3 · 확인 일정",
+      "actual": {
+        "surfaceShort": "ChatGPT",
+        "channelLabel": "자사 홈페이지",
+        "domainList": "jsdent.quv.kr(×1), seocholdent.com(×1), topimplant.co.kr(×1)",
+        "projectedScore": 11.5,
+        "verdict": "역전 예상",
+        "checkLabel": "12월 28일 (월) 09:00 KST"
+      },
+      "evidence": ""
+    },
+    {
+      "id": "v4.brief_switch_surface",
+      "name": "AI 칩을 바꾸면 브리프가 그 AI 기준으로 바뀐다(AI 브리핑 → 지역 전문 사이트 dentstat.com · 예상 12.4점)",
+      "pass": true,
+      "expected": "AI 브리핑 × 지역 전문 사이트 / 12.4점",
+      "actual": {
+        "surfaceShort": "AI 브리핑",
+        "channelLabel": "지역 전문 사이트",
+        "domainList": "dentstat.com(×2)",
+        "projectedScore": 12.4
+      },
+      "evidence": ""
+    },
+    {
+      "id": "v4.brief_markdown",
+      "name": "GET /battle/...md 200 · text/markdown · 문단 초안·FAQ 3문항·출처 포함(메모·노션에 붙여넣기용)",
+      "pass": true,
+      "expected": "200 / text/markdown",
+      "actual": {
+        "status": 200,
+        "ctype": "text/markdown; charset=utf-8; charset=utf-8",
+        "bytes": 2091
+      },
+      "evidence": ""
+    },
+    {
+      "id": "v4.battle_page",
+      "name": "주간 1답변 역전 작전서 전용 페이지: 1곳·실행 브리프·FAQ·.ics·AI별 레버리지·GenRank 원본 링크 + 브랜드별 고유 주소",
+      "pass": true,
+      "expected": "200 + 브리프/FAQ/.ics/원본 링크",
+      "actual": {
+        "status": 200,
+        "has_canonical": true,
+        "has_ics": true
+      },
+      "evidence": ""
+    },
+    {
+      "id": "v4.design_no_gradient",
+      "name": "v4 디자인: CSS 그라데이션 0건(단색 종이·잉크·솔잎·신호 4색) · 왼쪽 색 띠 카드 장식 0건",
+      "pass": true,
+      "expected": "no gradient / no left strip",
+      "actual": {
+        "gradient": false,
+        "left_strip": false
+      },
+      "evidence": ""
+    },
+    {
+      "id": "v4.home_first_screen",
+      "name": "홈 첫 화면에 역전 타깃(1곳)·실행 브리프·AI 불일치 인덱스·발견 3가지가 첫 스크롤 안에 순서대로 배치",
+      "pass": true,
+      "expected": "작전 슬립 → 폼 → 불일치 → 발견",
+      "actual": "order ok",
+      "evidence": ""
+    },
+    {
       "id": "security.no_key_in_frontend",
       "name": "프론트엔드(static/·templates/)에 GENRANK_API_KEY·키 문자열 없음",
       "pass": true,
@@ -863,10 +1074,10 @@
     },
     {
       "id": "tests.unittest",
-      "name": "단위 테스트 59건 전체 통과",
+      "name": "단위 테스트 69건 전체 통과",
       "pass": true,
       "expected": "OK",
-      "actual": "Ran 59 tests in 0.627s / OK",
+      "actual": "Ran 69 tests in 0.740s / OK",
       "evidence": ""
     },
     {
@@ -879,7 +1090,7 @@
     },
     {
       "id": "browser.no_nan_undefined",
-      "name": "브라우저 12개 화면 DOM 전체에 NaN·undefined 0건(B1 회귀)",
+      "name": "브라우저 15개 화면 DOM 전체에 NaN·undefined 0건(B1 회귀)",
       "pass": true,
       "expected": "0",
       "actual": {
@@ -889,7 +1100,7 @@
     },
     {
       "id": "browser.no_english_model_names",
-      "name": "브라우저 12개 화면 DOM에 영문 모델명(Naver AI Briefing 등) 0건(B5 잔여)",
+      "name": "브라우저 15개 화면 DOM에 영문 모델명(Naver AI Briefing 등) 0건(B5 잔여)",
       "pass": true,
       "expected": "0",
       "actual": {
@@ -899,7 +1110,7 @@
     },
     {
       "id": "browser.pages",
-      "name": "12개 화면 뷰포트(모바일 390×844·데스크톱 1440×900) 렌더링 200 · 가로 오버플로 없음",
+      "name": "15개 화면 뷰포트(모바일 390×844·데스크톱 1440×900) 렌더링 200 · 가로 오버플로 없음",
       "pass": true,
       "expected": "all 200, no overflow",
       "actual": {
@@ -914,13 +1125,16 @@
         "09_prescription_desktop": 200,
         "10_share_desktop": 200,
         "11_diagnosis_gangnam_mobile": 200,
-        "12_diagnosis_mapo_mobile": 200
+        "12_diagnosis_mapo_mobile": 200,
+        "17_battle_mobile": 200,
+        "18_battle_desktop": 200,
+        "19_battle_gangnam_mobile": 200
       },
       "evidence": ""
     },
     {
       "id": "browser.interactions",
-      "name": "상호작용 4종(예시→진단 이동, 지역 시트 검색, 시뮬레이터=서버 계산·채널 표시, 체크리스트 localStorage, 링크 복사) 통과",
+      "name": "상호작용 7종(예시→진단, 지역 시트, 홈 브리프 즉시 갱신, 시뮬레이터=서버 계산, 체크리스트 localStorage, 처방전 복사, 링크 복사, 작전서 브리프·FAQ 복사) 통과",
       "pass": true,
       "expected": "all true",
       "actual": {
@@ -929,7 +1143,8 @@
         "home_reversal_simulator": true,
         "rx_copy_text": true,
         "prescription_simulator_and_checklist": true,
-        "share_copy": true
+        "share_copy": true,
+        "battle_brief_copy": true
       },
       "evidence": ""
     },
@@ -938,15 +1153,45 @@
       "name": "시뮬레이터 채널 목록에 NaN·undefined 없고 'n/m건 (x%)' 형식 표시",
       "pass": true,
       "expected": "n/m건 (x%)",
-      "actual": "자사 홈페이지\n3/3건 (100.0%)\njsdent.quv.kr, seocholdent.com",
+      "actual": "지역 전문 사이트\n2/3건 (66.7%)\ndentstat.com\n포털\n1/3건 (33.3%)\nblog.naver.com",
       "evidence": ""
     },
     {
       "id": "browser.simulator_short_name",
-      "name": "시뮬레이터 결과 AI 이름이 한국어 짧은 이름('AI 브리핑')으로 표시(B5 잔여)",
+      "name": "시뮬레이터 기본 결과 AI 이름이 한국어 짧은 이름('ChatGPT')으로 표시(v4: 기본=이번 주 뒤집을 1곳)",
       "pass": true,
-      "expected": "AI 브리핑",
-      "actual": "AI 브리핑",
+      "expected": "ChatGPT",
+      "actual": "ChatGPT",
+      "evidence": ""
+    },
+    {
+      "id": "browser.home_brief_live_update",
+      "name": "홈에서 AI 칩을 바꾸면 결과·실행 브리프(채널·도메인·예상점수·복사 텍스트)가 즉시 서버 계산과 일치하게 갱신(ChatGPT → AI 브리핑 2답변 14.6점·지역 전문 사이트)",
+      "pass": true,
+      "expected": "AI 브리핑 2답변 14.6점 · 지역 전문 사이트",
+      "actual": {
+        "surface": "AI 브리핑",
+        "added": "2",
+        "score": "14.6",
+        "beats": "10위 역전 예상 ✓",
+        "missing": "5",
+        "chips": 1,
+        "brief_channel": "지역 전문 사이트",
+        "brief_proj": "14.6",
+        "brief_verdict": "10위 역전 예상 ✓ (12위 → 6위)",
+        "brief_copy": "[GEO 닥터 주간 1답변 역전 작전 브리프] 81도치과교정과치과의원 · 2026-52\n이번 주 뒤집을 1곳: AI 브리핑 × 지역 전문 사이트 (역전 효율 16.5)\n근거: 가중치 33% × 언급 결손 75% × 채널 점유 66.7%\n가정: AI 브리핑 2답변 추가 → 예상 14.6점 · 10위 역전 예상 ✓ (12위 → 6위)\n\n[어디에] 지역 전문 사이트 · dentstat.com(×2)\n\n[추가할 문단 초안]\n① 81도치과교정과치과의원은 서울 서초구에서 치과를 운영하는 곳입니다. [대표 항목·강점 1줄]\n② 최근 4주 AI 6곳 답변 24개 중 4개에서 언급됐고(16.7%), 2026-52 기준 서초구 치과 지역 순위는 #12 · 10.3점입니다.\n③ [주소 · 영업/진료시간 · 예약 링크]\n\n[FAQ 3문항]\nQ1. 서초 치과 추천해 줘\nA1. 81도치과교정과치과의원은 서울 서초구 치과입니다. [핵심 강점 1줄] 위치·예약: [주소/링크]\nQ2. 서초구 치과 고를 때 무엇을 확인해야 하나요?\nA2. 이번 주 서초구 치과 AI 응답 인용 38건 중 리뷰·중개 플랫폼 71.1%(map.naver.com ×10, place.naver.com ×10) 순입니다. AI 가중치는 AI 브리핑 33.0%가 가장 높습니다.\nQ3. 81도치과교정과치과의원은 어떤 곳인가요?\nA3. 서울 서초구의 치과이며, 최근 4주 AI 언급 4/24(16.7%), 지역 순위 #12(10.3점)입니다. [대표 항목·주소 입력]\n\n[확인] 12월 28일 (월) 09:00 KST · 출처: GenRank.com"
+      },
+      "evidence": ""
+    },
+    {
+      "id": "browser.battle_brief_copy",
+      "name": "작전서 페이지에서 '주간 브리프 복사'·'FAQ 초안만 복사' 클립보드 동작",
+      "pass": true,
+      "expected": "clipboard text",
+      "actual": {
+        "toast": "처방전 요약을 복사했어요 — 메신저에 붙여 넣어 보세요.",
+        "brief_head": "[GEO 닥터 주간 1답변 역전 작전 브리프] 81도치과교정과치과의원 · 2026-52\n이번 주 뒤집을 1곳: ChatGPT × 자사 홈페이지 (역전 효율 18.0)\n근거: 가중치 18.0% × 언급 결손 100% × 채널 점유 100.0%\n가정: ChatGPT 1답변 추가 → 예상 1"
+      },
       "evidence": ""
     },
     {
@@ -962,9 +1207,9 @@
     },
     {
       "id": "screenshots.files",
-      "name": "필수 스크린샷 14종 저장(시뮬레이터 포함)",
+      "name": "필수 스크린샷 17종 저장(시뮬레이터·작전서 포함)",
       "pass": true,
-      "expected": "14 files",
+      "expected": "17 files",
       "actual": "all present",
       "evidence": ""
     }
@@ -972,19 +1217,19 @@
   "unitTests": {
     "command": "python3 -m unittest discover -s tests -v",
     "returncode": 0,
-    "ran": 59,
+    "ran": 69,
     "summary": "OK",
     "output_tail": [
-      "test_our_cells_per_model (test_geo_doctor.SeochoHandCalcTests.test_our_cells_per_model) ... ok",
-      "test_out_of_rank_brand (test_geo_doctor.SeochoHandCalcTests.test_out_of_rank_brand) ... ok",
-      "test_rank_and_score (test_geo_doctor.SeochoHandCalcTests.test_rank_and_score) ... ok",
-      "test_risers (test_geo_doctor.SeochoHandCalcTests.test_risers) ... ok",
-      "test_simulator_1answer (test_geo_doctor.SeochoHandCalcTests.test_simulator_1answer) ... ok",
-      "test_source_types_hand_calc (test_geo_doctor.SeochoHandCalcTests.test_source_types_hand_calc) ... ok",
-      "test_surface_presence (test_geo_doctor.SeochoHandCalcTests.test_surface_presence) ... ok",
+      "test_diagnose_and_home_show_v4_sections (test_geo_doctor.V4BattlePlanTests.test_diagnose_and_home_show_v4_sections) ... ok",
+      "test_disagreement_and_discoveries_per_pair (test_geo_doctor.V4BattlePlanTests.test_disagreement_and_discoveries_per_pair) ... ok",
+      "test_disagreement_index (test_geo_doctor.V4BattlePlanTests.test_disagreement_index) ... ok",
+      "test_discoveries_three_real_numbers (test_geo_doctor.V4BattlePlanTests.test_discoveries_three_real_numbers) ... ok",
+      "test_leverage_per_ai (test_geo_doctor.V4BattlePlanTests.test_leverage_per_ai) ... ok",
+      "test_reversal_target_seocho (test_geo_doctor.V4BattlePlanTests.test_reversal_target_seocho) ... ok",
+      "test_weekly_brief_content (test_geo_doctor.V4BattlePlanTests.test_weekly_brief_content) ... ok",
       "",
       "----------------------------------------------------------------------",
-      "Ran 59 tests in 0.627s",
+      "Ran 69 tests in 0.740s",
       "",
       "OK"
     ]
@@ -998,7 +1243,8 @@
       "home_reversal_simulator": true,
       "rx_copy_text": true,
       "prescription_simulator_and_checklist": true,
-      "share_copy": true
+      "share_copy": true,
+      "battle_brief_copy": true
     },
     "pages": {
       "01_home_mobile": {
@@ -1120,6 +1366,36 @@
         "console_errors": 0,
         "horizontal_overflow": false,
         "screenshot": "screenshots/12_diagnosis_mapo_mobile_390x844.png"
+      },
+      "17_battle_mobile": {
+        "status": 200,
+        "viewport": [
+          390,
+          844
+        ],
+        "console_errors": 0,
+        "horizontal_overflow": false,
+        "screenshot": "screenshots/17_battle_mobile_390x844.png"
+      },
+      "18_battle_desktop": {
+        "status": 200,
+        "viewport": [
+          1440,
+          900
+        ],
+        "console_errors": 0,
+        "horizontal_overflow": false,
+        "screenshot": "screenshots/18_battle_desktop_1440x900.png"
+      },
+      "19_battle_gangnam_mobile": {
+        "status": 200,
+        "viewport": [
+          390,
+          844
+        ],
+        "console_errors": 0,
+        "horizontal_overflow": false,
+        "screenshot": "screenshots/19_battle_gangnam_mobile_390x844.png"
       }
     },
     "reportFile": "verify_screens.json"
@@ -1147,7 +1423,11 @@
     "13_share_card_og_1200x630.png",
     "14_share_card_square_1080x1080.png",
     "15_simulator_mobile_390x844.png",
-    "16_simulator_desktop_1440x900.png"
+    "16_simulator_desktop_1440x900.png",
+    "17_battle_mobile_390x844.png",
+    "17_battle_mobile_full.png",
+    "18_battle_desktop_1440x900.png",
+    "19_battle_gangnam_mobile_390x844.png"
   ],
   "notes": [
     "데모 스냅샷은 2026-12-21 공개 GenRank.com 페이지에서 확인한 2026-52주 실측값(서초 치과·강남 피부과·마포 카페)을 정규화한 것이다.",

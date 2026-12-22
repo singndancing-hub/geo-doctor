@@ -33,6 +33,9 @@ PAGES = [
     ("10_share_desktop", "/share/seoul-seocho/services-health-dental/81do-dental", (1440, 900), False),
     ("11_diagnosis_gangnam_mobile", "/diagnose/seoul-gangnam/services-health-dermatology/bls", (390, 844), False),
     ("12_diagnosis_mapo_mobile", "/diagnose/seoul-mapo/places-cafes/copea", (390, 844), False),
+    ("17_battle_mobile", "/battle/seoul-seocho/services-health-dental/81do-dental", (390, 844), True),
+    ("18_battle_desktop", "/battle/seoul-seocho/services-health-dental/81do-dental", (1440, 900), False),
+    ("19_battle_gangnam_mobile", "/battle/seoul-gangnam/services-health-dermatology/bls", (390, 844), False),
 ]
 
 
@@ -118,7 +121,7 @@ def main() -> int:
         }
         ctx.close()
 
-        # ---------- 상호작용 검증 1b: 홈 — AI 순위 역전 처방 시뮬레이터 ----------
+        # ---------- 상호작용 검증 1b: 홈 — 이번 주 뒤집을 1곳(역전 타깃) + 실행 브리프 즉시 갱신 ----------
         ctx = browser.new_context(viewport={"width": 390, "height": 844}, locale="ko-KR")
         page = ctx.new_page()
         errors = []
@@ -126,16 +129,25 @@ def main() -> int:
         page.on("pageerror", lambda exc: errors.append(str(exc)))
         page.goto(BASE + "/", wait_until="networkidle")
         hs_init = {"surface": page.locator("#hsim-surface-name").inner_text(), "score": page.locator("#hsim-new-score").inner_text(),
-                   "beats": page.locator("#hsim-beats").inner_text()}
-        page.locator('#home-sim .sim-chip[data-sim-surface="openai/gpt-6-luna"]').click()
+                   "beats": page.locator("#hsim-beats").inner_text(),
+                   "brief_channel": page.locator("#hsim-brief-channel").inner_text(),
+                   "brief_domain": page.locator("#hsim-brief-domain").inner_text()}
+        page.locator('#home-sim .sim-chip[data-sim-surface="naver-ai-briefing"]').click()
         page.locator('#home-sim .extra-btn[data-extra="2"]').click()
         page.wait_for_timeout(150)
         hs_after = {"surface": page.locator("#hsim-surface-name").inner_text(), "added": page.locator("#hsim-added").inner_text(),
                     "score": page.locator("#hsim-new-score").inner_text(), "beats": page.locator("#hsim-beats").inner_text(),
-                    "missing": page.locator("#hsim-missing").inner_text(), "chips": page.locator("#home-sim .sim-chip.selected").count()}
+                    "missing": page.locator("#hsim-missing").inner_text(), "chips": page.locator("#home-sim .sim-chip.selected").count(),
+                    "brief_channel": page.locator("#hsim-brief-channel").inner_text(),
+                    "brief_proj": page.locator("#hsim-brief-proj").inner_text(),
+                    "brief_verdict": page.locator("#hsim-brief-verdict").inner_text(),
+                    "brief_copy": page.locator("#brief-copy-text").input_value()}
         report["interactions"]["home_reversal_simulator"] = {
-            "ok": hs_init["surface"] == "AI 브리핑" and hs_after["surface"] == "ChatGPT" and hs_after["added"] == "2"
-                  and hs_after["score"] == "12.6" and "역전 예상" in hs_after["beats"] and hs_after["chips"] == 1,
+            "ok": hs_init["surface"] == "ChatGPT" and hs_init["brief_channel"] == "자사 홈페이지"
+                  and hs_after["surface"] == "AI 브리핑" and hs_after["added"] == "2"
+                  and hs_after["score"] == "14.6" and "역전 예상" in hs_after["beats"] and hs_after["chips"] == 1
+                  and hs_after["brief_channel"] == "지역 전문 사이트" and "dentstat.com" in hs_after["brief_copy"]
+                  and "14.6" in hs_after["brief_proj"] and "역전 예상" in hs_after["brief_verdict"],
             "initial": hs_init, "after": hs_after, "console_errors": errors,
         }
         ctx.close()
@@ -149,8 +161,8 @@ def main() -> int:
         url = BASE + "/prescription/seoul-seocho/services-health-dental/81do-dental"
         page.goto(url, wait_until="networkidle")
         initial_surface_name = page.locator("#sim-surface-name").inner_text()
-        surface_short_ok = initial_surface_name == "AI 브리핑"  # B5 잔여: 전체 이름이 아닌 한국어 짧은 이름
-        page.locator('.sim-chip[data-sim-surface="openai/gpt-6-luna"]').click()
+        surface_short_ok = initial_surface_name == "ChatGPT"  # v4: 기본 선택 = 이번 주 뒤집을 1곳(역전 타깃)
+        page.locator('.sim-chip[data-sim-surface="naver-ai-briefing"]').click()
         page.locator('.extra-btn[data-extra="2"]').click()
         page.wait_for_timeout(150)
         js_state = {
@@ -163,10 +175,10 @@ def main() -> int:
             "missing": page.locator("#sim-missing").inner_text(),
         }
         api = json.load(urllib.request.urlopen(
-            BASE + "/api/simulate/seoul-seocho/services-health-dental/81do-dental?surface=openai/gpt-6-luna&extra=2"))
+            BASE + "/api/simulate/seoul-seocho/services-health-dental/81do-dental?surface=naver-ai-briefing&extra=2"))
         s = api["simulation"]
         expected = {
-            "surface": "ChatGPT", "added": str(s["added"]), "new_mentions": str(s["totalNewMentions"]),
+            "surface": "AI 브리핑", "added": str(s["added"]), "new_mentions": str(s["totalNewMentions"]),
             "new_score": f"{s['projectedScore']:.1f}", "target_score": f"{s['targetScore']:.1f}",
             "beats": f"{s['targetRank']}위 역전 예상 ✓", "missing": str(s["newMissingCount"]),
         }
@@ -234,6 +246,34 @@ def main() -> int:
         report["interactions"]["share_copy"] = {
             "ok": bool(img_ok) and ("복사" in toast),
             "card_image_loaded": img_ok, "toast": toast, "console_errors": errors,
+        }
+        ctx.close()
+
+        # ---------- 상호작용 검증 4: 주간 작전서 — 실행 브리프 복사 · FAQ 복사 ----------
+        ctx = browser.new_context(viewport={"width": 390, "height": 844}, locale="ko-KR", permissions=["clipboard-read", "clipboard-write"])
+        page = ctx.new_page()
+        errors = []
+        page.on("console", lambda msg: errors.append(msg.text) if msg.type == "error" else None)
+        page.on("pageerror", lambda exc: errors.append(str(exc)))
+        page.goto(BASE + "/battle/seoul-seocho/services-health-dental/81do-dental", wait_until="networkidle")
+        page.locator("#copy-brief-btn").click()
+        page.wait_for_timeout(350)
+        brief_toast = page.locator("#toast").inner_text()
+        try:
+            brief_copied = page.evaluate("navigator.clipboard.readText()")
+        except Exception:
+            brief_copied = ""
+        page.locator("#copy-faq-btn").click()
+        page.wait_for_timeout(350)
+        try:
+            faq_copied = page.evaluate("navigator.clipboard.readText()")
+        except Exception:
+            faq_copied = ""
+        report["interactions"]["battle_brief_copy"] = {
+            "ok": ("복사" in brief_toast) and ("[GEO 닥터 주간 1답변 역전 작전 브리프]" in brief_copied)
+                  and ("[FAQ 3문항]" in brief_copied) and ("[추가할 문단 초안]" in brief_copied)
+                  and ("Q1." in faq_copied and "A3." in faq_copied) and ("역전" in page.locator(".battle-hero").inner_text()),
+            "toast": brief_toast, "brief_head": brief_copied[:160], "faq_head": faq_copied[:120], "console_errors": errors,
         }
         ctx.close()
         browser.close()

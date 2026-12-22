@@ -2,7 +2,7 @@
 {% set og_title = og_title|default(self.title()|striptags|trim) %}
 {% set og_desc = og_desc|default("GenRank.com API v2 실데이터로 우리 브랜드의 AI 입소문을 진단하고, 10위 역전 처방전·1답변 역전 시뮬레이터·다음 주 체크리스트를 만들어 드립니다.") %}
 {% set canonical = (PUBLIC_ROOT ~ request.path) if (request and PUBLIC_ROOT) else (request.url.split('?')[0] if request else "https://web-production-114459f0.up.railway.app/") %}
-{% set og_image_url = (PUBLIC_ROOT ~ url_for('og_image')) if (request and PUBLIC_ROOT) else url_for('og_image') %}
+{% set og_image_url = og_image_override if (og_image_override is defined and og_image_override) else ((PUBLIC_ROOT ~ url_for('og_image')) if (request and PUBLIC_ROOT) else url_for('og_image')) %}
 <!doctype html>
 <html lang="ko">
 <head>
@@ -59,7 +59,7 @@
       </a>
       <div class="header-right">
         <span class="edition-badge" title="측정 주 {{ mi.weekLabel }} ({{ mi.weekStart }}) · 방법론 {{ mi.methodologyVersion }}">{{ mi.weekLabel }} 최신</span>
-        <a class="header-link" href="{{ url_for('home') }}">진단 홈</a>
+        <a class="header-link" href="{{ url_for('home') }}">주간 작전실</a>
         <a class="header-link header-link-gr" href="{{ GR_HOME }}" target="_blank" rel="noopener" title="GenRank.com 원본 데이터 열기">GenRank.com ↗</a>
       </div>
     </div>

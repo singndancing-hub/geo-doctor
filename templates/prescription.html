@@ -1,5 +1,5 @@
-{% extends "base.html" %}
-{% from "_macros.html" import source_rows, simulator_card %}
+{% set og_desc = d.brand.name ~ " 주간 1답변 역전 작전서: 이번 주 뒤집을 1곳 " ~ brief.surfaceShort ~ " × " ~ brief.channelLabel ~ " · 1답변 후 예상 " ~ (brief.projectedScore if brief.projectedScore is not none else '—') ~ "점 · " ~ brief.verdict ~ " · 출처: GenRank.com" %}{% extends "base.html" %}
+{% from "_macros.html" import source_rows, simulator_card, brief_steps %}
 {% block title %}AI 입소문 처방전 — {{ d.brand.name }} · {{ d.region.nameKo }} {{ d.category.nameKo }} | GEO 닥터{% endblock %}
 {% block container_class %}container-wide{% endblock %}
 {% block content %}
@@ -36,6 +36,22 @@
         <div><dt>측정 주</dt><dd>{{ d.weekLabel }} ({{ d.weekStart }})</dd></div>
         <div><dt>방법론 · 패널</dt><dd>{{ d.methodologyVersion }} · AI {{ d.surfaces|length }}곳</dd></div>
       </dl>
+
+      <section class="rx-section rx-battle" aria-labelledby="sec-battle-title">
+        <div class="sec-head">
+          <h3 id="sec-battle-title" class="sec-title"><span class="sec-no">★</span> 이번 주 뒤집을 1곳 — 실행 브리프</h3>
+          <span class="sec-side-links"><span class="chip chip-amber">역전 효율 {{ brief.efficiencyScore }}</span>
+            <a class="gr-link gr-link-mini" href="{{ battle_url }}">주간 작전서 전용 페이지 ↗</a></span>
+        </div>
+        <p class="rx-battle-line"><strong>{{ brief.surfaceShort }} × {{ brief.channelLabel }}</strong>에서 <strong>{{ brief.answersNeeded or brief.added }}답변</strong>을 확보하면 <strong>예상 {{ brief.projectedScore if brief.projectedScore is not none else '—' }}점</strong> — <strong class="{% if brief.beatsTarget %}win{% else %}lose{% endif %}">{{ brief.verdict }}{{ brief.rankLine }}</strong></p>
+        {{ brief_steps(brief, d) }}
+        <div class="rx-copy-row">
+          <button type="button" class="btn btn-primary btn-block" id="copy-brief-btn" data-copy-target="brief-copy-text">주간 실행 브리프 복사 (문단·FAQ)</button>
+          <a class="btn btn-outline btn-block" href="{{ brief_md_url }}?surface={{ sim.surfaceId }}&amp;extra={{ sim.extraRequested }}" download="geo-doctor-brief-{{ d.region.id }}-{{ d.brand.id }}.md">브리프 Markdown(.md) 내려받기</a>
+          <span class="tiny muted">메신저·메모·노션에 붙여 넣거나, 아직 안 쓴 홈페이지·블로그·플레이스 편집창에 그대로 쓰세요.</span>
+        </div>
+        <textarea id="brief-copy-text" class="sr-only" readonly aria-hidden="true">{{ brief.briefText }}</textarea>
+      </section>
 
       <section class="rx-section" aria-labelledby="sec1-title">
         <div class="sec-head">
@@ -148,7 +164,7 @@
 
     <div class="rx-mobile-actions mobile-only">
       <a class="btn btn-primary" href="{{ url_for('share', region=d.region.id, category=d.category.key, brand=d.brand.id) }}">처방전 저장 · 공유</a>
-      <a class="btn btn-outline" href="{{ url_for('home') }}">다른 진단</a>
+      <a class="btn btn-outline" href="{{ url_for('battle', region=d.region.id, category=d.category.key, brand=d.brand.id) }}">주간 작전서</a>
     </div>
   </div>
 
@@ -167,6 +183,7 @@
       <p class="save-fine">이미지 하단에 <strong>출처: GenRank.com</strong> · 측정 주 · <strong>AI가 추천한 브랜드 순위입니다 (품질·판매 순위 아님)</strong> 표기가 고정됩니다.</p>
       <p class="save-fine">.ics 파일은 다음 주 월요일 오전 9시(KST)에 체크리스트와 처방전 링크를 미리 알려 주는 캘린더 일정입니다(Google 캘린더·Apple 캘린더 호환).</p>
       <p class="save-gr"><a class="gr-link gr-link-mini" href="{{ d.links.question }}" target="_blank" rel="noopener">GenRank.com 질문 페이지에서 직접 확인 ↗</a></p>
+      <p class="save-fine">이번 주 1곳의 브리프를 별도 페이지로: <a class="link-small" href="{{ battle_url }}">주간 1답변 역전 작전서 →</a></p>
     </section>
 
     {% if d.notes %}
