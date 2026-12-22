@@ -10,12 +10,13 @@ import os
 import threading
 import time
 
-from flask import Flask, Response, abort, jsonify, redirect, render_template, request, url_for
+from flask import Flask, Response, abort, jsonify, redirect, render_template, request, send_file, url_for
 
 from geo_doctor import config
 from geo_doctor.charts import donut_svg, rank_history_svg, sparkline_svg
 from geo_doctor.derive import derive_diagnosis, derive_prescription, simulate
 from geo_doctor.genrank_client import GenRankClient, GenRankError
+from geo_doctor.links import build_links, sources_url
 from geo_doctor.labels import (
     DEMO_BANNER,
     DISCLAIMER,
@@ -30,6 +31,8 @@ from geo_doctor.share_card import render_share_card
 from geo_doctor.snapshots import SnapshotStore, get_store
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+APP_VERSION = "2026-12-22.2"
+OG_IMAGE_PATH = os.path.join(BASE_DIR, "static", "og", "geo-doctor-og-1200x630.png")
 app = Flask(__name__, template_folder=os.path.join(BASE_DIR, "templates"), static_folder=os.path.join(BASE_DIR, "static"))
 app.config["JSON_AS_ASCII"] = False
 
@@ -165,7 +168,7 @@ def _meta(snapshot: dict, mode: str) -> dict:
 
 
 def _enrich(d: dict) -> dict:
-    """차트 SVG·스파크라인을 미리 계산해 템플릿에 넣는다."""
+    """차트 SVG·스파크라인·GenRank.com 딥링크를 미리 계산해 템플릿에 넣는다."""
     d = dict(d)
     d["chartSvg"] = rank_history_svg(d["history"])
     d["donutSvg"] = donut_svg(d["sourceTypes"], d["sourceTypesTotal"])
@@ -176,7 +179,58 @@ def _enrich(d: dict) -> dict:
         r2["sparkSvg"] = sparkline_svg(r.get("spark") or [], palette[i % len(palette)])
         risers.append(r2)
     d["risers"] = risers
+    d["links"] = build_links(d)
     return d
+
+
+def _sim_payload(d: dict) -> str:
+    """시뮬레이터 JS에 넘기는 입력(공략 AI·가중치·목표 점수)을 JSON 으로 직렬화한다."""
+    return json.dumps({
+        "surfaces": d["simulator"]["surfaceCards"],
+        "maxWeight": d["simulator"]["maxWeight"],
+        "perMentionTarget": d["simulator"]["perMentionTarget"],
+        "our": d["simulator"]["our"],
+        "target": d["simulator"]["target"],
+        "missingCount": d["simulator"]["missingCount"],
+        "trialsTotal": d["trialsTotal"],
+    }, ensure_ascii=False).replace("</", "<\\/")
+
+
+def _prescription_copy_text(d: dict, sim: dict) -> str:
+    """처방전 요약을 메신저·메모에 붙여 넣을 수 있는 평문으로 만든다."""
+    links = d.get("links") or {}
+    brand = d["brand"]
+    target = d.get("target") or {}
+    missing = ", ".join(s["shortName"] for s in d.get("missingSurfaces") or []) or "없음"
+    combos = (d.get("simulator") or {}).get("combos") or []
+    top = combos[0] if combos else None
+    lines = [
+        "[GEO 닥터 — AI 입소문 처방전]",
+        f"No. {d.get('prescriptionNo', '')} · 측정 주 {d['weekLabel']} ({d['weekStart']}) · 출처: GenRank.com",
+        "",
+        f"■ 대상: {brand['name']} ({d['region']['nameKo']} {d['category']['nameKo']})",
+        f"■ 현재: {brand['rankLabel']}{(' · ' + brand['scoreLabel'] + '점') if brand.get('score') is not None else ''} · 4주 언급 {brand['mentions4w']}/{brand['trials4w']} ({brand['mentionRatePct']})",
+    ]
+    if target.get("name"):
+        gap_txt = f"{d['gapScoreLabel']}점" if d.get("gapScore") is not None else "—"
+        gm = d.get("gapMentions")
+        gmt = f" · {gm}답변 차이" if (gm is not None and gm > 0) else ("" if gm is None else f" · 언급 격차 {d.get('gapMentionsLabel')}")
+        lines.append(f"■ {d['target']['label']} {target['name']}: {('%.1f' % target['score']) if target.get('score') is not None else '—'}점 · {target.get('mentions4w')}/{brand['trials4w']} → 격차 {gap_txt}{gmt}")
+    lines.append(f"■ 이번 주 누락 AI: {d['missingCount']}/{len(d['surfaces'])}곳 ({missing})")
+    if top:
+        lines.append(f"■ 1순위 공략: {top['surfaceShort']} × {top['channelLabel']} (역전 효율 {top['efficiencyScore']}) · 가중치 {top['weightPct']}% · 언급 결손 {int(round(top['deficit'] * 100))}% · 채널 점유 {top['sharePct']}%")
+    lines.append(f"■ 시뮬레이터 기본값: {sim['surfaceShort']} {sim['added']}답변 추가 가정 → 예상 {('%.1f' % sim['projectedScore']) if sim.get('projectedScore') is not None else '—'}점 · " + (f"{sim['targetRank']}위 역전 예상 ✓" if sim.get("beatsTarget") else f"격차 {sim['gapAfter']}점 남음" if sim.get("beatsTarget") is False else "점수 미공개"))
+    lines.append("")
+    lines.append("[다음 주 체크리스트]")
+    for i, a in enumerate(d.get("actions") or [], 1):
+        lines.append(f"☐ {i}. {a['title']} — {a['detail']}")
+    lines.append("")
+    if links.get("question"):
+        lines.append(f"■ GenRank.com 질문 원본: {links['question']}")
+    if links.get("brand"):
+        lines.append(f"■ GenRank.com 브랜드 원본: {links['brand']}")
+    lines.append("■ AI가 추천한 브랜드 순위입니다 (품질·판매 순위 아님)")
+    return "\n".join(lines)
 
 
 def _default_surface(d: dict) -> str:
@@ -235,6 +289,11 @@ def inject_globals():
             "weekLabel": "2026-52",
             "methodologyVersion": "v7.2",
         },
+        "APP_VERSION": APP_VERSION,
+        "GR_SOURCES": sources_url(),
+        "GR_HOME": "https://www.genrank.com/ko-kr",
+        "GR_REGIONS": "https://www.genrank.com/ko-kr/r",
+        "GR_METHODOLOGY": "https://www.genrank.com/methodology",
         "DISCLAIMER": DISCLAIMER,
         "DISCLAIMER_LONG": DISCLAIMER_LONG,
         "SOURCE_LINE": SOURCE_LINE,
@@ -253,10 +312,17 @@ def home():
     meta = {"mode": config.mode(), "banner": config.banner_text(), "weekStart": idx["weekStart"],
             "weekLabel": idx["weekLabel"], "methodologyVersion": idx["methodologyVersion"]}
     preview = None
+    home_sim = None
+    home_sim_payload = None
     pair = _store.get_pair("seoul-seocho", "services-health-dental")
     if pair and not _store.is_unpublished(pair):
         preview = derive_diagnosis(pair, pair.get("ourBrandId"))
-    return render_template("home.html", index=idx, meta=meta, recent=_recent_pairs(), preview=preview)
+        preview["links"] = build_links(preview)
+        sim_surface = _default_surface(preview)
+        home_sim = simulate(pair, preview, sim_surface, 1)
+        home_sim_payload = _sim_payload(preview)
+    return render_template("home.html", index=idx, meta=meta, recent=_recent_pairs(), preview=preview,
+                           home_sim=home_sim, home_sim_payload=home_sim_payload)
 
 
 @app.get("/diagnose/<region>/<category>/<brand>")
@@ -265,7 +331,10 @@ def diagnose(region: str, category: str, brand: str):
     if ctx["unpublished"]:
         return render_template("unpublished.html", ctx=ctx, page="diagnose", meta=ctx["meta"])
     d = _enrich(ctx["diagnosis"])
-    return render_template("diagnose.html", d=d, ctx=ctx, meta=ctx["meta"], page="diagnose")
+    sim_default = simulate(ctx["snapshot"], ctx["diagnosis"], _default_surface(d), 1)
+    sim_payload = _sim_payload(d)
+    return render_template("diagnose.html", d=d, ctx=ctx, meta=ctx["meta"], page="diagnose",
+                           sim=sim_default, sim_payload=sim_payload)
 
 
 @app.get("/prescription/<region>/<category>/<brand>")
@@ -278,17 +347,10 @@ def prescription(region: str, category: str, brand: str):
     surface_id = request.args.get("surface") or _default_surface(d)
     extra = request.args.get("extra", type=int) or 1
     sim_default = simulate(ctx["snapshot"], ctx["diagnosis"], surface_id, extra)
-    sim_payload = json.dumps({
-        "surfaces": d["simulator"]["surfaceCards"],
-        "maxWeight": d["simulator"]["maxWeight"],
-        "perMentionTarget": d["simulator"]["perMentionTarget"],
-        "our": d["simulator"]["our"],
-        "target": d["simulator"]["target"],
-        "missingCount": d["simulator"]["missingCount"],
-        "trialsTotal": d["trialsTotal"],
-    }, ensure_ascii=False).replace("</", "<\\/")
+    sim_payload = _sim_payload(d)
     return render_template("prescription.html", d=d, ctx=ctx, meta=ctx["meta"], page="prescription",
                            sim=sim_default, sim_payload=sim_payload,
+                           copy_text=_prescription_copy_text(d, sim_default),
                            print_mode=request.args.get("print") == "1")
 
 
@@ -319,6 +381,7 @@ def api_health():
         "ok": True and ok_manifest,
         "service": "geo-doctor",
         "source": "GenRank.com",
+        "appVersion": APP_VERSION,
         "mode": config.mode(),
         "live": config.live_enabled(),
         "apiKeyConfigured": config.live_enabled(),
@@ -372,6 +435,44 @@ def share_card(region: str, category: str, brand: str):
     ratio = "square" if ratio in ("square", "1080x1080", "1:1") else "og"
     png = render_share_card(ctx["diagnosis"], ratio=ratio)
     return Response(png, mimetype="image/png", headers={"Cache-Control": "public, max-age=300"})
+
+
+_og_bytes: bytes | None = None
+
+
+@app.get("/og-image.png")
+def og_image():
+    """대표 OG 이미지(1200×630 PNG) — 홈·진단·처방전 모든 페이지의 og:image 대상."""
+    global _og_bytes
+    if _og_bytes is None:
+        with open(OG_IMAGE_PATH, "rb") as f:
+            _og_bytes = f.read()
+    return Response(_og_bytes, mimetype="image/png", headers={"Cache-Control": "public, max-age=3600"})
+
+
+@app.get("/robots.txt")
+def robots_txt():
+    body = ("User-agent: *\nAllow: /\n"
+            f"Sitemap: {request.url_root.rstrip('/')}/sitemap.xml\n")
+    return Response(body, mimetype="text/plain")
+
+
+@app.get("/sitemap.xml")
+def sitemap_xml():
+    root = request.url_root.rstrip("/")
+    paths = ["/"]
+    for region, category, brand in (
+        ("seoul-seocho", "services-health-dental", "81do-dental"),
+        ("seoul-gangnam", "services-health-dermatology", "bls"),
+        ("seoul-mapo", "places-cafes", "copea"),
+    ):
+        paths.append(f"/diagnose/{region}/{category}/{brand}")
+        paths.append(f"/prescription/{region}/{category}/{brand}")
+        paths.append(f"/share/{region}/{category}/{brand}")
+    items = "".join(f"<url><loc>{root}{p}</loc><changefreq>weekly</changefreq><priority>{'1.0' if p == '/' else '0.8'}</priority></url>" for p in paths)
+    xml = '<?xml version="1.0" encoding="UTF-8"?>' \
+          '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + items + '</urlset>'
+    return Response(xml, mimetype="application/xml")
 
 
 # ---------------------------------------------------------------- errors

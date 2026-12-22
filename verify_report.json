@@ -1,6 +1,6 @@
 {
   "reportTitle": "GEO 닥터 — AI 입소문 처방전 검증 리포트",
-  "generatedAt": "2026-12-21T16:10:45+09:00",
+  "generatedAt": "2026-12-22T13:32:17+09:00",
   "app": {
     "name": "GEO 닥터 (AI 입소문 처방전)",
     "stack": "Python 3.12 · Flask 3 · Jinja2 · Vanilla JS/CSS · Pillow(SVG 차트·PNG 공유 카드)",
@@ -18,8 +18,8 @@
     "pillow": "13.0.0"
   },
   "summary": {
-    "total": 71,
-    "passed": 71,
+    "total": 78,
+    "passed": 78,
     "failed": 0,
     "allPassed": true
   },
@@ -654,6 +654,130 @@
       "evidence": ""
     },
     {
+      "id": "seo.og_image",
+      "name": "GET /og-image.png 200 · image/png · 1200×630 PNG",
+      "pass": true,
+      "expected": "200 / image/png / 1200x630",
+      "actual": {
+        "status": 200,
+        "dims": [
+          1200,
+          630
+        ],
+        "format": "PNG",
+        "bytes": 104282,
+        "content_type": "image/png"
+      },
+      "evidence": ""
+    },
+    {
+      "id": "seo.og_meta",
+      "name": "홈·진단·처방전·공유 페이지에 og:title/og:description/og:image(+1200×630)·twitter:card·canonical·JSON-LD",
+      "pass": true,
+      "expected": "all true",
+      "actual": {
+        "/": {
+          "status": 200,
+          "og_title": true,
+          "og_description": true,
+          "og_image": true,
+          "twitter_card": true,
+          "canonical": true,
+          "jsonld": true
+        },
+        "/diagnose/seoul-seocho/services-health-dental/81do-dental": {
+          "status": 200,
+          "og_title": true,
+          "og_description": true,
+          "og_image": true,
+          "twitter_card": true,
+          "canonical": true,
+          "jsonld": true
+        },
+        "/prescription/seoul-seocho/services-health-dental/81do-dental": {
+          "status": 200,
+          "og_title": true,
+          "og_description": true,
+          "og_image": true,
+          "twitter_card": true,
+          "canonical": true,
+          "jsonld": true
+        },
+        "/share/seoul-seocho/services-health-dental/81do-dental": {
+          "status": 200,
+          "og_title": true,
+          "og_description": true,
+          "og_image": true,
+          "twitter_card": true,
+          "canonical": true,
+          "jsonld": true
+        }
+      },
+      "evidence": ""
+    },
+    {
+      "id": "genrank.deep_links",
+      "name": "진단·처방전·공유 화면에 GenRank.com 질문/지역·카테고리/브랜드/출처 원본 링크",
+      "pass": true,
+      "expected": "all true",
+      "actual": {
+        "/diagnose/seoul-seocho/services-health-dental/81do-dental": {
+          "question": true,
+          "region_category": true,
+          "brand": true,
+          "sources": true
+        },
+        "/prescription/seoul-seocho/services-health-dental/81do-dental": {
+          "question": true,
+          "region_category": true,
+          "brand": true,
+          "sources": true
+        },
+        "/share/seoul-seocho/services-health-dental/81do-dental": {
+          "question": true,
+          "region_category": true,
+          "brand": true,
+          "sources": true
+        }
+      },
+      "evidence": ""
+    },
+    {
+      "id": "seo.robots_sitemap",
+      "name": "robots.txt(사이트맵 안내)·sitemap.xml 200",
+      "pass": true,
+      "expected": "200",
+      "actual": {
+        "robots": 200,
+        "sitemap": 200
+      },
+      "evidence": ""
+    },
+    {
+      "id": "feature.home_simulator",
+      "name": "홈 첫 화면에 AI 순위 역전 처방 시뮬레이터(6개 AI 칩·1/2/3답변·예상 점수) 포함",
+      "pass": true,
+      "expected": "home-sim",
+      "actual": "ok",
+      "evidence": ""
+    },
+    {
+      "id": "feature.diagnose_simulator",
+      "name": "진단 결과 화면에도 1답변 역전 시뮬레이터 카드 포함",
+      "pass": true,
+      "expected": "simulator",
+      "actual": "ok",
+      "evidence": ""
+    },
+    {
+      "id": "feature.rx_copy_text",
+      "name": "처방전 페이지에 체크리스트·처방 요약 텍스트 복사 버튼·평문 포함",
+      "pass": true,
+      "expected": "copy button",
+      "actual": "ok",
+      "evidence": ""
+    },
+    {
       "id": "security.no_key_in_frontend",
       "name": "프론트엔드(static/·templates/)에 GENRANK_API_KEY·키 문자열 없음",
       "pass": true,
@@ -711,10 +835,10 @@
     },
     {
       "id": "tests.unittest",
-      "name": "단위 테스트 49건 전체 통과",
+      "name": "단위 테스트 57건 전체 통과",
       "pass": true,
       "expected": "OK",
-      "actual": "Ran 49 tests in 0.570s / OK",
+      "actual": "Ran 57 tests in 0.597s / OK",
       "evidence": ""
     },
     {
@@ -774,6 +898,8 @@
       "actual": {
         "home_example_to_diagnose": true,
         "home_region_sheet": true,
+        "home_reversal_simulator": true,
+        "rx_copy_text": true,
         "prescription_simulator_and_checklist": true,
         "share_copy": true
       },
@@ -818,7 +944,7 @@
   "unitTests": {
     "command": "python3 -m unittest discover -s tests -v",
     "returncode": 0,
-    "ran": 49,
+    "ran": 57,
     "summary": "OK",
     "output_tail": [
       "test_our_cells_per_model (test_geo_doctor.SeochoHandCalcTests.test_our_cells_per_model) ... ok",
@@ -830,7 +956,7 @@
       "test_surface_presence (test_geo_doctor.SeochoHandCalcTests.test_surface_presence) ... ok",
       "",
       "----------------------------------------------------------------------",
-      "Ran 49 tests in 0.570s",
+      "Ran 57 tests in 0.597s",
       "",
       "OK"
     ]
@@ -841,6 +967,8 @@
     "interactions": {
       "home_example_to_diagnose": true,
       "home_region_sheet": true,
+      "home_reversal_simulator": true,
+      "rx_copy_text": true,
       "prescription_simulator_and_checklist": true,
       "share_copy": true
     },

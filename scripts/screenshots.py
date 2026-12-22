@@ -118,8 +118,30 @@ def main() -> int:
         }
         ctx.close()
 
-        # ---------- 상호작용 검증 2: 처방전 — 시뮬레이터 JS == 서버 계산, 체크리스트 localStorage ----------
+        # ---------- 상호작용 검증 1b: 홈 — AI 순위 역전 처방 시뮬레이터 ----------
         ctx = browser.new_context(viewport={"width": 390, "height": 844}, locale="ko-KR")
+        page = ctx.new_page()
+        errors = []
+        page.on("console", lambda msg: errors.append(msg.text) if msg.type == "error" else None)
+        page.on("pageerror", lambda exc: errors.append(str(exc)))
+        page.goto(BASE + "/", wait_until="networkidle")
+        hs_init = {"surface": page.locator("#hsim-surface-name").inner_text(), "score": page.locator("#hsim-new-score").inner_text(),
+                   "beats": page.locator("#hsim-beats").inner_text()}
+        page.locator('#home-sim .sim-chip[data-sim-surface="openai/gpt-6-luna"]').click()
+        page.locator('#home-sim .extra-btn[data-extra="2"]').click()
+        page.wait_for_timeout(150)
+        hs_after = {"surface": page.locator("#hsim-surface-name").inner_text(), "added": page.locator("#hsim-added").inner_text(),
+                    "score": page.locator("#hsim-new-score").inner_text(), "beats": page.locator("#hsim-beats").inner_text(),
+                    "missing": page.locator("#hsim-missing").inner_text(), "chips": page.locator("#home-sim .sim-chip.selected").count()}
+        report["interactions"]["home_reversal_simulator"] = {
+            "ok": hs_init["surface"] == "AI 브리핑" and hs_after["surface"] == "ChatGPT" and hs_after["added"] == "2"
+                  and hs_after["score"] == "12.6" and "역전 예상" in hs_after["beats"] and hs_after["chips"] == 1,
+            "initial": hs_init, "after": hs_after, "console_errors": errors,
+        }
+        ctx.close()
+
+        # ---------- 상호작용 검증 2: 처방전 — 시뮬레이터 JS == 서버 계산, 체크리스트 localStorage ----------
+        ctx = browser.new_context(viewport={"width": 390, "height": 844}, locale="ko-KR", permissions=["clipboard-read", "clipboard-write"])
         page = ctx.new_page()
         errors = []
         page.on("console", lambda msg: errors.append(msg.text) if msg.type == "error" else None)
@@ -167,6 +189,16 @@ def main() -> int:
         cb_after = page.locator(".check-box").first.is_checked()
         status2 = page.locator("#check-status").inner_text()
         recent = page.evaluate("() => JSON.parse(localStorage.getItem('geodoctor:recent') || '[]')")
+        # 처방전·체크리스트 텍스트 복사 버튼
+        page.locator("#copy-rx-btn").click()
+        page.wait_for_timeout(350)
+        copy_toast = page.locator("#toast").inner_text()
+        try:
+            copied = page.evaluate("navigator.clipboard.readText()")
+        except Exception:
+            copied = ""
+        copy_ok = ("복사" in copy_toast) and ("[GEO 닥터 — AI 입소문 처방전]" in copied) and ("[다음 주 체크리스트]" in copied)
+        report["interactions"]["rx_copy_text"] = {"ok": copy_ok, "toast": copy_toast, "copied_head": copied[:120], "console_errors": errors}
         report["interactions"]["prescription_simulator_and_checklist"] = {
             "ok": sim_match and channels_ok and cb_after and surface_short_ok and ("1/" in status1) and bool(recent),
             "js_state": js_state, "api_expected": expected, "sim_match": sim_match,

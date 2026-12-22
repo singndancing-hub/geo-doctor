@@ -49,7 +49,7 @@
       <thead>
         <tr>
           <th class="th-brand">브랜드</th>
-          {% for s in d.surfaces %}<th scope="col"><abbr title="{{ s.shortName }}">{{ s.shortName }}</abbr></th>{% endfor %}
+          {% for s in d.surfaces %}<th scope="col"><abbr title="{{ s.shortName }}">{{ s.shortName.replace('네이버 AI 브리핑', '브리핑').replace('AI 브리핑', '브리핑') }}</abbr></th>{% endfor %}
         </tr>
       </thead>
       <tbody>
@@ -129,4 +129,97 @@
 {% for s in d.surfaces %}
 <span class="weight-pill">{{ s.shortName }} {{ s.weightPct }}%</span>
 {% endfor %}
+{% endmacro %}
+
+{% macro simulator_card(d, sim, compact=false) %}
+<section class="card sim-card" id="simulator" aria-labelledby="sim-title">
+  <div class="sim-head">
+    <h2 id="sim-title" class="card-title">1답변 역전 시뮬레이터</h2>
+    <span class="chip chip-amber">{{ d.target.label }} {{ d.gapScoreLabel }}점{% if d.gapMentions is not none and d.gapMentions > 0 %} · {{ d.gapMentions }}답변{% endif %}</span>
+  </div>
+  <p class="sim-sub">10위 진입까지 남은 격차를 <strong>AI 가중치 × 인용 출처 유형</strong>으로 교차해, 어느 AI에서 어떤 채널을 먼저 보강할지 계산합니다.</p>
+  <div class="sim-baseline">
+    <div><span>우리 4주 언급</span><strong>{{ d.brand.mentions4w }}/{{ d.brand.trials4w }} ({{ d.brand.mentionRatePct }})</strong></div>
+    <div><span>{{ d.target.rank }}위 {{ d.target.name }}</span><strong>{% if d.target.score is not none %}{{ '%.1f'|format(d.target.score) }}점{% else %}—{% endif %} · {{ d.target.mentions4w }}/{{ d.brand.trials4w }}</strong></div>
+  </div>
+
+  <h3 class="sim-label">① 공략 AI 선택 <span class="tiny muted">(가중치·이번 주 누락 기준)</span></h3>
+  <div class="sim-chips" role="group" aria-label="공략 AI 선택">
+    {% for c in d.simulator.surfaceCards %}
+    <button type="button" class="sim-chip {% if c.modelId == sim.surfaceId %}selected{% endif %} {% if c.missing %}is-missing{% endif %}"
+            data-sim-surface="{{ c.modelId }}">
+      <strong>{{ c.shortName }}</strong>
+      <span>가중치 {{ c.weightPct }}% · 4주 {{ c.mentions4w }}/{{ c.trials4w }}</span>
+      <em>{{ '누락' if c.missing else '등장' }}</em>
+    </button>
+    {% endfor %}
+  </div>
+
+  <h3 class="sim-label">② 추가로 확보할 답변 수</h3>
+  <div class="sim-extras" role="group" aria-label="추가 답변 수">
+    {% for k in [1, 2, 3] %}
+    <button type="button" class="extra-btn {% if k == sim.extraRequested %}selected{% endif %}" data-extra="{{ k }}">{{ k }}답변</button>
+    {% endfor %}
+  </div>
+
+  <div class="sim-result" aria-live="polite">
+    <p class="sim-pick"><strong id="sim-surface-name">{{ sim.surfaceShort }}</strong> <span class="muted">(가중치 <span id="sim-surface-weight">{{ sim.weightPct }}</span>%)</span>에서 <strong id="sim-added">{{ sim.added }}</strong>답변 추가 가정</p>
+    <div class="sim-grid">
+      <div class="sim-stat">
+        <span>4주 언급</span>
+        <strong><span id="sim-old-mentions">{{ sim.totalOldMentions }}</span>/{{ sim.trialsTotal }} → <span id="sim-new-mentions">{{ sim.totalNewMentions }}</span>/{{ sim.trialsTotal }}</strong>
+        <small><span id="sim-old-rate">{{ sim.oldRatePct }}</span>% → <span id="sim-new-rate">{{ sim.newRatePct }}</span>%</small>
+      </div>
+      <div class="sim-stat">
+        <span>예상 GenRank 점수 (추정)</span>
+        <strong><span id="sim-old-score">{{ d.brand.scoreLabel }}</span> → <span id="sim-new-score">{% if sim.projectedScore is not none %}{{ '%.1f'|format(sim.projectedScore) }}{% else %}—{% endif %}</span>점</strong>
+        <small>{{ d.target.rank }}위 <span id="sim-target-score">{% if sim.targetScore is not none %}{{ '%.1f'|format(sim.targetScore) }}{% else %}—{% endif %}</span>점</small>
+      </div>
+      <div class="sim-stat">
+        <span>역전 판정</span>
+        <strong id="sim-beats" class="{% if sim.beatsTarget %}win{% else %}lose{% endif %}">{% if sim.beatsTarget %}{{ sim.targetRank }}위 역전 예상 ✓{% elif sim.beatsTarget is none %}점수 미공개{% else %}격차 <span id="sim-gap-after">{{ sim.gapAfter }}</span>점 남음{% endif %}</strong>
+        <small>이번 주 누락 <span id="sim-missing">{{ sim.newMissingCount }}</span>/{{ d.surfaces|length }}곳</small>
+      </div>
+    </div>
+    <div class="sim-channels">
+      <h4>이 AI에서 가장 많이 인용되는 채널</h4>
+      <ul id="sim-channels-list">
+        {% for c in sim.channels %}
+        <li>
+          <span class="source-dot" style="background: {{ c.color }}"></span>
+          <strong>{{ c.label }}</strong>
+          <span>{{ c.count }}/{{ c.total }}건 ({{ c.pct }}%){% if c.fallback %} · 전체 인용 유형 기준{% endif %}</span>
+          <em>{% for d0 in c.topDomains[:2] %}{{ d0.domain }}{% if not loop.last %}, {% endif %}{% endfor %}</em>
+        </li>
+        {% endfor %}
+        {% if not sim.channels %}<li class="muted">이 AI의 이번 주 인용 출처가 수집되지 않았어요.</li>{% endif %}
+      </ul>
+    </div>
+  </div>
+
+  {% if not compact %}
+  <h3 class="sim-label">③ AI × 채널 공략 우선순위 <span class="tiny muted">(역전 효율 높은 순)</span></h3>
+  <div class="combo-list">
+    {% for c in d.simulator.combos %}
+    <div class="combo-row {% if loop.first %}top{% endif %}">
+      <span class="combo-rank">{{ c.rank }}</span>
+      <div class="combo-main">
+        <div class="combo-top"><strong>{{ c.surfaceShort }}</strong> <span class="muted">×</span> <strong>{{ c.channelLabel }}</strong>{% if c.fallback %} <small class="muted">(전체 인용 유형 기준)</small>{% endif %}</div>
+        <div class="combo-evidence">가중치 {{ c.weightPct }}% · 언급 결손 {{ (c.deficit * 100)|round|int }}% · 채널 점유 {{ c.sharePct }}% ({{ c.count }}/{{ c.channelTotal }})
+          {% if c.topDomains %} · {% for td in c.topDomains[:2] %}{{ td.domain }}{% if not loop.last %}, {% endif %}{% endfor %}{% endif %}</div>
+        <div class="source-bar"><div class="bar-fill" style="width: {{ [c.efficiencyScore * 5, 100]|min }}%; background: {{ c.channelColor }}"></div></div>
+      </div>
+      <span class="combo-eff">{{ c.efficiencyScore }}</span>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="sim-more">
+    <a class="btn btn-amber btn-block" href="{{ url_for('prescription', region=d.region.id, category=d.category.key, brand=d.brand.id) }}?surface={{ sim.surfaceId }}&amp;extra={{ sim.extraRequested }}">처방전에서 AI × 채널 우선순위·체크리스트 전체 보기 →</a>
+    <p class="tiny muted">1순위 공략 조합: {% if d.simulator.combos %}<strong>{{ d.simulator.combos[0].surfaceShort }} × {{ d.simulator.combos[0].channelLabel }}</strong> (역전 효율 {{ d.simulator.combos[0].efficiencyScore }}){% endif %}</p>
+  </div>
+  {% endif %}
+  <p class="sim-formula">{{ d.simulator.formula }}</p>
+  <p class="sim-disclaimer">{{ d.simulator.disclaimer }}</p>
+</section>
 {% endmacro %}

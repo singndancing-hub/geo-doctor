@@ -294,6 +294,29 @@
       "brand_value": "코페아 신드롬",
       "console_errors": []
     },
+    "home_reversal_simulator": {
+      "ok": true,
+      "initial": {
+        "surface": "AI 브리핑",
+        "score": "12.4",
+        "beats": "10위 역전 예상 ✓"
+      },
+      "after": {
+        "surface": "ChatGPT",
+        "added": "2",
+        "score": "12.6",
+        "beats": "10위 역전 예상 ✓",
+        "missing": "5",
+        "chips": 1
+      },
+      "console_errors": []
+    },
+    "rx_copy_text": {
+      "ok": true,
+      "toast": "처방전 요약을 복사했어요 — 메신저에 붙여 넣어 보세요.",
+      "copied_head": "[GEO 닥터 — AI 입소문 처방전]\nNo. 2026-52-SEOCHO-172 · 측정 주 2026-52 (2026-12-20) · 출처: GenRank.com\n\n■ 대상: 81도치과교정과치과의원 (서초구 치과)\n",
+      "console_errors": []
+    },
     "prescription_simulator_and_checklist": {
       "ok": true,
       "js_state": {

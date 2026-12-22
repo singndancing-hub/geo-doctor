@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_macros.html" import thermometer, surface_map, source_rows, riser_list %}
+{% from "_macros.html" import thermometer, surface_map, source_rows, riser_list, simulator_card %}
 {% block title %}{{ d.brand.name }} — {{ d.region.nameKo }} {{ d.category.nameKo }} AI 입소문 진단 | GEO 닥터{% endblock %}
 {% block container_class %}container-wide{% endblock %}
 {% block content %}
@@ -15,6 +15,7 @@
 <div class="context-row">
   <span class="chip chip-teal">{{ d.region.nameKo }} {{ d.category.nameKo }}</span>
   <span class="context-meta">{{ d.weekLabel }} ({{ d.weekStart }}) · 측정 완료 · 방법론 {{ d.methodologyVersion }}</span>
+  <a class="gr-link gr-link-strong" href="{{ d.links.question }}" target="_blank" rel="noopener">GenRank.com에서 이 질문 원본 보기 ↗</a>
 </div>
 
 <div class="layout-dash">
@@ -25,9 +26,9 @@
         <a class="link-small" href="{{ url_for('home') }}">변경</a>
       </div>
       <dl class="side-dl">
-        <dt>지역</dt><dd><strong>{{ d.region.fullName or d.region.nameKo }}</strong><br><small>{{ d.region.id }}</small></dd>
-        <dt>업종</dt><dd><strong>{{ d.category.nameKo }}</strong><br><small>{{ d.category.key }}</small></dd>
-        <dt>브랜드</dt><dd><strong>{{ d.brand.name }}</strong><br><small>{% if d.brand.rank %}지역 순위 #{{ d.brand.rank }} · {{ d.brand.scoreLabel }}점{% else %}순위권 밖{% endif %}</small></dd>
+        <dt>지역</dt><dd><strong>{{ d.region.fullName or d.region.nameKo }}</strong><br><small>{{ d.region.id }}</small>{% if d.links.regionCategory %}<br><a class="gr-link gr-link-mini" href="{{ d.links.regionCategory }}" target="_blank" rel="noopener">지역 결과 페이지 ↗</a>{% endif %}</dd>
+        <dt>업종</dt><dd><strong>{{ d.category.nameKo }}</strong><br><small>{{ d.category.key }}</small>{% if d.links.category %}<br><a class="gr-link gr-link-mini" href="{{ d.links.category }}" target="_blank" rel="noopener">카테고리 페이지 ↗</a>{% endif %}</dd>
+        <dt>브랜드</dt><dd><strong>{{ d.brand.name }}</strong><br><small>{% if d.brand.rank %}지역 순위 #{{ d.brand.rank }} · {{ d.brand.scoreLabel }}점{% else %}순위권 밖{% endif %}</small>{% if d.links.brand %}<br><a class="gr-link gr-link-mini" href="{{ d.links.brand }}" target="_blank" rel="noopener">브랜드 페이지 ↗</a>{% endif %}</dd>
       </dl>
       <a class="btn btn-primary btn-block" href="{{ url_for('home') }}">다시 진단하기</a>
     </section>
@@ -36,14 +37,14 @@
       <ul class="recent-list" id="recent-list"></ul>
     </section>
     <section class="card side-card">
-      <h2 class="card-title">이 진단에 쓴 데이터</h2>
+      <h2 class="card-title">이 진단에 쓴 데이터 <span class="tiny muted">= GenRank.com 원본 링크</span></h2>
       <ul class="data-src-list">
-        <li>지역 목록·게시 게이트: <code>GET /regions</code></li>
-        <li>AI 가중치: <code>GET /models?scope=regional</code></li>
-        <li>지역 질문 결과·4주 셀: <code>GET /questions/{slug}/results</code></li>
-        <li>4주 순위 추이: <code>GET /questions/{slug}/history</code></li>
-        <li>지역 순위·점수: <code>GET /entities/{id}/overview</code></li>
-        <li>인용 출처 유형: <code>GET /categories/{key}/citations</code></li>
+        <li>지역 목록·게시 게이트: <code>GET /regions</code> → <a class="gr-link gr-link-mini" href="{{ d.links.regions }}" target="_blank" rel="noopener">지역 지수 ↗</a></li>
+        <li>AI 가중치: <code>GET /models?scope=regional</code> → <a class="gr-link gr-link-mini" href="{{ d.links.methodology }}" target="_blank" rel="noopener">방법론 ↗</a></li>
+        <li>지역 질문 결과·4주 셀: <code>GET /questions/{slug}/results</code> → <a class="gr-link gr-link-mini" href="{{ d.links.question }}" target="_blank" rel="noopener">질문 페이지 ↗</a></li>
+        <li>4주 순위 추이: <code>GET /questions/{slug}/history</code> → <a class="gr-link gr-link-mini" href="{{ d.links.question }}" target="_blank" rel="noopener">질문 페이지 ↗</a></li>
+        <li>지역 순위·점수: <code>GET /entities/{id}/overview</code> → {% if d.links.brand %}<a class="gr-link gr-link-mini" href="{{ d.links.brand }}" target="_blank" rel="noopener">브랜드 페이지 ↗</a>{% else %}<span class="muted">예시 브랜드(원본 없음)</span>{% endif %}</li>
+        <li>인용 출처 유형: <code>GET /categories/{key}/citations</code> → <a class="gr-link gr-link-mini" href="{{ d.links.sources }}" target="_blank" rel="noopener">AI가 인용한 출처 ↗</a></li>
       </ul>
       <p class="side-fine">집계 창 {{ d.history.weeks[0] if d.history.weeks else d.weekStart }} ~ {{ d.weekStart }} · AI {{ d.surfaces|length }}곳 · 브랜드당 {{ d.trialsPerModel }}답변 × {{ d.surfaces|length }} = {{ d.trialsTotal }}답변</p>
       <p class="side-fine">측정 주 {{ d.weekLabel }} ({{ d.weekStart }}) · 출처: GenRank.com</p>
@@ -106,12 +107,19 @@
         {% if d.brand.rankState == 'out_of_rank' %}<span class="chip chip-rose">순위권 밖 · 점수 미공개</span>{% endif %}
         {% if d.gapMentions is not none and d.gapMentions < 0 and d.brand.rankState != 'out_of_rank' %}<span class="chip chip-ghost">{{ d.gapMentionsLabel }}</span>{% endif %}
       </div>
+      <div class="summary-gr-links">
+        <a class="gr-link" href="{{ d.links.question }}" target="_blank" rel="noopener">GenRank.com 질문 원본 보기 ↗</a>
+        {% if d.links.brand %}<a class="gr-link gr-link-ghost" href="{{ d.links.brand }}" target="_blank" rel="noopener">{{ d.brand.name }} 브랜드 페이지 ↗</a>{% endif %}
+        {% if d.links.regionCategory %}<a class="gr-link gr-link-ghost" href="{{ d.links.regionCategory }}" target="_blank" rel="noopener">{{ d.region.nameKo }} {{ d.category.nameKo }} 지역 결과 ↗</a>{% endif %}
+      </div>
       {% if d.warnings %}
       <div class="warning-box" role="note">
         {% for w in d.warnings %}<p>{{ w.text }}</p>{% endfor %}
       </div>
       {% endif %}
     </section>
+
+    {{ simulator_card(d, sim, compact=True) }}
 
     <div class="grid-two">
       {{ thermometer(d) }}
@@ -125,6 +133,7 @@
             <h2 id="chart-title" class="card-title">지역 순위 추이</h2>
             <p class="card-sub">{{ d.history.weeks[0] if d.history.weeks else '' }} ~ {{ d.weekStart }} · 상위 3곳 + 우리</p>
           </div>
+          <a class="gr-link gr-link-mini" href="{{ d.links.question }}" target="_blank" rel="noopener">GenRank 순위 추이 ↗</a>
         </div>
         <div class="chart-wrap">{{ d.chartSvg|safe }}</div>
         <ul class="legend-list">
@@ -153,6 +162,7 @@
             <h2 id="source-title" class="card-title">공략 출처 유형</h2>
             <p class="card-sub">{{ d.region.nameKo }} 응답 인용 {{ d.sourceTypesTotal }}개 ({{ d.weekLabel }})</p>
           </div>
+          <a class="gr-link gr-link-mini" href="{{ d.links.question }}" target="_blank" rel="noopener">인용 출처 원본 ↗</a>
         </div>
         <div class="source-top-grid">
           <div class="donut-wrap desktop-only">{{ d.donutSvg|safe }}</div>
@@ -163,15 +173,25 @@
 
     <div class="grid-three">
       <section class="card risers-card" aria-labelledby="risers-title">
-        <h2 id="risers-title" class="card-title">급상승 경쟁사</h2>
-        <p class="card-sub">4주 {{ d.history.weeks[0] if d.history.weeks else '' }} → {{ d.weekStart }}</p>
+        <div class="card-head-row">
+          <div>
+            <h2 id="risers-title" class="card-title">급상승 경쟁사</h2>
+            <p class="card-sub">4주 {{ d.history.weeks[0] if d.history.weeks else '' }} → {{ d.weekStart }}</p>
+          </div>
+          <a class="gr-link gr-link-mini" href="{{ d.links.question }}" target="_blank" rel="noopener">GenRank 순위 추이 ↗</a>
+        </div>
         {{ riser_list(d) }}
       </section>
 
       {% if d.nationalBenchmark %}
       <section class="card bench-card" aria-labelledby="bench-title">
-        <h2 id="bench-title" class="card-title">전국 {{ d.category.nameKo }} AI 언급률 (4주)</h2>
-        <p class="card-sub">{{ d.nationalBenchmark.label }}</p>
+        <div class="card-head-row">
+          <div>
+            <h2 id="bench-title" class="card-title">전국 {{ d.category.nameKo }} AI 언급률</h2>
+            <p class="card-sub">4주 · 답변 {{ d.nationalBenchmark.trialsTotal or '—' }}개 기준</p>
+          </div>
+          <a class="gr-link gr-link-mini" href="{{ d.links.category }}" target="_blank" rel="noopener">{{ d.category.nameKo }} 카테고리 ↗</a>
+        </div>
         <div class="bench-list">
           {% for row in d.nationalBenchmark.rows %}
           {% set pct = (row.mentions / d.nationalBenchmark.trialsTotal * 100) if d.nationalBenchmark.trialsTotal else 0 %}
@@ -197,6 +217,7 @@
         </ul>
         <a class="btn btn-amber btn-block" href="{{ url_for('prescription', region=d.region.id, category=d.category.key, brand=d.brand.id) }}">처방전 카드 만들기 →</a>
         <p class="cta-fine">측정 주 {{ d.weekLabel }} ({{ d.weekStart }}) · 출처: GenRank.com</p>
+        <p class="cta-gr"><a class="gr-link gr-link-on-dark" href="{{ d.links.question }}" target="_blank" rel="noopener">GenRank.com에서 이 질문 순위 확인 ↗</a></p>
       </section>
     </div>
 
@@ -216,4 +237,6 @@
 </div>
 
 <script type="application/json" id="geo-recent-data">{{ {"region": d.region.id, "category": d.category.key, "brand": d.brand.id, "regionName": d.region.nameKo, "categoryName": d.category.nameKo, "brandName": d.brand.name, "rank": d.brand.rank, "score": d.brand.score}|tojson }}</script>
+<script type="application/json" id="sim-data">{{ sim_payload|safe }}</script>
+<script type="application/json" id="sim-initial">{{ sim|tojson }}</script>
 {% endblock %}

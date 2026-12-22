@@ -1,12 +1,47 @@
-<!doctype html>
 {% set mi = meta if (meta is defined and meta and meta.weekLabel) else meta_info %}
+{% set og_title = og_title|default(self.title()|striptags|trim) %}
+{% set og_desc = og_desc|default("GenRank.com API v2 실데이터로 우리 브랜드의 AI 입소문을 진단하고, 10위 역전 처방전·1답변 역전 시뮬레이터·다음 주 체크리스트를 만들어 드립니다.") %}
+{% set canonical = request.url.split('?')[0] if request else "https://web-production-114459f0.up.railway.app/" %}
+{% set og_image_url = (request.url_root.rstrip('/') ~ url_for('og_image')) if request else url_for('og_image') %}
+<!doctype html>
 <html lang="ko">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#0F766E">
   <title>{% block title %}GEO 닥터 — AI 입소문 처방전{% endblock %}</title>
-  <meta name="description" content="GenRank.com API v2 데이터로 우리 브랜드의 AI 입소문을 진단하고, 다음 주 실행할 10위 역전 처방전을 만듭니다.">
+  <meta name="description" content="{{ og_desc }}">
+  <meta name="robots" content="index,follow">
+  <link rel="canonical" href="{{ canonical }}">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="GEO 닥터 — AI 입소문 처방전">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="og:title" content="{{ og_title }}">
+  <meta property="og:description" content="{{ og_desc }}">
+  <meta property="og:url" content="{{ canonical }}">
+  <meta property="og:image" content="{{ og_image_url }}">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="GEO 닥터 — AI 입소문 처방전. 10위 역전 처방 시뮬레이터와 GenRank.com 데이터 예시">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{{ og_title }}">
+  <meta name="twitter:description" content="{{ og_desc }}">
+  <meta name="twitter:image" content="{{ og_image_url }}">
+  <meta name="twitter:image:alt" content="GEO 닥터 — AI 입소문 처방전. 10위 역전 처방 시뮬레이터">
+  <script type="application/ld+json">{{ {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "GEO 닥터 — AI 입소문 처방전",
+    "url": canonical,
+    "description": og_desc,
+    "applicationCategory": "BusinessApplication",
+    "operatingSystem": "Web",
+    "inLanguage": "ko",
+    "offers": {"@type": "Offer", "price": "0", "priceCurrency": "KRW"},
+    "isBasedOn": {"@type": "Dataset", "name": "GenRank.com", "url": "https://www.genrank.com/ko-kr"},
+    "publisher": {"@type": "Organization", "name": "GEO 닥터"}
+  }|tojson }}</script>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230F766E'/%3E%3Cpath d='M32 12l5.5 14.5L52 32l-14.5 5.5L32 52l-5.5-14.5L12 32l14.5-5.5z' fill='%23fff'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
 </head>
@@ -25,6 +60,7 @@
       <div class="header-right">
         <span class="edition-badge" title="측정 주 {{ mi.weekLabel }} ({{ mi.weekStart }}) · 방법론 {{ mi.methodologyVersion }}">{{ mi.weekLabel }} 최신</span>
         <a class="header-link" href="{{ url_for('home') }}">진단 홈</a>
+        <a class="header-link header-link-gr" href="{{ GR_HOME }}" target="_blank" rel="noopener" title="GenRank.com 원본 데이터 열기">GenRank.com ↗</a>
       </div>
     </div>
   </header>
@@ -48,6 +84,21 @@
   <footer class="site-footer">
     <div class="site-footer-inner">
       <p class="footer-source">측정 주 {{ mi.weekLabel }} ({{ mi.weekStart }}) · 방법론 {{ mi.methodologyVersion }} · <strong>출처: GenRank.com</strong></p>
+      {% if d is defined and d and d.links %}
+      <p class="footer-gr-context">
+        <span class="footer-gr-label">이 진단의 원본 데이터:</span>
+        {% if d.links.question %}<a class="gr-link gr-link-mini" href="{{ d.links.question }}" target="_blank" rel="noopener">{{ d.region.nameKo }} {{ d.category.nameKo }} 질문 페이지 ↗</a>{% endif %}
+        {% if d.links.regionCategory %}<a class="gr-link gr-link-mini" href="{{ d.links.regionCategory }}" target="_blank" rel="noopener">{{ d.region.nameKo }} 지역 결과 ↗</a>{% endif %}
+        {% if d.links.category %}<a class="gr-link gr-link-mini" href="{{ d.links.category }}" target="_blank" rel="noopener">{{ d.category.nameKo }} 카테고리 ↗</a>{% endif %}
+        {% if d.links.brand %}<a class="gr-link gr-link-mini" href="{{ d.links.brand }}" target="_blank" rel="noopener">{{ d.brand.name }} 브랜드 페이지 ↗</a>{% endif %}
+      </p>
+      {% endif %}
+      <p class="footer-gr-links">
+        <a href="{{ GR_HOME }}" target="_blank" rel="noopener">GenRank.com 전체 지수 ↗</a>
+        <a href="{{ GR_REGIONS }}" target="_blank" rel="noopener">지역 지수 ↗</a>
+        <a href="{{ GR_SOURCES }}" target="_blank" rel="noopener">AI가 인용한 출처 ↗</a>
+        <a href="{{ GR_METHODOLOGY }}" target="_blank" rel="noopener">방법론 {{ mi.methodologyVersion }} ↗</a>
+      </p>
       <p class="footer-disclaimer"><strong>AI가 추천한 브랜드 순위입니다 (품질·판매 순위 아님)</strong> · 진료·계약·금융 결정 전에는 직접 확인하세요.</p>
       <p class="footer-fine">본 서비스는 GenRank.com의 공식 서비스가 아니며 공식 보증을 의미하지 않습니다. 점수는 같은 카테고리·같은 주 안에서만 비교합니다.</p>
       <p class="footer-fine footer-demo-note">{% if meta is defined and meta and meta.mode == 'demo' %}데모 스냅샷: 2026-52 공개 페이지 실측값 기반(큐레이션 3개 지역×업종) · 예외 상태는 예시 데이터{% else %}실데이터: GenRank.com API v2 (서버 측 호출){% endif %}</p>

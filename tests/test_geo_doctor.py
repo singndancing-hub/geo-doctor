@@ -1064,5 +1064,114 @@ class LiveModeRenderTests(unittest.TestCase):
         self.assertIn("RATE_LIMITED", data["banner"])
 
 
+class GenRankLinkAndSeoTests(unittest.TestCase):
+    """2차 보강: GenRank.com 딥링크 · og:image/twitter 메타 · 홈 역전 시뮬레이터 · 처방전 텍스트 복사."""
+
+    @classmethod
+    def setUpClass(cls):
+        os.environ.pop("GENRANK_API_KEY", None)
+        import app as app_module
+        cls.app_module = app_module
+        app_module._live_cache.clear()
+        cls.client = app_module.app.test_client()
+
+    def _get(self, path: str):
+        r = self.client.get(path)
+        self.assertEqual(r.status_code, 200, path)
+        return r.get_data(as_text=True)
+
+    def test_entity_slug_matches_genrank_url_rule(self):
+        from geo_doctor.links import entity_url, entity_slug, question_url, region_category_url
+        self.assertEqual(entity_slug("81도치과교정과치과의원"), "81도치과교정과치과의원")
+        self.assertEqual(entity_slug("BLS의원 본점"), "bls의원-본점")
+        self.assertEqual(entity_slug("코페아 신드롬"), "코페아-신드롬")
+        self.assertEqual(entity_url("BLS의원 본점", "seoul-gangnam"),
+                         "https://www.genrank.com/ko-kr/e/bls%EC%9D%98%EC%9B%90-%EB%B3%B8%EC%A0%90-seoul-gangnam")
+        self.assertEqual(question_url("services-health-dental--seoul-seocho"),
+                         "https://www.genrank.com/ko-kr/q/services-health-dental--seoul-seocho")
+        self.assertEqual(region_category_url("services-health-dental", "seoul-seocho"),
+                         "https://www.genrank.com/ko-kr/c/services-health-dental/r/seoul-seocho")
+
+    def test_build_links_for_demo_and_exception_brands(self):
+        from geo_doctor.links import build_links
+        d = derive_diagnosis(load_pair("seoul-seocho__services-health-dental.json"), "81do-dental")
+        links = build_links(d)
+        self.assertEqual(links["question"], "https://www.genrank.com/ko-kr/q/services-health-dental--seoul-seocho")
+        self.assertEqual(links["category"], "https://www.genrank.com/ko-kr/c/services-health-dental")
+        self.assertEqual(links["regionCategory"], "https://www.genrank.com/ko-kr/c/services-health-dental/r/seoul-seocho")
+        self.assertTrue(links["brand"].startswith("https://www.genrank.com/ko-kr/e/"))
+        self.assertIn("-seoul-seocho", links["brand"])
+        self.assertEqual(links["sources"], "https://www.genrank.com/ko-kr/sources")
+        # 예시 브랜드(순위권 밖 예외 상태)는 원본 페이지가 없으므로 브랜드 링크를 만들지 않는다
+        d2 = derive_diagnosis(load_pair("seoul-seocho__services-health-dental.json"), "demo-oob-seocho")
+        self.assertIsNone(build_links(d2)["brand"])
+
+    def test_og_and_twitter_meta_on_all_pages(self):
+        for path in ("/", "/diagnose/seoul-seocho/services-health-dental/81do-dental",
+                     "/prescription/seoul-seocho/services-health-dental/81do-dental",
+                     "/share/seoul-seocho/services-health-dental/81do-dental"):
+            html = self._get(path)
+            self.assertIn('property="og:title"', html, path)
+            self.assertIn('property="og:description"', html, path)
+            self.assertIn('property="og:image"', html, path)
+            self.assertIn('name="twitter:card" content="summary_large_image"', html, path)
+            m = re.search(r'<meta property="og:image" content="(https?://[^"]+)"', html)
+            self.assertIsNotNone(m, path)
+            self.assertTrue(m.group(1).endswith("/og-image.png"), m.group(1))
+            self.assertIn('application/ld+json', html, path)
+            self.assertIn('<link rel="canonical"', html, path)
+
+    def test_og_image_route_serves_png_1200x630(self):
+        from PIL import Image
+        r = self.client.get("/og-image.png")
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(r.headers.get("Content-Type"), "image/png")
+        im = Image.open(io.BytesIO(r.data))
+        self.assertEqual(im.size, (1200, 630))
+        self.assertEqual(im.format, "PNG")
+
+    def test_robots_and_sitemap(self):
+        robots = self._get("/robots.txt")
+        self.assertIn("Sitemap:", robots)
+        sitemap = self._get("/sitemap.xml")
+        self.assertIn("/diagnose/seoul-seocho/services-health-dental/81do-dental", sitemap)
+        self.assertIn("/prescription/seoul-seocho/services-health-dental/81do-dental", sitemap)
+
+    def test_genrank_links_on_diagnose_prescription_share(self):
+        for path in ("/diagnose/seoul-seocho/services-health-dental/81do-dental",
+                     "/prescription/seoul-seocho/services-health-dental/81do-dental",
+                     "/share/seoul-seocho/services-health-dental/81do-dental"):
+            html = self._get(path)
+            self.assertIn("https://www.genrank.com/ko-kr/q/services-health-dental--seoul-seocho", html, path)
+            self.assertIn("https://www.genrank.com/ko-kr/c/services-health-dental/r/seoul-seocho", html, path)
+            self.assertIn("https://www.genrank.com/ko-kr/sources", html, path)
+            self.assertRegex(html, r'href="https://www\.genrank\.com/ko-kr/e/[^"]+-seoul-seocho"', path)
+
+    def test_home_has_interactive_reversal_simulator(self):
+        html = self._get("/")
+        self.assertIn('id="home-sim"', html)
+        self.assertIn('AI 순위 역전 처방 시뮬레이터', html)
+        self.assertIn('<script type="application/json" id="home-sim-data">', html)
+        self.assertIn('<strong id="hsim-surface-name">AI 브리핑</strong>', html)
+        m = re.search(r'<script type="application/json" id="home-sim-data">(.*?)</script>', html, re.S)
+        payload = json.loads(m.group(1))
+        self.assertEqual(len(payload["surfaces"]), 6)
+
+    def test_diagnose_has_compact_simulator_and_prescription_has_copy_text(self):
+        diag = self._get("/diagnose/seoul-seocho/services-health-dental/81do-dental")
+        self.assertIn('id="simulator"', diag)
+        self.assertIn('id="sim-data"', diag)
+        self.assertIn("처방전에서 AI × 채널 우선순위·체크리스트 전체 보기", diag)
+        rx = self._get("/prescription/seoul-seocho/services-health-dental/81do-dental")
+        self.assertIn('id="copy-rx-btn"', rx)
+        m = re.search(r'<textarea id="rx-copy-text"[^>]*>(.*?)</textarea>', rx, re.S)
+        self.assertIsNotNone(m)
+        txt = m.group(1)
+        self.assertIn("[GEO 닥터 — AI 입소문 처방전]", txt)
+        self.assertIn("[다음 주 체크리스트]", txt)
+        self.assertIn("GenRank.com 질문 원본: https://www.genrank.com/ko-kr/q/services-health-dental--seoul-seocho", txt)
+        self.assertIn("출처: GenRank.com", txt)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -276,10 +276,17 @@
     renderStatus();
   }
 
-  /* ---------------- 처방전: 1답변 역전 시뮬레이터 ---------------- */
-  var simData = readJSON("sim-data");
-  var simInitial = readJSON("sim-initial");
-  if (simData && simInitial) {
+  /* ---------------- 1답변 역전 시뮬레이터 (홈·진단·처방전 공용) ---------------- */
+  function initSimulator(cfg) {
+    var simData = readJSON(cfg.dataId);
+    var simInitial = readJSON(cfg.initialId);
+    if (!simData || !simInitial) return;
+    var root = cfg.root ? $(cfg.root) : document;
+    if (!root) return;
+    var prefix = cfg.prefix || "";
+    function idOf(n) { return prefix ? prefix + n.replace(/^sim-/, "") : n; }
+    function byId(n) { return document.getElementById(idOf(n)); }
+    function setText(n, val) { var el = byId(n); if (el) el.textContent = val; }
     var simState = { surface: simInitial.surfaceId, extra: simInitial.extraRequested || 1 };
     function surfaceObj(id) {
       return (simData.surfaces || []).find(function (s) { return s.modelId === id; });
@@ -307,7 +314,6 @@
         gapAfter = round1(Math.max(0, targetScore - projected));
         beats = projected >= targetScore;
       }
-      function setText(id, val) { var el = document.getElementById(id); if (el) el.textContent = val; }
       setText("sim-surface-name", s.shortName || s.name);
       setText("sim-surface-weight", s.weightPct);
       setText("sim-added", added);
@@ -319,14 +325,14 @@
       setText("sim-new-score", projected != null ? projected.toFixed(1) : "—");
       setText("sim-target-score", targetScore != null ? Number(targetScore).toFixed(1) : "—");
       setText("sim-missing", simData.missingCount - (s.missing ? 1 : 0));
-      var beatsEl = document.getElementById("sim-beats");
+      var beatsEl = byId("sim-beats");
       if (beatsEl) {
         beatsEl.classList.remove("win", "lose");
         if (beats === true) { beatsEl.classList.add("win"); beatsEl.textContent = (simData.target.rank || 10) + "위 역전 예상 ✓"; }
-        else if (beats === false) { beatsEl.classList.add("lose"); beatsEl.innerHTML = '격차 <span id="sim-gap-after">' + esc(gapAfter.toFixed(1)) + "</span>점 남음"; }
+        else if (beats === false) { beatsEl.classList.add("lose"); beatsEl.innerHTML = '격차 <span id="' + esc(idOf("sim-gap-after")) + '">' + esc(gapAfter.toFixed(1)) + "</span>점 남음"; }
         else { beatsEl.textContent = "점수 미공개"; }
       }
-      var list = document.getElementById("sim-channels-list");
+      var list = byId("sim-channels-list");
       if (list) {
         var chs = (s.channels || []).slice(0, 3);
         if (!chs.length) {
@@ -340,17 +346,29 @@
           }).join("");
         }
       }
-      $all(".sim-chip").forEach(function (b) { b.classList.toggle("selected", b.getAttribute("data-sim-surface") === simState.surface); });
-      $all(".extra-btn").forEach(function (b) { b.classList.toggle("selected", parseInt(b.getAttribute("data-extra"), 10) === k); });
+      $all(".sim-chip", root).forEach(function (b) { b.classList.toggle("selected", b.getAttribute("data-sim-surface") === simState.surface); });
+      $all(".extra-btn", root).forEach(function (b) { b.classList.toggle("selected", parseInt(b.getAttribute("data-extra"), 10) === k); });
     }
-    $all(".sim-chip").forEach(function (b) {
+    $all(".sim-chip", root).forEach(function (b) {
       b.addEventListener("click", function () { simState.surface = b.getAttribute("data-sim-surface"); renderSim(); });
     });
-    $all(".extra-btn").forEach(function (b) {
+    $all(".extra-btn", root).forEach(function (b) {
       b.addEventListener("click", function () { simState.extra = parseInt(b.getAttribute("data-extra"), 10); renderSim(); });
     });
     renderSim();
   }
+  initSimulator({ dataId: "sim-data", initialId: "sim-initial" });
+  initSimulator({ dataId: "home-sim-data", initialId: "home-sim-initial", prefix: "hsim-", root: "#home-sim" });
+
+  /* ---------------- 처방전 텍스트 복사 ---------------- */
+  $all("[data-copy-target]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var ta = document.getElementById(btn.getAttribute("data-copy-target"));
+      copyText(ta ? ta.value : "").then(function (ok) {
+        showToast(ok ? "처방전 요약을 복사했어요 — 메신저에 붙여 넣어 보세요." : "복사에 실패했어요. 처방전을 길게 눌러 복사해 주세요.");
+      });
+    });
+  });
 
   /* ---------------- 공유: 링크 복사 · 더보기 ---------------- */
   var copyBtn = document.getElementById("copy-link-btn");

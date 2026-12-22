@@ -7,10 +7,66 @@
     <section class="hero">
       <span class="chip chip-teal">AI 입소문 처방전</span>
       <h1 class="hero-title">손님이 AI에게 물을 때,<br>왜 경쟁사만 나올까요?</h1>
-      <p class="hero-sub">지역×업종 4주 데이터로<br>우리 브랜드의 AI 입소문을 진단하세요.</p>
+      <p class="hero-sub">지역×업종 4주 데이터로<br>우리 브랜드의 AI 입소문을 진단하고,<br><strong>‘1답변 역전 처방전’</strong>까지 만들어 드려요.</p>
     </section>
 
-    <section class="card form-card" aria-labelledby="form-title">
+    {% if home_sim and preview %}
+    <section class="card hero-sim" id="home-sim" aria-labelledby="home-sim-title">
+      <div class="hero-sim-head">
+        <span class="chip chip-amber">핵심 기능 직접 해 보기</span>
+        <h2 id="home-sim-title" class="card-title">AI 순위 역전 처방 시뮬레이터</h2>
+        <p class="card-sub">예: 서초구 치과 {{ preview.brand.name }} · #12 {{ preview.brand.scoreLabel }}점 → 10위 {{ preview.target.name }} {{ '%.1f'|format(preview.target.score) }}점 ({{ preview.gapScoreLabel }}점 · 1답변 차이)</p>
+      </div>
+      <p class="sim-label">① 어느 AI에서 답변이 늘면 10위를 넘을까?</p>
+      <div class="sim-chips home-sim-chips" role="group" aria-label="공략 AI 선택">
+        {% for c in preview.simulator.surfaceCards %}
+        <button type="button" class="sim-chip {% if c.modelId == home_sim.surfaceId %}selected{% endif %} {% if c.missing %}is-missing{% endif %}"
+                data-sim-surface="{{ c.modelId }}">
+          <strong>{{ c.shortName }}</strong>
+          <span>가중치 {{ c.weightPct }}%</span>
+          <em>{{ '누락' if c.missing else '등장' }}</em>
+        </button>
+        {% endfor %}
+      </div>
+      <p class="sim-label">② 추가로 확보할 답변 수</p>
+      <div class="sim-extras" role="group" aria-label="추가 답변 수">
+        {% for k in [1, 2, 3] %}
+        <button type="button" class="extra-btn {% if k == home_sim.extraRequested %}selected{% endif %}" data-extra="{{ k }}">{{ k }}답변</button>
+        {% endfor %}
+      </div>
+      <div class="sim-result" aria-live="polite">
+        <p class="sim-pick"><strong id="hsim-surface-name">{{ home_sim.surfaceShort }}</strong> <span class="muted">(가중치 <span id="hsim-surface-weight">{{ home_sim.weightPct }}</span>%)</span>에서 <strong id="hsim-added">{{ home_sim.added }}</strong>답변 추가 가정</p>
+        <div class="sim-grid">
+          <div class="sim-stat">
+            <span>4주 언급</span>
+            <strong><span id="hsim-old-mentions">{{ home_sim.totalOldMentions }}</span>/{{ home_sim.trialsTotal }} → <span id="hsim-new-mentions">{{ home_sim.totalNewMentions }}</span>/{{ home_sim.trialsTotal }}</strong>
+            <small><span id="hsim-old-rate">{{ home_sim.oldRatePct }}</span>% → <span id="hsim-new-rate">{{ home_sim.newRatePct }}</span>%</small>
+          </div>
+          <div class="sim-stat">
+            <span>예상 GenRank 점수 (추정)</span>
+            <strong><span id="hsim-old-score">{{ home_sim.ourScore }}</span> → <span id="hsim-new-score">{% if home_sim.projectedScore is not none %}{{ '%.1f'|format(home_sim.projectedScore) }}{% else %}—{% endif %}</span>점</strong>
+            <small>10위 <span id="hsim-target-score">{% if home_sim.targetScore is not none %}{{ '%.1f'|format(home_sim.targetScore) }}{% else %}—{% endif %}</span>점</small>
+          </div>
+          <div class="sim-stat">
+            <span>역전 판정</span>
+            <strong id="hsim-beats" class="{% if home_sim.beatsTarget %}win{% else %}lose{% endif %}">{% if home_sim.beatsTarget %}{{ home_sim.targetRank }}위 역전 예상 ✓{% elif home_sim.beatsTarget is none %}점수 미공개{% else %}격차 <span id="hsim-gap-after">{{ home_sim.gapAfter }}</span>점 남음{% endif %}</strong>
+            <small>이번 주 누락 <span id="hsim-missing">{{ home_sim.newMissingCount }}</span>/{{ preview.surfaces|length }}곳</small>
+          </div>
+        </div>
+      </div>
+      <div class="hero-sim-cta">
+        <a class="btn btn-primary" href="#diagnosis-form" data-focus-form>내 브랜드로 진단·처방전 받기 ↓</a>
+        <a class="btn btn-outline" href="{{ url_for('prescription', region=preview.region.id, category=preview.category.key, brand=preview.brand.id) }}?surface={{ home_sim.surfaceId }}&extra={{ home_sim.extraRequested }}">이 예시 처방전 전체 보기 →</a>
+      </div>
+      <p class="sim-disclaimer">역전 효율 = AI 가중치 × (1 − 우리 4주 언급률) × 해당 AI 인용 중 채널 유형 점유율 · 예상 점수는 참고 추정치이며 GenRank.com 공식 점수가 아닙니다. <a class="gr-link gr-link-mini" href="{{ preview.links.question }}" target="_blank" rel="noopener">GenRank.com 질문 원본 ↗</a></p>
+    </section>
+    {% endif %}
+
+    <section class="card form-card" id="diagnosis-form-card" aria-labelledby="form-title">
+      <div class="form-head-row">
+        <h2 id="form-title" class="card-title">내 브랜드 진단 조건 고르기</h2>
+        <span class="time-hint">매주 월요일 갱신</span>
+      </div>
       <div class="step-row">
         <div class="step-chips">
           <span class="step-chip">1 지역</span>
@@ -19,8 +75,6 @@
         </div>
         <span class="time-hint">약 10초</span>
       </div>
-      <h2 id="form-title" class="sr-only">진단 조건 입력</h2>
-
       <form id="diagnosis-form" action="#" method="get" novalidate>
         <div class="field">
           <label for="region-btn">지역</label>
@@ -92,6 +146,11 @@
       </div>
       <p class="trust-line">GenRank.com API v2 · 측정 주 {{ meta_info.weekLabel }} ({{ meta_info.weekStart }}) · <strong>출처: GenRank.com</strong></p>
       <p class="trust-fine">AI가 추천한 브랜드 순위입니다 (품질·판매 순위 아님)</p>
+      <p class="trust-links">
+        <a class="gr-link gr-link-mini" href="https://www.genrank.com/ko-kr/q/services-health-dental--seoul-seocho" target="_blank" rel="noopener">GenRank.com 서초 치과 질문 ↗</a>
+        <a class="gr-link gr-link-mini" href="{{ GR_HOME }}" target="_blank" rel="noopener">GenRank.com 전체 지수 ↗</a>
+        <a class="gr-link gr-link-mini" href="{{ GR_SOURCES }}" target="_blank" rel="noopener">AI가 인용한 출처 ↗</a>
+      </p>
     </section>
   </div>
 
@@ -119,6 +178,10 @@
         <a class="btn btn-primary" href="{{ url_for('diagnose', region=preview.region.id, category=preview.category.key, brand=preview.brand.id) }}">진단 결과 미리 보기 →</a>
         <a class="btn btn-outline" href="{{ url_for('prescription', region=preview.region.id, category=preview.category.key, brand=preview.brand.id) }}">처방전 카드</a>
       </div>
+      <p class="preview-gr-links">
+        <a class="gr-link gr-link-mini" href="{{ preview.links.question }}" target="_blank" rel="noopener">GenRank.com에서 이 질문 원본 보기 ↗</a>
+        {% if preview.links.brand %}<a class="gr-link gr-link-mini" href="{{ preview.links.brand }}" target="_blank" rel="noopener">{{ preview.brand.name }} 페이지 ↗</a>{% endif %}
+      </p>
       <p class="preview-fine">측정 주 {{ preview.weekLabel }} ({{ preview.weekStart }}) · 출처: GenRank.com</p>
     </div>
     {% endif %}
@@ -168,4 +231,8 @@
 
 <script type="application/json" id="geo-index-data">{{ index|tojson }}</script>
 <script type="application/json" id="geo-recent-data">{{ recent|tojson }}</script>
+{% if home_sim %}
+<script type="application/json" id="home-sim-data">{{ home_sim_payload|safe }}</script>
+<script type="application/json" id="home-sim-initial">{{ home_sim|tojson }}</script>
+{% endif %}
 {% endblock %}

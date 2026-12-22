@@ -1,15 +1,113 @@
 # GEO 닥터 — AI 입소문 처방전
 
-> 「GenRank.com 개발·영상 공모전 2027」 개발 트랙 **안 1. 소상공인·마케터용 「AI 입소문 처방전 (GEO 닥터)」**
+> 「GenRank.com 개발·영상 공모전 2027」 개발 트랙 (참가번호 0227) · **v2 보강 제출 (2026-12-22)**
 > 측정 주 **2026-52 (2026-12-20)** · 방법론 **v7.2** · 데이터 **출처: GenRank.com**
 
-손님이 ChatGPT·네이버 AI 브리핑·네이버 AI탭·Claude·Gemini·구글 AI 개요에 “서초 치과 추천해 줘”라고 물었을 때, 왜 경쟁 병원만 나오고 우리 브랜드는 안 나오는지 — **지역×업종 4주 데이터로 진단하고, 오늘 바로 실행할 ‘10위 역전 입소문 처방전’**을 만들어 주는 웹 서비스입니다.
+**라이브 배포 → [https://web-production-114459f0.up.railway.app](https://web-production-114459f0.up.railway.app)** (로그인 없이 바로 사용 · Railway `GENRANK_API_KEY` 주입 → **실데이터 live 모드**)
+**저장소 → [https://github.com/singndancing-hub/geo-doctor](https://github.com/singndancing-hub/geo-doctor)**
 
-- 단순 순위 대시보드가 아니라 **① 10위 역전 처방전(액션 플랜·체크리스트·출처 도메인 공략 우선순위)**,
-  **② 1답변 역전 시뮬레이터(AI 가중치 × 인용 출처 유형 교차)**, **③ 공유 카드 PNG·복사·체크리스트 localStorage**를 핵심 결과로 제공합니다.
-- `.env`의 `GENRANK_API_KEY`가 비어 있으면 **2026-52 실측 스냅샷 기반 데모 모드**로 100% 동작하며, 화면 상단에
-  **`데모 스냅샷 모드 (2026-52주) · GENRANK_API_KEY 설정 시 실데이터 자동 전환`** 배너가 표시됩니다.
-  키를 설정하면 서버 측에서 `https://www.genrank.com/api/v2/...` 실데이터를 호출해 같은 화면을 실데이터로 채웁니다.
+손님이 ChatGPT·네이버 AI 브리핑·네이버 AI탭·Claude·Gemini·구글 AI 개요에 “서초 치과 추천해 줘”라고 물었을 때, 왜 경쟁 병원만 나오고 우리 브랜드는 안 나오는지 —
+**지역×업종 4주 데이터로 진단하고, ‘1답변 역전 처방전’과 오늘 바로 실행할 체크리스트로 바꿔 주는 웹 서비스**입니다.
+
+---
+
+## ⚡ 빠른 실행 (Quick start)
+
+```bash
+# 1) 의존성 설치 (Python 3.12+, Flask 3.1 · Pillow · requests · gunicorn)
+pip install -r requirements.txt
+
+# 2) 실행 — 키가 없으면 2026-52 실측 스냅샷 기반 데모 모드로 100% 동작
+python3 app.py                              # → http://127.0.0.1:5000
+#    실데이터 모드(선택): GENRANK_API_KEY=... python3 app.py
+#    운영 서버: gunicorn -w 2 -b 0.0.0.0:8000 app:app
+
+# 3) 검증
+python3 -m unittest discover -s tests -v    # 단위 테스트 57건
+python3 scripts/verify.py http://127.0.0.1:5000   # HTTP·보안·SEO·단위 테스트 78항목 → verify_report.json
+```
+
+Docker: `docker build -t geo-doctor . && docker run -p 8000:8000 -e GENRANK_API_KEY=... geo-doctor` · 헬스체크: `GET /api/health` (`mode: "live"|"demo"`, `appVersion`).
+
+---
+
+## 🎯 왜 기존 순위 대시보드와 다른가 — 핵심은 ‘역전 처방’
+
+GenRank.com 화면은 “지금 몇 위인지”를 보여 줍니다. GEO 닥터는 같은 API v2 데이터를 **다음 주 행동**으로 바꿉니다.
+
+| 구분 | 기존 순위 대시보드 | GEO 닥터 (AI 입소문 처방전) |
+|---|---|---|
+| 보여 주는 것 | 현재 순위·점수·언급 횟수 | **① 10위 격차(점수·언급 답변 수) ② 이번 주 누락된 AI 패널 ③ 인용 출처 유형 점유율과 상위 도메인 ④ 급상승 경쟁사 ⑤ 4주 추이** |
+| 핵심 기능 | 정적 표 | **AI 순위 역전 처방 시뮬레이터** — 공략 AI(6곳) × 추가 답변(1·2·3) × AI 가중치 × (1−우리 언급률) × 해당 AI 인용 채널 점유율로 **역전 효율·예상 점수·10위 역전 여부**를 즉시 계산 (홈 첫 화면·진단 결과·처방전에 탑재) |
+| 결과물 | 화면에서 끝 | **처방전 1장**: 다음 주 체크리스트 최대 5개(localStorage 저장) · **처방전·체크리스트 텍스트 복사 버튼** · 공유 카드 PNG(1200×630/1080×1080) · 인쇄/PDF |
+| GenRank.com 연결 | 없음 | 모든 진단·처방전·공유 화면과 데이터 출처 표에서 **GenRank.com 질문 / 지역·카테고리 / 브랜드(엔티티) / 인용 출처 원본 페이지로 바로 이동** |
+| 다시 찾을 이유 | 없음 | 매주 월요일 새 측정 주 반영 · 최근 본 진단(localStorage) · 체크리스트 진행 저장 · 공유 카드로 팀 공유 |
+
+실제 사용 시나리오: 서울 서초구 치과 원장이 월요일 오전 10분 —
+① 홈에서 서초구·치과·81도치과 선택 → ② 진단에서 `#12 · 10.3점 → 10위 하루플란트 10.7점 (0.4점·1답변 차)` 확인 → ③ 시뮬레이터에서 네이버 AI 브리핑 1답변 → `12.4점 · 10위 역전 예상 ✓` → ④ 처방전에서 “ChatGPT × 자사 홈페이지(효율 18.0)” 1순위, 다음 주 체크리스트 5개 확인·복사 → ⑤ 공유 카드 저장 후 카톡으로 팀에 공유.
+
+---
+
+## 🔌 실제 호출하는 GenRank.com API v2 엔드포인트
+
+모든 호출은 **서버(Flask)에서만** `Authorization: Bearer $GENRANK_API_KEY`로 일어나며 브라우저로 키를 보내지 않습니다(`geo_doctor/live.py`·`geo_doctor/genrank_client.py`). 응답은 ETag 재검증 + 메모리 캐시(300초), 429 `RATE_LIMITED`는 `Retry-After` 지수 백오프로 재시도합니다.
+
+| 용도 | 실제 호출 경로 (Base: `https://www.genrank.com/api/v2`) | 쓰는 화면 |
+|---|---|---|
+| AI 패널 6곳·지역 가중치 | `GET /models?scope=regional` | 6 AI 언급 지도·시뮬레이터 가중치 |
+| 지역 목록·게시 게이트(UUID) | `GET /regions` | 진단 조건·지역 미게시 예외 상태 |
+| 카테고리 상세 | `GET /categories/{key}` | 업종명·질문/브랜드 수 |
+| 지역 질문 목록·게이트 | `GET /categories/{key}/questions?region_id={uuid}` | 질문 slug·게시 여부 |
+| 이번 주 응답·인용·4주 셀 | `GET /questions/{slug}/results?region_id={uuid}&week=` | 6 AI 언급 지도·인용 출처 유형·4주 언급률 |
+| 4주 순위 추이(상위 10 + 우리) | `GET /questions/{slug}/history?region_id={uuid}&weeks=5[&entity=]` | 순위 추이 SVG·급상승 경쟁사 |
+| 브랜드 검색 | `GET /entities/search?q=&region_id={uuid}` | 우리 브랜드 엔티티 매칭 |
+| 지역 순위·점수·언급 | `GET /entities/{id}/overview?region_id={uuid}` | 순위/점수/10위 격차 |
+| 인용 도메인 유형 | `GET /categories/{key}/citations?limit=50&urls=0` | 출처 유형 분류 |
+| 전국 카테고리 벤치마크 | `GET /categories/{key}/matrix?limit=10` | 전국 AI 언급률 카드 |
+| 방법론 | `GET /methodology` | 방법론 버전(v7.2) 표기 |
+
+### GenRank.com 원본 페이지 딥링크 (`geo_doctor/links.py`)
+
+| 데이터 | 원본 페이지 URL 규칙 | 화면 위치 |
+|---|---|---|
+| 질문 순위·4주 추이·인용 출처 | `https://www.genrank.com/ko-kr/q/{question_slug}` | 진단 상단·요약 카드·추이/출처/경쟁사 카드 헤더·처방전 섹션 헤더·푸터 |
+| 지역×업종 결과 | `https://www.genrank.com/ko-kr/c/{category_key}/r/{region_slug}` | 진단 조건 사이드바·요약 카드·처방전 상단·공유 |
+| 카테고리 전체 순위 | `https://www.genrank.com/ko-kr/c/{category_key}` | 진단 사이드바·전국 벤치마크·공유 |
+| 브랜드(엔티티) 페이지 | `https://www.genrank.com/ko-kr/e/{name slug}-{region_slug}` (예: `.../e/bls%EC%9D%98%EC%9B%90-%EB%B3%B8%EC%A0%90-seoul-gangnam`) | 요약 카드·사이드바·처방전 상단/푸터·공유 |
+| 인용 출처 색인·지역 지수·방법론 | `/ko-kr/sources` · `/ko-kr/r` · `/methodology` | 데이터 출처 카드·전역 푸터·헤더 `GenRank.com ↗` |
+
+---
+
+## 🖼 화면 — 라이브 배포 실측 스크린샷 (모바일 390×844 · 데스크톱 1440×900)
+
+실데이터(live) 모드로 배포된 라이브 URL을 Chromium으로 실제 렌더링해 캡처한 화면입니다(`docs/screenshots/`).
+
+| 홈 (첫 화면 = 역전 시뮬레이터) | 진단 결과 (역전 시뮬레이터 + GenRank 원본 링크) | 처방전 (체크리스트·텍스트 복사) |
+|---|---|---|
+| ![홈 모바일 390×844](docs/screenshots/live-home-mobile-390x844.png) | ![진단 모바일 390×844](docs/screenshots/live-diagnose-mobile-390x844.png) | ![처방전 모바일 390×844](docs/screenshots/live-prescription-mobile-390x844.png) |
+| ![홈 데스크톱 1440×900](docs/screenshots/live-home-desktop-1440x900.png) | ![진단 데스크톱 1440×900](docs/screenshots/live-diagnose-desktop-1440x900.png) | ![처방전 데스크톱 1440×900](docs/screenshots/live-prescription-desktop-1440x900.png) |
+
+- 공유 카드 & GenRank 연결: `docs/screenshots/live-share-mobile-390x844.png` · `docs/screenshots/live-share-desktop-1440x900.png`
+- 전체 페이지(스크롤 전체) 모바일 캡처: `docs/screenshots/live-home-mobile-full.png` · `live-diagnose-mobile-full.png` · `live-prescription-mobile-full.png`
+- 대표 OG 이미지(1200×630, `og:image`): `docs/screenshots/og-image-1200x630.png` ← 서버 `GET /og-image.png` 200 OK
+- 모바일 390×844에서 가로 오버플로 0 · 콘솔 에러 0 · 글꼴 크기 10.5px 이상 · 44px 이상 터치 영역 · sticky 하단 CTA(처방전) · 시뮬레이터 결과 1열 카드로 가독성 확보
+
+### 검색 노출 (SEO · 공유 미리보기)
+- 모든 페이지 `<head>`에 `og:title` · `og:description` · **`og:image`**(1200×630 PNG 절대 URL) · `og:url` · `og:image:width/height/alt` · `twitter:card=summary_large_image` · `twitter:title/description/image` · `link rel=canonical` · `application/ld+json`(WebApplication, `isBasedOn` GenRank.com) · `robots: index,follow` · `theme-color`.
+- `GET /og-image.png` → 200 OK `image/png` (104 KB, 1200×630, `static/og/geo-doctor-og-1200x630.png`), `GET /robots.txt`(Sitemap 안내), `GET /sitemap.xml`(홈·진단·처방전·공유 10 URL).
+
+---
+
+## 🚀 이번 v2 보강(2026-12-22)에서 바뀐 것 — 1차 심사 감점 대응
+
+| 1차 감점 포인트 | v2 개선 |
+|---|---|
+| GenRank.com 연결 (+5) — 데이터 화면에 원본 링크 없음 | `geo_doctor/links.py` 딥링크를 진단·처방전·공유·홈·푸터 모든 데이터 영역에 삽입 (질문·지역 결과·카테고리·브랜드·출처). 1차 감점의 원인(링크 부재)을 직접 해소 |
+| 검색 노출 — `og:image` 없음 (0/3) | 대표 OG 이미지 PNG(1200×630) 제작·서빙(`/og-image.png`, 200 OK) + `og:image`/`og:title`/`og:description`/`twitter:card`/canonical/JSON-LD + `robots.txt`·`sitemap.xml` |
+| 디자인과 만듦새 (+3.3) — 모바일 실측 자료 없음 | Playwright 390×844·1440×900 실측 캡처를 `docs/screenshots/`와 위 README에 수록. 모바일 가독성 수정: 시뮬레이터 결과 1열 카드화, 6 AI 지도 헤더 라벨 정리(브리핑 등)·열 폭 확대, 차트 축 글꼴 11px/대비 강화, 급상승 경쟁사 줄바꿈 정리, 전국 벤치마크 중복 부제 제거 |
+| README 실행 명령·호출 API 경로 미확인 (0.5/3) | README 최상단에 Quick start 명령, 실제 호출 API v2 경로 표, 라이브 URL, 모바일/데스크톱 스크린샷, 기존 대시보드와 다른 점 표를 배치 |
+| 독창성 0 · 데이터의 새 쓰임 · 사용자와 문제 — “흔한 진단 대시보드·첫 화면은 입력 폼” | **AI 순위 역전 처방 시뮬레이터**를 홈 첫 화면·진단 결과·처방전 3곳에 배치(홈 첫 화면에서 6 AI 칩·1/2/3답변 클릭 → 예상 점수·역전 판정 즉시 갱신). 진단 결과에도 요약 바로 아래 시뮬레이터 카드. 처방전·체크리스트 **텍스트 복사 버튼** 추가 |
+| 안정성 — 느린 응답 안내(1/3)·새 측정 주 갱신 절차 | 로딩 안내 문구 보강(`sim-sub`·`예상 GenRank 점수 (추정)` 표기), README에 주간 스냅샷 갱신 절차(§9)와 실패 시 자동 폴백 명시 |
 
 ---
 
@@ -73,6 +171,8 @@
 | `/api/diagnosis/{region}/{category}/{brand}` | 진단 JSON | 화면과 동일한 교차 계산 결과 |
 | `/api/simulate/{region}/{category}/{brand}?surface=&extra=` | 시뮬레이터 JSON | 1답변 역전 계산 |
 | `/share-card/{region}/{category}/{brand}.png?ratio=og\|square` | 공유 카드 PNG | Pillow 서버 렌더 |
+| `/og-image.png` | 대표 OG 이미지 | 1200×630 PNG · 모든 페이지 `og:image`/`twitter:image` 대상 |
+| `/robots.txt` · `/sitemap.xml` | 검색 노출 | 크롤러 안내 · 홈·진단·처방전·공유 10개 URL |
 
 모바일 390×844(단일 컬럼) 우선, 데스크톱 1440×900에서 사이드바+대시보드로 확장됩니다. Pretendard 미설치 환경에서도 `Noto Sans KR`/`Apple SD Gothic Neo`/`Malgun Gothic`/system-ui로 자연스럽게 대체됩니다. 아이콘·차트는 모두 인라인 SVG/CSS로 외부 CDN 없이 동작합니다.
 
@@ -269,11 +369,11 @@ docker run -p 8000:8000 -e GENRANK_API_KEY=... geo-doctor
 
 ## 11. 검증 결과
 
-- `tests/test_geo_doctor.py`: 단위 테스트 **49건 전체 통과** (기존 서초 손계산 16.7%·20.8%·41.7%·0.4점·1답변·인용 38·급상승 3곳·시뮬레이터·전국 벤치마크·순위권 밖·라이브 빌더·미게시 + **B1~B6·B8 회귀**: 시뮬레이터 채널 스키마·NaN/undefined 0, UUID region_id, score=None 템플릿 가드, history.entities 순서 최신 순위, cells_4w 패널 모델 필터, 전주 비교 없음 문구, serpapi/* model_id 라벨, B5 잔여 영문 모델명 비노출(체크리스트·배지·시뮬레이터·표), 점수 반올림, 429 Retry-After 지수 백오프·QUOTA_EXCEEDED 미재시도·캐시 키 정규화, 실서버 모드 전체 렌더).
-- `scripts/verify.py`: HTTP·정적·보안·브라우저 검증 **71개 항목 전 항목 PASS** → `verify_report.json` (NaN/undefined 0건, 영문 모델명 0건, 금지 지시문 0건, 키 노출 0건 포함).
+- `tests/test_geo_doctor.py`: 단위 테스트 **57건 전체 통과** (기존 서초 손계산 16.7%·20.8%·41.7%·0.4점·1답변·인용 38·급상승 3곳·시뮬레이터·전국 벤치마크·순위권 밖·라이브 빌더·미게시 + **B1~B6·B8 회귀**: 시뮬레이터 채널 스키마·NaN/undefined 0, UUID region_id, score=None 템플릿 가드, history.entities 순서 최신 순위, cells_4w 패널 모델 필터, 전주 비교 없음 문구, serpapi/* model_id 라벨, B5 잔여 영문 모델명 비노출(체크리스트·배지·시뮬레이터·표), 점수 반올림, 429 Retry-After 지수 백오프·QUOTA_EXCEEDED 미재시도·캐시 키 정규화, 실서버 모드 전체 렌더).
+- `scripts/verify.py`: HTTP·정적·보안·SEO·브라우저 검증 **78개 항목 전 항목 PASS** → `verify_report.json` (NaN/undefined 0건, 영문 모델명 0건, 금지 지시문 0건, 키 노출 0건 포함).
   - `/api/health`, `/api/index`, `/api/diagnosis/...`, `/api/simulate/...`, HTML 9개(홈·진단 3종·처방전·공유·순위권 밖·미게시·404), 공유 카드 PNG 2종(1200×630·1080×1080) 크기·형식, 모든 페이지의 `출처: GenRank.com`·면책·데모 배너 문구.
   - 프론트엔드 키 노출 0건, 금지 지시문 문구 0건.
-- `scripts/screenshots.py` + `verify_screens.json`: 실제 로컬 서버를 Chromium(Playwright)으로 열어 **12개 화면 뷰포트 렌더링 200 · 콘솔 에러 0건 · 페이지 에러 0건 · 가로 오버플로 0건 · 화면 DOM NaN/undefined 0건 · 영문 모델명 0건**, 상호작용 4종(빠른 예시→진단 이동, 지역 시트 검색, 시뮬레이터 JS=서버 계산 + 채널 목록 표시 + 결과 AI 이름 `AI 브리핑`, 체크리스트 localStorage 유지 + 최근 본 진단, 링크 복사 토스트) 통과. 시뮬레이터 화면은 모바일·데스크톱 요소 스크린샷(`15_simulator_mobile_390x844.png`·`16_simulator_desktop_1440x900.png`)으로도 별도 저장했습니다.
+- `scripts/screenshots.py` + `verify_screens.json`: 실제 로컬 서버를 Chromium(Playwright)으로 열어 **12개 화면 뷰포트 렌더링 200 · 콘솔 에러 0건 · 페이지 에러 0건 · 가로 오버플로 0건 · 화면 DOM NaN/undefined 0건 · 영문 모델명 0건**, 상호작용 6종(빠른 예시→진단 이동, 지역 시트 검색, **홈 역전 시뮬레이터 ChatGPT 2답변 → 12.6점**, 시뮬레이터 JS=서버 계산 + 채널 목록 표시 + 결과 AI 이름 `AI 브리핑`, 체크리스트 localStorage 유지 + 최근 본 진단 + **처방전 텍스트 복사**, 링크 복사 토스트) 통과. 시뮬레이터 화면은 모바일·데스크톱 요소 스크린샷(`15_simulator_mobile_390x844.png`·`16_simulator_desktop_1440x900.png`)으로도 별도 저장했습니다.
 - 스크린샷(`screenshots/`):
   - 모바일 390×844: `01_home_mobile_390x844.png`, `02_diagnosis_mobile_390x844.png`, `03_prescription_mobile_390x844.png`, `04_share_mobile_390x844.png`, `05_exception_out_of_rank_mobile_390x844.png`, `06_exception_unpublished_mobile_390x844.png`, `11_diagnosis_gangnam_mobile_390x844.png`, `12_diagnosis_mapo_mobile_390x844.png` (+ 각 `*_full.png`)
   - 데스크톱 1440×900: `07_home_desktop_1440x900.png`, `08_dashboard_desktop_1440x900.png`(+full), `09_prescription_desktop_1440x900.png`, `10_share_desktop_1440x900.png`
@@ -290,6 +390,7 @@ geo-doctor/
 ├── wsgi.py                         # WSGI 진입점
 ├── geo_doctor/
 │   ├── config.py                   # GENRANK_API_KEY(os.environ) · 모드·배너
+│   ├── links.py                    # GenRank.com 원본 페이지 딥링크(질문·카테고리·지역·브랜드·출처)
 │   ├── labels.py                   # 한국어 라벨·유형·주차 표기
 │   ├── derive.py                   # 순수 교차 계산(격차·온도·출처·급상승·시뮬레이터·체크리스트)
 │   ├── charts.py                   # 서버 렌더 SVG(순위 추이·도넛·스파크라인)
@@ -304,10 +405,13 @@ geo-doctor/
 ├── scripts/
 │   ├── build_demo_snapshots.py     # 2026-52 공개 실측값 → 데모 스냅샷 생성
 │   ├── fetch_snapshots.py          # GENRANK_API_KEY로 주간 스냅샷 갱신(서버 전용)
-│   ├── verify.py                   # HTTP·정적·보안·단위 테스트 → verify_report.json
-│   └── screenshots.py              # Playwright 캡처 + 콘솔/상호작용 검증
+│   ├── verify.py                   # HTTP·정적·보안·SEO·단위 테스트 → verify_report.json
+│   ├── screenshots.py              # Playwright 캡처 + 콘솔/상호작용 검증
+│   └── build_og_image.py           # 대표 OG 이미지(1200×630 PNG) 생성 → static/og/
 ├── tests/test_geo_doctor.py        # unittest 49건
 ├── screenshots/                    # 실제 화면 캡처 12종 + full + 시뮬레이터 2종 + 공유 카드 2종
+├── docs/screenshots/               # 라이브 배포(실데이터 모드) 모바일·데스크톱 실측 캡처 + 대표 OG 이미지
+├── static/og/geo-doctor-og-1200x630.png  # og:image 대표 이미지(서버 200 OK)
 ├── requirements.txt · Dockerfile · Procfile · render.yaml
 ├── .env.example · .gitignore · LICENSE
 ├── verify_report.json              # 검증 리포트

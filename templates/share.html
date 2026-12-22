@@ -39,6 +39,18 @@
       </button>
     </div>
 
+    <section class="card gr-card" aria-labelledby="gr-card-title">
+      <h2 id="gr-card-title" class="card-title">GenRank.com 원본에서 직접 확인</h2>
+      <p class="small">이 처방전의 모든 수치는 아래 GenRank.com 공개 페이지에서 같은 측정 주({{ d.weekLabel }} · {{ d.weekStart }}) 기준으로 확인할 수 있어요.</p>
+      <div class="gr-card-links">
+        <a class="gr-link gr-link-strong" href="{{ d.links.question }}" target="_blank" rel="noopener">{{ d.region.nameKo }} {{ d.category.nameKo }} 질문 페이지 ↗</a>
+        {% if d.links.brand %}<a class="gr-link" href="{{ d.links.brand }}" target="_blank" rel="noopener">{{ d.brand.name }} 브랜드 페이지 ↗</a>{% endif %}
+        {% if d.links.regionCategory %}<a class="gr-link gr-link-ghost" href="{{ d.links.regionCategory }}" target="_blank" rel="noopener">{{ d.region.nameKo }} {{ d.category.nameKo }} 지역 결과 ↗</a>{% endif %}
+        {% if d.links.category %}<a class="gr-link gr-link-ghost" href="{{ d.links.category }}" target="_blank" rel="noopener">{{ d.category.nameKo }} 카테고리 전체 순위 ↗</a>{% endif %}
+        <a class="gr-link gr-link-ghost" href="{{ d.links.sources }}" target="_blank" rel="noopener">AI가 인용한 출처 ↗</a>
+      </div>
+    </section>
+
     <section class="card save-row-card">
       <h2 class="card-title">저장 · 내보내기</h2>
       <div class="save-buttons">
@@ -86,6 +98,7 @@
     <div class="note-box">
       <p>· 카드 하단에 <strong>출처: GenRank.com</strong>과 측정 주가 항상 고정됩니다.</p>
       <p>· <strong>AI가 추천한 브랜드 순위입니다 (품질·판매 순위 아님)</strong></p>
+      <p>· 모든 진단·처방전 화면에서 GenRank.com 원본 질문·지역·브랜드 페이지로 바로 이동할 수 있어요: <a class="gr-link gr-link-mini" href="{{ d.links.question }}" target="_blank" rel="noopener">질문 페이지 ↗</a></p>
     </div>
   </aside>
 </div>

@@ -248,6 +248,70 @@ def main() -> int:
           "출처: GenRank.com" in card_src and DISC in card_src and "AI가 추천한 브랜드 순위입니다 (품질·판매 순위 아님)" in card_src,
           "3 texts", "ok")
 
+    # ---------- 5b. 2차 보강: GenRank.com 딥링크 · OG/Twitter 메타 · 역전 시뮬레이터 · robots/sitemap ----------
+    st, hdr, og_body = http_get("/og-image.png")
+    og_dims = og_fmt = None
+    try:
+        from PIL import Image
+        import io as _io
+        _im = Image.open(_io.BytesIO(og_body))
+        og_dims, og_fmt = _im.size, _im.format
+    except Exception:
+        pass
+    check("seo.og_image", "GET /og-image.png 200 · image/png · 1200×630 PNG",
+          st == 200 and "image/png" in hdr.get("Content-Type", "") and og_dims == (1200, 630) and og_fmt == "PNG",
+          "200 / image/png / 1200x630", {"status": st, "dims": og_dims, "format": og_fmt, "bytes": len(og_body), "content_type": hdr.get("Content-Type")})
+    seo_paths = ["/", "/diagnose/seoul-seocho/services-health-dental/81do-dental",
+                 "/prescription/seoul-seocho/services-health-dental/81do-dental",
+                 "/share/seoul-seocho/services-health-dental/81do-dental"]
+    seo_detail = {}
+    for pth in seo_paths:
+        st2, _, body = http_get(pth)
+        html = body.decode("utf-8", "ignore")
+        seo_detail[pth] = {
+            "status": st2,
+            "og_title": 'property="og:title"' in html,
+            "og_description": 'property="og:description"' in html,
+            "og_image": re.search(r'<meta property="og:image" content="[^"]+/og-image\.png"', html) is not None,
+            "twitter_card": 'name="twitter:card" content="summary_large_image"' in html,
+            "canonical": '<link rel="canonical"' in html,
+            "jsonld": 'application/ld+json' in html,
+        }
+    check("seo.og_meta", "홈·진단·처방전·공유 페이지에 og:title/og:description/og:image(+1200×630)·twitter:card·canonical·JSON-LD",
+          all(all(v[k] for k in ("og_title", "og_description", "og_image", "twitter_card", "canonical", "jsonld")) for v in seo_detail.values()),
+          "all true", seo_detail)
+    gr_detail = {}
+    for pth in seo_paths[1:]:
+        st2, _, body = http_get(pth)
+        html = body.decode("utf-8", "ignore")
+        gr_detail[pth] = {
+            "question": "https://www.genrank.com/ko-kr/q/services-health-dental--seoul-seocho" in html,
+            "region_category": "https://www.genrank.com/ko-kr/c/services-health-dental/r/seoul-seocho" in html,
+            "brand": re.search(r'href="https://www\.genrank\.com/ko-kr/e/[^"]+-seoul-seocho"', html) is not None,
+            "sources": "https://www.genrank.com/ko-kr/sources" in html,
+        }
+    check("genrank.deep_links", "진단·처방전·공유 화면에 GenRank.com 질문/지역·카테고리/브랜드/출처 원본 링크",
+          all(all(v.values()) for v in gr_detail.values()), "all true", gr_detail)
+    st_r, hdr_r, body_r = http_get("/robots.txt")
+    st_s, hdr_s, body_s = http_get("/sitemap.xml")
+    check("seo.robots_sitemap", "robots.txt(사이트맵 안내)·sitemap.xml 200",
+          st_r == 200 and b"Sitemap:" in body_r and st_s == 200 and b"/diagnose/seoul-seocho/services-health-dental/81do-dental" in body_s,
+          "200", {"robots": st_r, "sitemap": st_s})
+    st_h, _, body_h = http_get("/")
+    html_h = body_h.decode("utf-8", "ignore")
+    check("feature.home_simulator", "홈 첫 화면에 AI 순위 역전 처방 시뮬레이터(6개 AI 칩·1/2/3답변·예상 점수) 포함",
+          'id="home-sim"' in html_h and 'id="home-sim-data"' in html_h and 'id="hsim-surface-name"' in html_h,
+          "home-sim", "ok" if 'id="home-sim"' in html_h else "missing")
+    st_d, _, body_d = http_get("/diagnose/seoul-seocho/services-health-dental/81do-dental")
+    html_d = body_d.decode("utf-8", "ignore")
+    check("feature.diagnose_simulator", "진단 결과 화면에도 1답변 역전 시뮬레이터 카드 포함",
+          'id="simulator"' in html_d and 'id="sim-data"' in html_d, "simulator", "ok" if 'id="simulator"' in html_d else "missing")
+    st_p, _, body_p = http_get("/prescription/seoul-seocho/services-health-dental/81do-dental")
+    html_p = body_p.decode("utf-8", "ignore")
+    check("feature.rx_copy_text", "처방전 페이지에 체크리스트·처방 요약 텍스트 복사 버튼·평문 포함",
+          'id="copy-rx-btn"' in html_p and 'id="rx-copy-text"' in html_p and "[다음 주 체크리스트]" in html_p,
+          "copy button", "ok" if 'id="copy-rx-btn"' in html_p else "missing")
+
     # ---------- 6. 정적 검사: 키 노출 · 금지 지시문 ----------
     static_files = []
     for sub in ("static", "templates"):

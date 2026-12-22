@@ -52,12 +52,12 @@ def rank_history_svg(history: dict, width: int = 420, height: int = 210) -> str:
     for t in ticks:
         yy = y(t)
         parts.append(f'<line x1="{left:.1f}" y1="{yy:.1f}" x2="{right:.1f}" y2="{yy:.1f}" stroke="#E2E8F0" stroke-width="1"/>')
-        parts.append(f'<text x="{left-6:.1f}" y="{yy+3:.1f}" text-anchor="end" font-size="9" fill="#64748B">{t}위</text>')
+        parts.append(f'<text x="{left-6:.1f}" y="{yy+3.5:.1f}" text-anchor="end" font-size="11" font-weight="600" fill="#475569">{t}위</text>')
     # x labels
     n = len(weeks)
     for i, w in enumerate(weeks):
         xx = _x(i, n, left, right)
-        parts.append(f'<text x="{xx:.1f}" y="{height-8}" text-anchor="middle" font-size="9" fill="#64748B">{escape(week_tick(w))}</text>')
+        parts.append(f'<text x="{xx:.1f}" y="{height-7}" text-anchor="middle" font-size="11" font-weight="600" fill="#475569">{escape(week_tick(w))}</text>')
     # series
     for s in series:
         color = s.get("color", "#0F766E")

@@ -23,6 +23,7 @@
     </div>
     <a class="btn btn-amber" href="{{ url_for('home') }}?region={{ (snap.nearbyRegions or [{}])[0].id if snap.nearbyRegions else '' }}&amp;category={{ (snap.nearbyRegions or [{}])[0].categoryKey if snap.nearbyRegions else '' }}">가까운 지역 보기 →</a>
     <p class="note-small">결과 대신 가까운 공개 지역을 안내하고, 없는 점수를 0으로 채우지 않습니다.</p>
+    <p class="note-small"><a class="gr-link gr-link-mini" href="{{ GR_REGIONS }}" target="_blank" rel="noopener">GenRank.com 지역 지수에서 공개 지역 보기 ↗</a></p>
     {% if snap.get('dataOrigin') == 'demo-exception-state' %}
     <p class="note-small"><strong>예외 상태 예시 데이터</strong> — UI 확인용이며 실제 측정 결과가 아닙니다. (서울 강남구·송파구·마포구 추천은 예시)</p>
     {% endif %}
