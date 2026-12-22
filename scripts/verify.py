@@ -406,9 +406,42 @@ def main() -> int:
     check("v4.home_first_screen", "홈 첫 화면에 역전 타깃(1곳)·실행 브리프·AI 불일치 인덱스·발견 3가지가 첫 스크롤 안에 순서대로 배치",
           all(x in html_h for x in ("이번 주, 딱", "battle-slip", "원클릭 주간 실행 브리프", "주간 브리프 복사",
                                      "AI 6곳 불일치 인덱스", "데이터에서 바로 찾은 발견 3가지", "내 브랜드로 받기"))
-          and html_h.index("battle-slip") < html_h.index("diagnosis-form-card") < html_h.index("disagreement") < html_h.index("discoveries"),
+          and html_h.index('id="home-sim"') < html_h.index('id="diagnosis-form-card"') < html_h.index('id="disagreement"') < html_h.index('id="discoveries"'),
           "작전 슬립 → 폼 → 불일치 → 발견",
-          "order ok" if html_h.index("battle-slip") < html_h.index("diagnosis-form-card") < html_h.index("disagreement") < html_h.index("discoveries") else "order differs")
+          "order ok" if html_h.index('id="home-sim"') < html_h.index('id="diagnosis-form-card"') < html_h.index('id="disagreement"') < html_h.index('id="discoveries"') else "order differs")
+    home_gr_ok = ("https://www.genrank.com/ko-kr/q/services-health-dental--seoul-seocho" in html_h
+                  and "https://www.genrank.com/ko-kr/c/services-health-dental/r/seoul-seocho" in html_h
+                  and re.search(r'href="https://www\.genrank\.com/ko-kr/e/[^"]+-seoul-seocho"', html_h) is not None
+                  and "https://www.genrank.com/ko-kr/sources" in html_h)
+    check("genrank.home_specific_links", "홈 첫 화면 데이터 옆에도 GenRank.com 질문·지역×업종·브랜드(엔티티)·출처 구체 URL 링크",
+          home_gr_ok, "question + regionCategory + brand entity + sources",
+          {"question": "q/services-health-dental--seoul-seocho" in html_h,
+           "region": "/c/services-health-dental/r/seoul-seocho" in html_h,
+           "brand": re.search(r'/e/[^"]+-seoul-seocho', html_h) is not None,
+           "sources": "/sources" in html_h})
+    brand_links = re.findall(r'href="(/battle/[^"]+|/diagnose/[^"]+)"', html_h)
+    check("seo.brand_addresses_visible", "홈 푸터에서 브랜드별 주소(작전서·진단)를 클릭 가능한 링크로 보여 준다(3개 지역×업종 이상)",
+          len(set(brand_links)) >= 6 and any("/battle/seoul-gangnam/" in p for p in brand_links)
+          and any("/diagnose/seoul-mapo/" in p for p in brand_links),
+          "6+ brand-specific links", sorted(set(brand_links))[:8])
+    brief_clean = ("[" not in (br.get("paragraph") or "")) and ("[ ]" not in (br.get("faqText") or ""))
+    check("v4.brief_no_placeholders", "실행 브리프 문단·FAQ가 빈칸([ ]) 없는 완성 문안이다(강점·주소 입력용 대괄호 없음)",
+          brief_clean and "서울 서초구에서 치과를 운영하는 곳입니다." in (br.get("paragraph") or "")
+          and "확인하세요" in (br.get("paragraph") or ""),
+          "no [ ] placeholders", (br.get("paragraph") or "")[:140])
+    js_src = open(os.path.join(ROOT, "static", "js", "app.js"), encoding="utf-8").read()
+    macros_src = open(os.path.join(ROOT, "templates", "_macros.html"), encoding="utf-8").read()
+    check("v4.empty_and_slow_states", "빈 결과(응답·인용 없음)·느린 응답·API 오류 안내가 각각 화면/코드에 있다",
+          ("빈 결과" in macros_src and "수집되지 않았습니다" in macros_src and "empty-box" in macros_src)
+          and ("AI 6곳 응답 분석 중" in js_src and "aria-busy" in js_src)
+          and ("요청이 20초를 넘기거나" in html_h and "slow-note" in html_h)
+          and ("banner-fallback" in html_h or "banner-fallback" in open(os.path.join(ROOT, "templates", "base.html"), encoding="utf-8").read()),
+          "empty + slow + error",
+          {"empty": "빈 결과" in macros_src, "slow_js": "AI 6곳 응답 분석 중" in js_src, "slow_html": "요청이 20초를 넘기거나" in html_h})
+    check("v4.top_matter", "README 첫 60줄 안에 무엇인지·실행 방법·호출 API v2 경로·브랜드별 주소·페이지별 메타·빈결과/느린응답 처리가 요약되어 있다",
+          all(x in open(os.path.join(ROOT, "README.md"), encoding="utf-8").read()[:6000]
+              for x in ("30초 요약", "pip install -r requirements.txt", "GET /questions/{slug}/results", "/battle/{region}/{category}/{brand}", "og:image", "빈 결과")),
+          "30초 요약 블록", "ok")
 
     # ---------- 6. 정적 검사: 키 노출 · 금지 지시문 ----------
     static_files = []

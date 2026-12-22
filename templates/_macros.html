@@ -107,7 +107,7 @@
     <div class="source-bar"><div class="bar-fill" style="width: {{ row.pct }}%; background: {{ row.color }}"></div></div>
   </div>
   {% endfor %}
-  {% if not d.sourceTypes %}<p class="muted">이 주에는 응답 인용 출처가 수집되지 않았어요.</p>{% endif %}
+  {% if not d.sourceTypes %}<p class="empty-box"><strong>빈 결과</strong> — 이 주에는 응답 인용 출처가 수집되지 않았어요. 다음 측정 주에 다시 확인하세요.</p>{% endif %}
 </div>
 {% endmacro %}
 
@@ -252,7 +252,12 @@
 
 {% macro disagreement_card(d) %}
 {% set dis = d.disagreement %}
-{% if dis %}
+{% if not dis %}
+<section class="card dis-card v4-disagreement" id="disagreement" aria-labelledby="dis-title-empty">
+  <div class="sec-kicker"><span class="mono-label">AI DISAGREEMENT INDEX</span><h2 id="dis-title-empty" class="card-title">AI 6곳 불일치 인덱스</h2></div>
+  <p class="empty-box"><strong>빈 결과</strong> — 이번 주 6개 AI 응답이 아직 수집되지 않았습니다. 응답이 들어오면 불일치 지수와 AI별 10위권 밖 비율을 계산합니다. 다음 측정 주에 다시 확인하세요.</p>
+</section>
+{% elif dis %}
 <section class="card dis-card v4-disagreement" id="disagreement" aria-labelledby="dis-title">
   <div class="dis-head">
     <div class="sec-kicker">
@@ -299,7 +304,7 @@
     <div class="step-body">
       <span class="step-label">무엇을</span>
       <h3 class="step-title">아래 문단 3줄 + FAQ 3문항</h3>
-      <p>그대로 붙여 넣고 <code>[ ]</code> 안만 우리 정보로 채우세요. 4주 언급·순위 수치는 GenRank.com 실측값이라 지우지 않는 게 좋아요.</p>
+      <p>그대로 붙여 넣어도 되는 완성 문안입니다. 4주 언급·순위 수치는 GenRank.com 실측값이라 지우지 않는 게 좋아요.</p>
       <div class="snippet">
         {% for line in brief.paragraphLines %}<p>{{ line }}</p>{% endfor %}
       </div>

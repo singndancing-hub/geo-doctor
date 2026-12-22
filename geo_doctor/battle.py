@@ -522,33 +522,39 @@ def build_weekly_brief(diagnosis: dict, surface_id: str | None = None, extra: in
 
     # ── 실행 문단 초안 (수치는 전부 이번 진단 실측값, [ ]만 사장님이 채움)
     cat_name = category.get('nameKo', '')
+    top_surf = max(diagnosis.get('surfaces') or [], key=lambda s: s.get('weight') or 0, default=None)
+    our_week = (diagnosis.get('disagreement') or {}).get('ourWeekCount')
+    n_ai = len(diagnosis.get('surfaces') or [])
     paragraph_lines = [
-        f"① {josa(brand['name'], '은는')} {region_full}에서 {josa(cat_name, '을를')} 운영하는 곳입니다. [대표 항목·강점 1줄]",
-        f"② 최근 4주 AI {len(diagnosis.get('surfaces') or [])}곳 답변 {brand.get('trials4w')}개 중 {brand.get('mentions4w')}개에서 언급됐고({brand.get('mentionRatePct')}), "
-        f"{diagnosis.get('weekLabel')} 기준 {region.get('nameKo', '')} {category.get('nameKo', '')} 지역 순위는 {brand.get('rankLabel')}"
+        f"① {josa(brand['name'], '은는')} {region_full}에서 {josa(cat_name, '을를')} 운영하는 곳입니다.",
+        f"② 최근 4주 AI {n_ai}곳 답변 {brand.get('trials4w')}개 중 {brand.get('mentions4w')}개에서 언급됐고({brand.get('mentionRatePct')}), "
+        f"{diagnosis.get('weekLabel')} 기준 {region.get('nameKo', '')} {cat_name} 지역 순위는 {brand.get('rankLabel')}"
         + (f" · {brand.get('scoreLabel')}점" if brand.get("score") is not None else "") + "입니다.",
-        "③ [주소 · 영업/진료시간 · 예약 링크]",
+        f"③ 방문 전 {cat_name} 항목·위치·예약 방법은 {main_domain}에서 확인하세요.",
     ]
     paragraph = "\n".join(paragraph_lines)
 
     faq = [
         {
             "q": f"{qtext}",
-            "a": f"{josa(brand['name'], '은는')} {region_full} {cat_name}입니다. [핵심 강점 1줄] 위치·예약: [주소/링크]",
+            "a": (f"{josa(brand['name'], '은는')} {region_full}에서 {josa(cat_name, '을를')} 운영하는 곳입니다. "
+                  f"최근 4주 AI {n_ai}곳 답변 {brand.get('trials4w')}개 중 {brand.get('mentions4w')}개에서 언급됐고, "
+                  f"지역 순위는 {brand.get('rankLabel')}"
+                  + (f"({brand.get('scoreLabel')}점)" if brand.get("score") is not None else "") + "입니다."),
         },
         {
             "q": f"{region.get('nameKo', '')} {cat_name} 고를 때 무엇을 확인해야 하나요?",
             "a": (f"이번 주 {region.get('nameKo', '')} {cat_name} AI 응답 인용 {diagnosis.get('sourceTypesTotal')}건 중 "
                   f"{src_line or '채널 유형별 분포'} 순입니다. "
-                  + (f"AI 가중치는 {max(diagnosis.get('surfaces') or [], key=lambda s: s.get('weight') or 0).get('shortName')} "
-                     f"{max(diagnosis.get('surfaces') or [], key=lambda s: s.get('weight') or 0).get('weightPct')}%가 가장 높습니다."
-                     if diagnosis.get("surfaces") else "")),
+                  + (f"AI 가중치는 {top_surf.get('shortName')} {top_surf.get('weightPct')}%가 가장 높습니다. " if top_surf else "")
+                  + "선택 전 공식 홈페이지·지도 프로필의 최신 정보를 확인하세요."),
         },
         {
             "q": f"{josa(brand['name'], '은는')} 어떤 곳인가요?",
-            "a": (f"{region_full}의 {cat_name}이며, 최근 4주 AI 언급 {brand.get('mentions4w')}/{brand.get('trials4w')}({brand.get('mentionRatePct')}), "
+            "a": (f"{region_full}에서 {josa(cat_name, '을를')} 운영하며, 최근 4주 AI 언급 {brand.get('mentions4w')}/{brand.get('trials4w')}({brand.get('mentionRatePct')}), "
                   f"지역 순위 {brand.get('rankLabel')}"
-                  + (f"({brand.get('scoreLabel')}점)" if brand.get("score") is not None else "") + "입니다. [대표 항목·주소 입력]"),
+                  + (f"({brand.get('scoreLabel')}점)" if brand.get("score") is not None else "")
+                  + (f", 이번 주 AI {n_ai}곳 중 {our_week}곳 언급" if our_week is not None else "") + "입니다."),
         },
     ]
     faq_text = "\n".join(f"Q{i}. {f['q']}\nA{i}. {f['a']}" for i, f in enumerate(faq, 1))
@@ -558,7 +564,7 @@ def build_weekly_brief(diagnosis: dict, surface_id: str | None = None, extra: in
          "text": (f"{surf}이(가) 이번 주 인용한 {combo.get('channelTotal', DASH)}건 중 {combo.get('count', DASH)}건({combo.get('sharePct', DASH)}%)이 "
                   f"{channel_label}입니다. 상위 도메인: {domain_list}")},
         {"no": 2, "label": "무엇을", "title": "아래 문단 3줄 + FAQ 3문항",
-         "text": "그대로 붙여 넣고 [ ] 안만 우리 정보로 채우세요. 4주 언급·순위 수치는 GenRank.com 실측값이라 지우지 않는 게 좋아요."},
+         "text": "그대로 붙여 넣어도 되는 완성 문안입니다. 4주 언급·순위 수치는 GenRank.com 실측값이라 지우지 않는 게 좋아요."},
         {"no": 3, "label": "언제 확인", "title": f"다음 측정 주 월요일 09:00 — {check_label}",
          "text": f"반영한 뒤 {nxt.isoformat()} 09:00 KST에 공개되는 다음 주 결과에서 '{surf}' 등장 여부를 확인하세요. 캘린더(.ics)로 알림을 받을 수 있어요."},
     ]

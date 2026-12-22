@@ -1,6 +1,6 @@
 {
   "reportTitle": "GEO 닥터 — AI 입소문 처방전 검증 리포트",
-  "generatedAt": "2026-12-22T18:01:33+09:00",
+  "generatedAt": "2026-12-22T18:13:28+09:00",
   "app": {
     "name": "GEO 닥터 (AI 입소문 처방전)",
     "stack": "Python 3.12 · Flask 3 · Jinja2 · Vanilla JS/CSS · Pillow(SVG 차트·PNG 공유 카드)",
@@ -18,8 +18,8 @@
     "pillow": "13.0.0"
   },
   "summary": {
-    "total": 95,
-    "passed": 95,
+    "total": 100,
+    "passed": 100,
     "failed": 0,
     "allPassed": true
   },
@@ -981,7 +981,7 @@
       "actual": {
         "status": 200,
         "ctype": "text/markdown; charset=utf-8; charset=utf-8",
-        "bytes": 2091
+        "bytes": 2280
       },
       "evidence": ""
     },
@@ -1014,6 +1014,64 @@
       "pass": true,
       "expected": "작전 슬립 → 폼 → 불일치 → 발견",
       "actual": "order ok",
+      "evidence": ""
+    },
+    {
+      "id": "genrank.home_specific_links",
+      "name": "홈 첫 화면 데이터 옆에도 GenRank.com 질문·지역×업종·브랜드(엔티티)·출처 구체 URL 링크",
+      "pass": true,
+      "expected": "question + regionCategory + brand entity + sources",
+      "actual": {
+        "question": true,
+        "region": true,
+        "brand": true,
+        "sources": true
+      },
+      "evidence": ""
+    },
+    {
+      "id": "seo.brand_addresses_visible",
+      "name": "홈 푸터에서 브랜드별 주소(작전서·진단)를 클릭 가능한 링크로 보여 준다(3개 지역×업종 이상)",
+      "pass": true,
+      "expected": "6+ brand-specific links",
+      "actual": [
+        "/battle/seoul-gangnam/services-health-dermatology/bls",
+        "/battle/seoul-mapo/places-cafes/copea",
+        "/battle/seoul-seocho/services-health-dental/81do-dental",
+        "/battle/seoul-seocho/services-health-dental/81do-dental.md?surface=openai/gpt-6-luna&amp;extra=1",
+        "/battle/seoul-seocho/services-health-dental/81do-dental?surface=openai/gpt-6-luna&amp;extra=1",
+        "/diagnose/seoul-gangnam/services-health-dermatology/bls",
+        "/diagnose/seoul-mapo/places-cafes/copea",
+        "/diagnose/seoul-seocho/services-health-dental/81do-dental"
+      ],
+      "evidence": ""
+    },
+    {
+      "id": "v4.brief_no_placeholders",
+      "name": "실행 브리프 문단·FAQ가 빈칸([ ]) 없는 완성 문안이다(강점·주소 입력용 대괄호 없음)",
+      "pass": true,
+      "expected": "no [ ] placeholders",
+      "actual": "① 81도치과교정과치과의원은 서울 서초구에서 치과를 운영하는 곳입니다.\n② 최근 4주 AI 6곳 답변 24개 중 4개에서 언급됐고(16.7%), 2026-52 기준 서초구 치과 지역 순위는 #12 · 10.3점입니다.\n③ 방문 전 치과 항목·위치·예약",
+      "evidence": ""
+    },
+    {
+      "id": "v4.empty_and_slow_states",
+      "name": "빈 결과(응답·인용 없음)·느린 응답·API 오류 안내가 각각 화면/코드에 있다",
+      "pass": true,
+      "expected": "empty + slow + error",
+      "actual": {
+        "empty": true,
+        "slow_js": true,
+        "slow_html": true
+      },
+      "evidence": ""
+    },
+    {
+      "id": "v4.top_matter",
+      "name": "README 첫 60줄 안에 무엇인지·실행 방법·호출 API v2 경로·브랜드별 주소·페이지별 메타·빈결과/느린응답 처리가 요약되어 있다",
+      "pass": true,
+      "expected": "30초 요약 블록",
+      "actual": "ok",
       "evidence": ""
     },
     {
@@ -1074,10 +1132,10 @@
     },
     {
       "id": "tests.unittest",
-      "name": "단위 테스트 69건 전체 통과",
+      "name": "단위 테스트 70건 전체 통과",
       "pass": true,
       "expected": "OK",
-      "actual": "Ran 69 tests in 0.740s / OK",
+      "actual": "Ran 70 tests in 0.768s / OK",
       "evidence": ""
     },
     {
@@ -1179,7 +1237,7 @@
         "brief_channel": "지역 전문 사이트",
         "brief_proj": "14.6",
         "brief_verdict": "10위 역전 예상 ✓ (12위 → 6위)",
-        "brief_copy": "[GEO 닥터 주간 1답변 역전 작전 브리프] 81도치과교정과치과의원 · 2026-52\n이번 주 뒤집을 1곳: AI 브리핑 × 지역 전문 사이트 (역전 효율 16.5)\n근거: 가중치 33% × 언급 결손 75% × 채널 점유 66.7%\n가정: AI 브리핑 2답변 추가 → 예상 14.6점 · 10위 역전 예상 ✓ (12위 → 6위)\n\n[어디에] 지역 전문 사이트 · dentstat.com(×2)\n\n[추가할 문단 초안]\n① 81도치과교정과치과의원은 서울 서초구에서 치과를 운영하는 곳입니다. [대표 항목·강점 1줄]\n② 최근 4주 AI 6곳 답변 24개 중 4개에서 언급됐고(16.7%), 2026-52 기준 서초구 치과 지역 순위는 #12 · 10.3점입니다.\n③ [주소 · 영업/진료시간 · 예약 링크]\n\n[FAQ 3문항]\nQ1. 서초 치과 추천해 줘\nA1. 81도치과교정과치과의원은 서울 서초구 치과입니다. [핵심 강점 1줄] 위치·예약: [주소/링크]\nQ2. 서초구 치과 고를 때 무엇을 확인해야 하나요?\nA2. 이번 주 서초구 치과 AI 응답 인용 38건 중 리뷰·중개 플랫폼 71.1%(map.naver.com ×10, place.naver.com ×10) 순입니다. AI 가중치는 AI 브리핑 33.0%가 가장 높습니다.\nQ3. 81도치과교정과치과의원은 어떤 곳인가요?\nA3. 서울 서초구의 치과이며, 최근 4주 AI 언급 4/24(16.7%), 지역 순위 #12(10.3점)입니다. [대표 항목·주소 입력]\n\n[확인] 12월 28일 (월) 09:00 KST · 출처: GenRank.com"
+        "brief_copy": "[GEO 닥터 주간 1답변 역전 작전 브리프] 81도치과교정과치과의원 · 2026-52\n이번 주 뒤집을 1곳: AI 브리핑 × 지역 전문 사이트 (역전 효율 16.5)\n근거: 가중치 33% × 언급 결손 75% × 채널 점유 66.7%\n가정: AI 브리핑 2답변 추가 → 예상 14.6점 · 10위 역전 예상 ✓ (12위 → 6위)\n\n[어디에] 지역 전문 사이트 · dentstat.com(×2)\n\n[추가할 문단 초안]\n① 81도치과교정과치과의원은 서울 서초구에서 치과를 운영하는 곳입니다.\n② 최근 4주 AI 6곳 답변 24개 중 4개에서 언급됐고(16.7%), 2026-52 기준 서초구 치과 지역 순위는 #12 · 10.3점입니다.\n③ 방문 전 치과 항목·위치·예약 방법은 jsdent.quv.kr에서 확인하세요.\n\n[FAQ 3문항]\nQ1. 서초 치과 추천해 줘\nA1. 81도치과교정과치과의원은 서울 서초구에서 치과를 운영하는 곳입니다. 최근 4주 AI 6곳 답변 24개 중 4개에서 언급됐고, 지역 순위는 #12(10.3점)입니다.\nQ2. 서초구 치과 고를 때 무엇을 확인해야 하나요?\nA2. 이번 주 서초구 치과 AI 응답 인용 38건 중 리뷰·중개 플랫폼 71.1%(map.naver.com ×10, place.naver.com ×10) 순입니다. AI 가중치는 AI 브리핑 33.0%가 가장 높습니다. 선택 전 공식 홈페이지·지도 프로필의 최신 정보를 확인하세요.\nQ3. 81도치과교정과치과의원은 어떤 곳인가요?\nA3. 서울 서초구에서 치과를 운영하며, 최근 4주 AI 언급 4/24(16.7%), 지역 순위 #12(10.3점), 이번 주 AI 6곳 중 0곳 언급입니다.\n\n[확인] 12월 28일 (월) 09:00 KST · 출처: GenRank.com"
       },
       "evidence": ""
     },
@@ -1217,19 +1275,19 @@
   "unitTests": {
     "command": "python3 -m unittest discover -s tests -v",
     "returncode": 0,
-    "ran": 69,
+    "ran": 70,
     "summary": "OK",
     "output_tail": [
-      "test_diagnose_and_home_show_v4_sections (test_geo_doctor.V4BattlePlanTests.test_diagnose_and_home_show_v4_sections) ... ok",
-      "test_disagreement_and_discoveries_per_pair (test_geo_doctor.V4BattlePlanTests.test_disagreement_and_discoveries_per_pair) ... ok",
-      "test_disagreement_index (test_geo_doctor.V4BattlePlanTests.test_disagreement_index) ... ok",
-      "test_discoveries_three_real_numbers (test_geo_doctor.V4BattlePlanTests.test_discoveries_three_real_numbers) ... ok",
+      "test_home_specific_genrank_links_and_brand_addresses (test_geo_doctor.V4BattlePlanTests.test_home_specific_genrank_links_and_brand_addresses) ... /workspace/work/geo-doctor-repo/tests/test_geo_doctor.py:1414: ResourceWarning: unclosed file <_io.TextIOWrapper name='/workspace/work/geo-doctor-repo/templates/_macros.html' mode='r' encoding='utf-8'>",
+      "  macros = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), \"templates\", \"_macros.html\"), encoding=\"utf-8\").read()",
+      "ResourceWarning: Enable tracemalloc to get the object allocation traceback",
+      "ok",
       "test_leverage_per_ai (test_geo_doctor.V4BattlePlanTests.test_leverage_per_ai) ... ok",
       "test_reversal_target_seocho (test_geo_doctor.V4BattlePlanTests.test_reversal_target_seocho) ... ok",
       "test_weekly_brief_content (test_geo_doctor.V4BattlePlanTests.test_weekly_brief_content) ... ok",
       "",
       "----------------------------------------------------------------------",
-      "Ran 69 tests in 0.740s",
+      "Ran 70 tests in 0.768s",
       "",
       "OK"
     ]

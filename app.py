@@ -350,7 +350,20 @@ app.jinja_env.filters["pct0"] = lambda v: ("—" if v is None else (str(int(v)) 
 
 @app.context_processor
 def inject_globals():
+    brand_pages = []
+    try:
+        for r in _recent_pairs():
+            brand_pages.append({
+                "label": f"{r['regionName']} {r['categoryName']}",
+                "brand": r["brandName"],
+                "diagnose": url_for("diagnose", region=r["region"], category=r["category"], brand=r["brand"]),
+                "battle": url_for("battle", region=r["region"], category=r["category"], brand=r["brand"]),
+                "prescription": url_for("prescription", region=r["region"], category=r["category"], brand=r["brand"]),
+            })
+    except Exception:
+        brand_pages = []
     return {
+        "BRAND_PAGES": brand_pages,
         "meta_info": {
             "weekStart": "2026-12-20",
             "weekLabel": "2026-52",

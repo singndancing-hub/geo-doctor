@@ -13,8 +13,8 @@
   <p class="lead-kicker">AI 입소문 처방전 — 손님이 AI에게 물을 때, 왜 경쟁사만 나올까요?</p>
   <h1 class="hero-title">이번 주, 딱 <em>1곳</em>만 뒤집으세요.</h1>
   <p class="hero-sub">AI 6곳 중 <strong>어느 한 곳에서 답변 1개</strong>만 더 확보하면 목표 순위를 넘는 지점을 계산해, 이번 주 <strong>어디에 어떤 문단·FAQ를 쓸지</strong> 실행 브리프까지 만들어 드립니다.</p>
-  <p class="hero-persona">매주 월요일 오전 새 순위가 공개된 직후 · 동네 가게를 직접 홍보하는 사장님·마케터가 이번 주 홍보를 정하기 전 10분</p>
-  <p class="lead-next">다음 측정 주 공개: <strong>{{ home_brief.checkLabel }}</strong> — 그때 이번 주 1곳에 쓴 문단·FAQ의 결과와 다음 주 1곳을 다시 계산합니다.</p>
+  <p class="lead-next">다음 측정 주 공개: <strong>{{ home_brief.checkLabel }}</strong> · 매주 월요일 오전 9시 공개 직후, 동네 가게를 직접 홍보하는 사장님·마케터가 이번 주 홍보를 정하기 전 10분</p>
+  <p class="lead-actions"><a class="btn btn-primary lead-cta" href="#diagnosis-form-card">내 브랜드로 바로 받기 ↓</a><span class="lead-actions-note">또는 아래 예시 작전서에서 AI 칩을 눌러 확인해 보세요.</span></p>
 </section>
 
 <section class="battle-slip" id="home-sim" aria-labelledby="home-sim-title">
@@ -33,6 +33,12 @@
         <div><span class="lbl">{{ preview.target.label }}</span><strong>{% if preview.target.score is not none %}{{ '%.1f'|format(preview.target.score) }}점{% else %}—{% endif %}</strong><small>{{ preview.target.name }}</small></div>
         <div class="is-gap"><span class="lbl">격차</span><strong>{{ preview.gapScoreLabel }}점</strong><small>{% if preview.gapMentions is not none and preview.gapMentions > 0 %}{{ preview.gapMentions }}답변 차이{% else %}언급 {{ preview.brand.mentions4w }}/{{ preview.brand.trials4w }}{% endif %}</small></div>
       </div>
+      <p class="data-origin-links">
+        <span>이 수치의 GenRank.com 원본</span>
+        <a class="gr-link gr-link-mini" href="{{ preview.links.question }}" target="_blank" rel="noopener">서초 치과 질문 원본 ↗</a>
+        {% if preview.links.brand %}<a class="gr-link gr-link-mini" href="{{ preview.links.brand }}" target="_blank" rel="noopener">{{ preview.brand.name }} 브랜드 페이지 ↗</a>{% endif %}
+        <a class="gr-link gr-link-mini" href="{{ preview.links.regionCategory }}" target="_blank" rel="noopener">서초구 치과 지역 결과 ↗</a>
+      </p>
 
       <p class="sim-label"><span class="num-label">①</span> 어느 AI에서 답변이 늘면 뒤집히나?</p>
       <div class="sim-chips home-sim-chips" role="group" aria-label="공략 AI 선택">
@@ -183,7 +189,8 @@
       </div>
     </div>
     <button type="submit" class="btn btn-primary cta" id="diagnose-cta">이번 주 작전서 받기 →</button>
-    <p class="helper"> 지역·업종·브랜드를 고르면 이번 주 1곳과 실행 브리프를 계산해요</p>
+    <p class="helper">지역·업종·브랜드를 고르면 이번 주 1곳과 실행 브리프를 계산해요</p>
+    <p class="slow-note">실데이터 조회가 느릴 때(최대 15초): 버튼이 ‘AI 6곳 응답 분석 중…’으로 바뀌고, 요청이 20초를 넘기거나(요청당 타임아웃) API 오류가 나면 마지막 저장본(2026-52)으로 자동 전환해 상단에 안내합니다.</p>
     <p class="form-error" id="form-error" role="alert" hidden></p>
   </form>
   <div class="examples">
@@ -222,6 +229,8 @@
   <p class="trust-fine">AI가 추천한 브랜드 순위입니다 (품질·판매 순위 아님)</p>
   <p class="trust-links">
     <a class="gr-link gr-link-mini" href="https://www.genrank.com/ko-kr/q/services-health-dental--seoul-seocho" target="_blank" rel="noopener">GenRank.com 서초 치과 질문 ↗</a>
+    {% if preview.links.brand %}<a class="gr-link gr-link-mini" href="{{ preview.links.brand }}" target="_blank" rel="noopener">{{ preview.brand.name }} 브랜드 페이지 ↗</a>{% endif %}
+    <a class="gr-link gr-link-mini" href="{{ preview.links.regionCategory }}" target="_blank" rel="noopener">서초구 치과 지역 결과 ↗</a>
     <a class="gr-link gr-link-mini" href="{{ GR_HOME }}" target="_blank" rel="noopener">GenRank.com 전체 지수 ↗</a>
     <a class="gr-link gr-link-mini" href="{{ GR_SOURCES }}" target="_blank" rel="noopener">AI가 인용한 출처 ↗</a>
     <a class="gr-link gr-link-mini" href="{{ url_for('battle', region=preview.region.id, category=preview.category.key, brand=preview.brand.id) }}">예시 주간 작전서 ↗</a>

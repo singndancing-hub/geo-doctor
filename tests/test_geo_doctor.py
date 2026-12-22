@@ -1331,6 +1331,9 @@ class V4BattlePlanTests(unittest.TestCase):
         self.assertIn("역전 예상", brief["verdict"])
         self.assertIn("12위 → 10위", brief["rankLine"])
         self.assertIn("서울 서초구에서 치과를 운영하는 곳", brief["paragraph"])
+        self.assertNotIn("[", brief["paragraph"])
+        self.assertNotIn("[ ]", brief["faqText"])
+        self.assertIn("확인하세요", brief["paragraph"])
         self.assertEqual(len(brief["faq"]), 3)
         self.assertIn("서초 치과 추천해 줘", brief["faq"][0]["q"])
         self.assertIn("[GEO 닥터 주간 1답변 역전 작전 브리프]", brief["briefText"])
@@ -1393,6 +1396,24 @@ class V4BattlePlanTests(unittest.TestCase):
         r = self._get("/battle/seoul-yongsan/services-health-dental/x")
         self.assertEqual(r.status_code, 200)
         self.assertIn("아직 공개 전이에요", r.get_data(as_text=True))
+
+    def test_home_specific_genrank_links_and_brand_addresses(self):
+        home = self._get("/").get_data(as_text=True)
+        # 홈 첫 화면에도 데이터 옆에 브랜드·지역·질문별 GenRank.com 원본 링크가 구체 URL로 있다
+        self.assertIn("https://www.genrank.com/ko-kr/q/services-health-dental--seoul-seocho", home)
+        self.assertIn("https://www.genrank.com/ko-kr/c/services-health-dental/r/seoul-seocho", home)
+        self.assertRegex(home, r'href="https://www\.genrank\.com/ko-kr/e/[^"]+-seoul-seocho"')
+        self.assertIn("https://www.genrank.com/ko-kr/sources", home)
+        # 페이지별 브랜드 주소가 푸터에서 클릭 가능한 링크로 보인다
+        for path in ("/battle/seoul-gangnam/services-health-dermatology/bls",
+                     "/diagnose/seoul-mapo/places-cafes/copea",
+                     "/battle/seoul-seocho/services-health-dental/81do-dental"):
+            self.assertIn(f'href="{path}"', home)
+        # 빈 결과·느린 응답 안내가 코드와 화면에 있다
+        self.assertIn("요청이 20초를 넘기거나", home)
+        macros = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "templates", "_macros.html"), encoding="utf-8").read()
+        self.assertIn("빈 결과", macros)
+        self.assertIn("수집되지 않았습니다", macros)
 
     def test_diagnose_and_home_show_v4_sections(self):
         diag = self._get("/diagnose/seoul-seocho/services-health-dental/81do-dental").get_data(as_text=True)

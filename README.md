@@ -9,6 +9,17 @@
 손님이 ChatGPT·네이버 AI 브리핑·네이버 AI탭·Claude·Gemini·구글 AI 개요에 “서초 치과 추천해 줘”라고 물었을 때, 왜 경쟁 병원만 나오고 우리 브랜드는 안 나오는지 —
 **AI 6곳 중 가장 적은 노력(답변 1개)으로 순위를 뒤집는 1곳(AI × 인용 채널)을 계산해, 이번 주 어디에 어떤 문단·FAQ를 쓸지 실행 브리프로 만들어 주는 웹 서비스**입니다.
 
+## ⚡ 30초 요약 — 무엇인지 · 실행 방법 · 호출 API 경로 · 페이지별 주소
+
+- **무엇인지**: AI 6곳 중 “답변 1개로 순위가 뒤집히는 1곳”을 계산해 이번 주 문단 3줄 + FAQ 3문항 + 확인 일정(.ics)을 만들어 주는 **주간 1답변 역전 작전실**(`/battle/{region}/{category}/{brand}`).
+- **실행 방법**: `pip install -r requirements.txt` → `python3 app.py` (http://127.0.0.1:5000) · 운영 `gunicorn -w 2 -b 0.0.0.0:8000 app:app` · 실데이터 `GENRANK_API_KEY=... python3 app.py`. 키가 없으면 2026-52 실측 스냅샷 데모 모드로 100% 동작.
+- **실제 호출하는 GenRank.com API v2 경로** (Base `https://www.genrank.com/api/v2`, 서버 전용 `Authorization: Bearer $GENRANK_API_KEY`):
+  `GET /models?scope=regional` · `GET /regions` · `GET /categories/{key}` · `GET /categories/{key}/questions?region_id={uuid}` · `GET /questions/{slug}/results?region_id={uuid}&week=` · `GET /questions/{slug}/history?region_id={uuid}&weeks=5[&entity=]` · `GET /entities/search?q=&region_id={uuid}` · `GET /entities/{id}/overview?region_id={uuid}` · `GET /categories/{key}/citations?limit=50&urls=0` · `GET /categories/{key}/matrix?limit=10` · `GET /methodology`
+- **브랜드별 고유 주소**: `/diagnose/{region}/{category}/{brand}` · `/prescription/…` · `/battle/…` · `/share/…` (예: `/battle/seoul-seocho/services-health-dental/81do-dental`, `/battle/seoul-gangnam/services-health-dermatology/bls`, `/battle/seoul-mapo/places-cafes/copea`) + `/battle/….md` · `/calendar/….ics` · `/share-card/….png` · `/api/battle/…` — 모두 `sitemap.xml`에 등재
+- **페이지별 메타**: 페이지마다 `<title>`·`<meta name=description>`이 그 브랜드·그 화면의 값이고, `og:image`는 홈 `/og-image.png` · 진단·처방전·작전서·공유는 브랜드 공유 카드 `/share-card/{region}/{category}/{brand}.png`(1200×630). `canonical`·`twitter:card=summary_large_image`·JSON-LD 모든 페이지. 실제 태그 예시는 아래 “확인되지 않음 항목 해소 — 증빙 표”와 `docs/V4_EVIDENCE.md`.
+- **빈 결과·느린 응답·API 오류**: 빈 응답/인용→`.empty-box` “빈 결과 — 이번 주 응답이 아직 수집되지 않았습니다” / 느린 응답→버튼 “AI 6곳 응답 분석 중… (실데이터 최대 15초)”+`aria-busy`+정적 안내 / 요청 20초 초과(요청당 타임아웃)·API 오류→마지막 저장본 자동 전환+상단 배너 (`geo_doctor/live.py`, `app.py _resolve`).
+- **검증**: 단위 테스트 70건 OK · `scripts/verify.py` 100항목 PASS · Playwright 15화면 콘솔에러 0·가로 오버플로 0·상호작용 7종 통과.
+
 ---
 
 ## 🧭 v4 핵심 — “주간 1답변 역전 작전실(Battle Plan)”
@@ -65,7 +76,15 @@
 - 홈은 **① 리드 → ② 작전 슬립(좌: 시뮬레이터 / 우: 원클릭 브리프) → ③ 내 브랜드 폼 → ④ 불일치 인덱스 · 발견 3 → ⑤ 작동 순서** 순서. 모바일 390×844에서 1열로 자연스럽게 쌓이고 가로 오버플로 0.
 - 실측 캡처(로컬 390×844 · 1440×900, Playwright Chromium): `screenshots/01_home_mobile_390x844.png` · `07_home_desktop_1440x900.png` · `17_battle_mobile_390x844.png` · `18_battle_desktop_1440x900.png` · `08_dashboard_desktop_1440x900.png` · `09_prescription_desktop_1440x900.png` 및 라이브 캡처 `docs/screenshots/live-*.png`.
 
-### 6) “확인되지 않음” 항목 해소 — 증빙 표
+### 6) v4.1 보정 — 첫 재제출 피드백에서 확인된 회귀 바로잡기
+
+- **홈 첫 화면의 GenRank.com 원본 링크 회복**: 작전 슬립 수치 바로 아래·신뢰 지표·푸터에 그 데이터의 **질문 원본 / 브랜드 페이지(/ko-kr/e/…-seoul-seocho) / 지역×업종 결과(/ko-kr/c/…/r/seoul-seocho) / 인용 출처** 링크를 구체 URL로 다시 배치했고, 푸터에 **브랜드별 주소(작전서·진단) 목록**을 추가했습니다(3개 지역×업종 6개 링크).
+- **실행 브리프에서 `[ ]` 빈칸 제거**: 문단 3줄·FAQ 3문항을 **그대로 붙여 넣어도 되는 완성 문장**으로 생성합니다(예: “81도치과교정과치과의원은 서울 서초구에서 치과를 운영하는 곳입니다.” “방문 전 치과 항목·위치·예약 방법은 jsdent.quv.kr에서 확인하세요.”). “내용 없는 빈 칸”으로 보이던 대괄호 자리표시자를 없앴습니다.
+- **실행 방법·호출 API 경로를 README 최상단 ‘30초 요약’으로**: 무엇인지·`pip install … && python3 app.py`·호출하는 GenRank.com API v2 11개 경로·브랜드별 주소·페이지별 메타·빈 결과/느린 응답 처리를 첫 60줄 안에 요약했습니다.
+- **빈 결과·느린 응답·API 오류를 각각 명시**: 빈 응답/인용 → `.empty-box` “빈 결과 — 이번 주 응답이 아직 수집되지 않았습니다” (불일치 카드·출처 목록) / 느린 응답 → 버튼 “AI 6곳 응답 분석 중… (실데이터 최대 15초)” + `aria-busy` + 첫 화면 정적 안내 `.slow-note` / 요청 20초 초과·API 오류 → 마지막 저장본 자동 전환 + 상단 배너.
+- **첫 화면 바로 쓰기**: 리드 문구를 한 줄 줄이고 첫 화면에 **‘내 브랜드로 바로 받기 ↓’** 버튼을 추가했습니다.
+
+### 7) “확인되지 않음” 항목 해소 — 증빙 표
 
 | 이전 평가에서 확인되지 않았다는 항목 | v4 증빙 (코드·주소·실측) |
 |---|---|
@@ -103,8 +122,8 @@ python3 app.py                              # → http://127.0.0.1:5000
 #    운영 서버: gunicorn -w 2 -b 0.0.0.0:8000 app:app
 
 # 3) 검증
-python3 -m unittest discover -s tests -v    # 단위 테스트 69건
-python3 scripts/verify.py http://127.0.0.1:5000   # HTTP·보안·SEO·브리프·단위 테스트 95항목 → verify_report.json
+python3 -m unittest discover -s tests -v    # 단위 테스트 70건
+python3 scripts/verify.py http://127.0.0.1:5000   # HTTP·보안·SEO·브리프·단위 테스트 100항목 → verify_report.json
 ```
 
 Docker: `docker build -t geo-doctor . && docker run -p 8000:8000 -e GENRANK_API_KEY=... geo-doctor` · 헬스체크: `GET /api/health` (`mode: "live"|"demo"`, `appVersion: "2026-12-22.3"`).
@@ -477,8 +496,8 @@ docker run -p 8000:8000 -e GENRANK_API_KEY=... geo-doctor
 
 ## 11. 검증 결과
 
-- `tests/test_geo_doctor.py`: 단위 테스트 **69건 전체 통과** (기존 서초 손계산 16.7%·20.8%·41.7%·0.4점·1답변·인용 38·급상승 3곳·시뮬레이터·전국 벤치마크·순위권 밖·라이브 빌더·미게시 + B1~B6·B8 회귀 + **v4 `V4BattlePlanTests`**: 역전 타깃·AI별 1답변 레버리지·불일치 인덱스·발견 3가치 실측값·주간 브리프 문단/FAQ·`/battle`·`.md`·`/api/battle`·페이지별 og:image/메타).
-- `scripts/verify.py`: HTTP·정적·보안·SEO·브리프·브라우저 검증 **95개 항목 전 항목 PASS** → `verify_report.json` (NaN/undefined 0건, 영문 모델명 0건, 금지 지시문 0건, 키 노출 0건 포함).
+- `tests/test_geo_doctor.py`: 단위 테스트 **70건 전체 통과** (기존 서초 손계산 16.7%·20.8%·41.7%·0.4점·1답변·인용 38·급상승 3곳·시뮬레이터·전국 벤치마크·순위권 밖·라이브 빌더·미게시 + B1~B6·B8 회귀 + **v4 `V4BattlePlanTests`**: 역전 타깃·AI별 1답변 레버리지·불일치 인덱스·발견 3가치 실측값·주간 브리프 문단/FAQ·`/battle`·`.md`·`/api/battle`·페이지별 og:image/메타).
+- `scripts/verify.py`: HTTP·정적·보안·SEO·브리프·브라우저 검증 **100개 항목 전 항목 PASS** → `verify_report.json` (NaN/undefined 0건, 영문 모델명 0건, 금지 지시문 0건, 키 노출 0건 포함).
   - `/api/health`, `/api/index`, `/api/diagnosis/...`, `/api/simulate/...`, `/api/battle/...`(v4 실측값 10여 항목), HTML 11개(홈·진단 3종·처방전·작전서 2종·공유·순위권 밖·미게시·404), 공유 카드 PNG 2종(1200×630·1080×1080) 크기·형식, 모든 페이지의 `출처: GenRank.com`·면책·데모 배너 문구, 페이지별 제목·설명·og:image, CSS 그라데이션 0건.
   - 프론트엔드 키 노출 0건, 금지 지시문 문구 0건.
 - `scripts/screenshots.py` + `verify_screens.json`: 실제 로컬 서버를 Chromium(Playwright)으로 열어 **15개 화면 뷰포트 렌더링 200 · 콘솔 에러 0건 · 페이지 에러 0건 · 가로 오버플로 0건 · 화면 DOM NaN/undefined 0건 · 영문 모델명 0건**, 상호작용 7종(빠른 예시→진단 이동, 지역 시트 검색, **홈에서 AI 칩을 바꾸면 시뮬레이터·실행 브리프·복사 텍스트가 즉시 갱신(AI 브리핑 2답변 → 14.6점·지역 전문 사이트)**, 시뮬레이터 JS=서버 계산 + 채널 목록 표시 + 기본 결과 AI 이름 `ChatGPT`, 체크리스트 localStorage 유지 + 최근 본 진단 + 처방전 텍스트 복사, 링크 복사 토스트, **작전서 브리프·FAQ 클립보드 복사**) 통과.
@@ -515,10 +534,10 @@ geo-doctor/
 ├── scripts/
 │   ├── build_demo_snapshots.py     # 2026-52 공개 실측값 → 데모 스냅샷 생성
 │   ├── fetch_snapshots.py          # GENRANK_API_KEY로 주간 스냅샷 갱신(서버 전용)
-│   ├── verify.py                   # HTTP·정적·보안·SEO·브리프·단위 테스트 95항목 → verify_report.json
+│   ├── verify.py                   # HTTP·정적·보안·SEO·브리프·단위 테스트 100항목 → verify_report.json
 │   ├── screenshots.py              # Playwright 캡처 + 콘솔/상호작용 검증
 │   └── build_og_image.py           # 대표 OG 이미지(1200×630 PNG) 생성 → static/og/
-├── tests/test_geo_doctor.py        # unittest 69건
+├── tests/test_geo_doctor.py        # unittest 70건
 ├── screenshots/                    # 실제 화면 캡처(홈·진단·작전서·처방전·공유·예외) + 시뮬레이터 + 공유 카드
 ├── docs/screenshots/               # 라이브 배포(실데이터 모드) 모바일·데스크톱 실측 캡처 + 대표 OG 이미지
 ├── docs/V4_EVIDENCE.md             # v4 변경·검증 증빙 모음

@@ -1,5 +1,6 @@
 {% set mi = meta if (meta is defined and meta and meta.weekLabel) else meta_info %}
 {% set og_title = og_title|default(self.title()|striptags|trim) %}
+{% set fl = d.links if (d is defined and d and d.links) else (preview.links if (preview is defined and preview and preview.links) else none) %}
 {% set og_desc = og_desc|default("GenRank.com API v2 실데이터로 우리 브랜드의 AI 입소문을 진단하고, 10위 역전 처방전·1답변 역전 시뮬레이터·다음 주 체크리스트를 만들어 드립니다.") %}
 {% set canonical = (PUBLIC_ROOT ~ request.path) if (request and PUBLIC_ROOT) else (request.url.split('?')[0] if request else "https://web-production-114459f0.up.railway.app/") %}
 {% set og_image_url = og_image_override if (og_image_override is defined and og_image_override) else ((PUBLIC_ROOT ~ url_for('og_image')) if (request and PUBLIC_ROOT) else url_for('og_image')) %}
@@ -84,13 +85,21 @@
   <footer class="site-footer">
     <div class="site-footer-inner">
       <p class="footer-source">측정 주 {{ mi.weekLabel }} ({{ mi.weekStart }}) · 방법론 {{ mi.methodologyVersion }} · <strong>출처: GenRank.com</strong></p>
-      {% if d is defined and d and d.links %}
+      {% if fl %}
       <p class="footer-gr-context">
-        <span class="footer-gr-label">이 진단의 원본 데이터:</span>
-        {% if d.links.question %}<a class="gr-link gr-link-mini" href="{{ d.links.question }}" target="_blank" rel="noopener">{{ d.region.nameKo }} {{ d.category.nameKo }} 질문 페이지 ↗</a>{% endif %}
-        {% if d.links.regionCategory %}<a class="gr-link gr-link-mini" href="{{ d.links.regionCategory }}" target="_blank" rel="noopener">{{ d.region.nameKo }} 지역 결과 ↗</a>{% endif %}
-        {% if d.links.category %}<a class="gr-link gr-link-mini" href="{{ d.links.category }}" target="_blank" rel="noopener">{{ d.category.nameKo }} 카테고리 ↗</a>{% endif %}
-        {% if d.links.brand %}<a class="gr-link gr-link-mini" href="{{ d.links.brand }}" target="_blank" rel="noopener">{{ d.brand.name }} 브랜드 페이지 ↗</a>{% endif %}
+        <span class="footer-gr-label">이 진단의 원본 데이터(GenRank.com):</span>
+        {% if fl.question %}<a class="gr-link gr-link-mini" href="{{ fl.question }}" target="_blank" rel="noopener">질문 원본 페이지 ↗</a>{% endif %}
+        {% if fl.regionCategory %}<a class="gr-link gr-link-mini" href="{{ fl.regionCategory }}" target="_blank" rel="noopener">지역×업종 결과 ↗</a>{% endif %}
+        {% if fl.category %}<a class="gr-link gr-link-mini" href="{{ fl.category }}" target="_blank" rel="noopener">카테고리 ↗</a>{% endif %}
+        {% if fl.brand %}<a class="gr-link gr-link-mini" href="{{ fl.brand }}" target="_blank" rel="noopener">이 브랜드 페이지 ↗</a>{% endif %}
+        {% if fl.sources %}<a class="gr-link gr-link-mini" href="{{ fl.sources }}" target="_blank" rel="noopener">인용 출처 ↗</a>{% endif %}
+      </p>
+      {% endif %}
+      {% if BRAND_PAGES %}
+      <p class="footer-brand-pages"><span class="footer-gr-label">브랜드별 주소:</span>
+        {% for b in BRAND_PAGES %}
+        <a href="{{ b.battle }}">{{ b.label }} 작전서</a> · <a href="{{ b.diagnose }}">{{ b.label }} 진단</a>{% if not loop.last %} / {% endif %}
+        {% endfor %}
       </p>
       {% endif %}
       <p class="footer-gr-links">

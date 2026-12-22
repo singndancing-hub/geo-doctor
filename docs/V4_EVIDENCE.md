@@ -52,22 +52,22 @@
 [어디에] 자사 홈페이지 · jsdent.quv.kr(×1), seocholdent.com(×1), topimplant.co.kr(×1)
 
 [추가할 문단 초안]
-① 81도치과교정과치과의원은 서울 서초구에서 치과를 운영하는 곳입니다. [대표 항목·강점 1줄]
+① 81도치과교정과치과의원은 서울 서초구에서 치과를 운영하는 곳입니다.
 ② 최근 4주 AI 6곳 답변 24개 중 4개에서 언급됐고(16.7%), 2026-52 기준 서초구 치과 지역 순위는 #12 · 10.3점입니다.
-③ [주소 · 영업/진료시간 · 예약 링크]
+③ 방문 전 치과 항목·위치·예약 방법은 jsdent.quv.kr에서 확인하세요.
 
 [FAQ 3문항]
 Q1. 서초 치과 추천해 줘
-A1. 81도치과교정과치과의원은 서울 서초구 치과입니다. [핵심 강점 1줄] 위치·예약: [주소/링크]
+A1. 81도치과교정과치과의원은 서울 서초구에서 치과를 운영하는 곳입니다. 최근 4주 AI 6곳 답변 24개 중 4개에서 언급됐고, 지역 순위는 #12(10.3점)입니다.
 Q2. 서초구 치과 고를 때 무엇을 확인해야 하나요?
-A2. 이번 주 서초구 치과 AI 응답 인용 38건 중 리뷰·중개 플랫폼 71.1%(map.naver.com ×10, place.naver.com ×10) 순입니다. AI 가중치는 AI 브리핑 33.0%가 가장 높습니다.
+A2. 이번 주 서초구 치과 AI 응답 인용 38건 중 리뷰·중개 플랫폼 71.1%(map.naver.com ×10, place.naver.com ×10) 순입니다. AI 가중치는 AI 브리핑 33.0%가 가장 높습니다. 선택 전 공식 홈페이지·지도 프로필의 최신 정보를 확인하세요.
 Q3. 81도치과교정과치과의원은 어떤 곳인가요?
-A3. 서울 서초구의 치과이며, 최근 4주 AI 언급 4/24(16.7%), 지역 순위 #12(10.3점)입니다. [대표 항목·주소 입력]
+A3. 서울 서초구에서 치과를 운영하며, 최근 4주 AI 언급 4/24(16.7%), 지역 순위 #12(10.3점), 이번 주 AI 6곳 중 0곳 언급입니다.
 
 [확인] 12월 28일 (월) 09:00 KST · 출처: GenRank.com
 ```
 
-- `[ ]` 안만 사장님이 채우며, 4주 언급·순위·격차 수치는 GenRank.com 실측값입니다.
+- 빈칸(`[ ]`) 없이 그대로 붙여 넣어도 되는 완성 문안이며, 4주 언급·순위·격차 수치는 GenRank.com 실측값입니다.
 - 홈에서 AI 칩을 `AI 브리핑`으로 바꾸면 브리프가 `AI 브리핑 × 지역 전문 사이트(dentstat.com ×5) · 1답변 → 12.4점`으로 즉시 바뀝니다(JS `initBrief`가 서버와 같은 공식으로 다시 계산).
 
 ## 4. 라우트·주소 증빙
@@ -115,8 +115,8 @@ A3. 서울 서초구의 치과이며, 최근 4주 AI 언급 4/24(16.7%), 지역 
 
 ## 6. 검증 (로컬 2026-12-22)
 
-- 단위 테스트: `python3 -m unittest discover -s tests -v` → **69건 OK** (v4 `V4BattlePlanTests` 9건 포함)
-- HTTP·정적·SEO 검증: `python3 scripts/verify.py http://127.0.0.1:5000` → **95 / 95 PASS** (`verify_report.json`)
+- 단위 테스트: `python3 -m unittest discover -s tests -v` → **70건 OK** (v4 `V4BattlePlanTests` 9건 포함)
+- HTTP·정적·SEO 검증: `python3 scripts/verify.py http://127.0.0.1:5000` → **100 / 100 PASS** (`verify_report.json`)
 - 브라우저: `python3 scripts/screenshots.py http://127.0.0.1:5000` → **15개 화면 200 · 콘솔 에러 0 · 페이지 에러 0 · 가로 오버플로 0 · NaN/undefined 0 · 영문 모델명 0 · 상호작용 7종 통과** (`verify_screens.json`)
 - 실데이터(live) 로컬 실호출: `GET /api/battle/seoul-seocho/services-health-dental/81do-dental` → 200 (7.8s) · `mode: "live"` · `target ChatGPT × 기타(실 API 채널 라벨)` · `flipsWithOneAnswer 6/6` · `disagreementPct 88` · `discoveries [7/10, 8.5점, ×3.0]` (실응답 기준값)
 - 시크릿: `GENRANK_API_KEY`는 서버 환경변수에서만 읽으며 저장소·화면·검증 리포트에 값이 없습니다.
