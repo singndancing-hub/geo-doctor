@@ -1,8 +1,8 @@
 {% set mi = meta if (meta is defined and meta and meta.weekLabel) else meta_info %}
 {% set og_title = og_title|default(self.title()|striptags|trim) %}
 {% set og_desc = og_desc|default("GenRank.com API v2 실데이터로 우리 브랜드의 AI 입소문을 진단하고, 10위 역전 처방전·1답변 역전 시뮬레이터·다음 주 체크리스트를 만들어 드립니다.") %}
-{% set canonical = request.url.split('?')[0] if request else "https://web-production-114459f0.up.railway.app/" %}
-{% set og_image_url = (request.url_root.rstrip('/') ~ url_for('og_image')) if request else url_for('og_image') %}
+{% set canonical = (PUBLIC_ROOT ~ request.path) if (request and PUBLIC_ROOT) else (request.url.split('?')[0] if request else "https://web-production-114459f0.up.railway.app/") %}
+{% set og_image_url = (PUBLIC_ROOT ~ url_for('og_image')) if (request and PUBLIC_ROOT) else url_for('og_image') %}
 <!doctype html>
 <html lang="ko">
 <head>

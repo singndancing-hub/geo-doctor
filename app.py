@@ -57,6 +57,14 @@ def _live_client() -> GenRankClient:
         return _live_client_obj
 
 
+def public_root() -> str:
+    """프런트 프록시(Railway) 뒤에서도 공개 URL 은 https 로 만든다."""
+    root = request.url_root.rstrip("/")
+    if root.startswith("http://") and not any(h in root for h in ("localhost", "127.0.0.1")):
+        root = "https://" + root[len("http://"):]
+    return root
+
+
 def _norm_token(value: str | None) -> str:
     return " ".join(str(value or "").split()).strip().lower()
 
@@ -290,6 +298,7 @@ def inject_globals():
             "methodologyVersion": "v7.2",
         },
         "APP_VERSION": APP_VERSION,
+        "PUBLIC_ROOT": public_root() if request else "",
         "GR_SOURCES": sources_url(),
         "GR_HOME": "https://www.genrank.com/ko-kr",
         "GR_REGIONS": "https://www.genrank.com/ko-kr/r",
@@ -453,13 +462,13 @@ def og_image():
 @app.get("/robots.txt")
 def robots_txt():
     body = ("User-agent: *\nAllow: /\n"
-            f"Sitemap: {request.url_root.rstrip('/')}/sitemap.xml\n")
+            f"Sitemap: {public_root()}/sitemap.xml\n")
     return Response(body, mimetype="text/plain")
 
 
 @app.get("/sitemap.xml")
 def sitemap_xml():
-    root = request.url_root.rstrip("/")
+    root = public_root()
     paths = ["/"]
     for region, category, brand in (
         ("seoul-seocho", "services-health-dental", "81do-dental"),
