@@ -1,0 +1,158 @@
+{% macro rx_sheet(rx, calendar_url, md_url, is_example=false) %}
+{% set sel = rx.selected %}
+{% set s = rx.schedule %}
+<article class="rx-sheet" data-rx-root data-selected="{{ rx.selectedKey }}"{% if is_example %} data-example="1"{% endif %} aria-labelledby="rx-headline">
+  {% if is_example %}<p class="rx-example-tag">예시 처방전 — 저장본 2026-52 기준 · 내 가게 처방전은 아래에서 받아요</p>{% endif %}
+  <header class="rx-masthead">
+    <span class="rx-mast-l">GEO 닥터 · 이번 주 AI 입소문 처방전</span>
+    <span class="rx-mast-r">제 {{ rx.no }}호 · 측정 주 {{ rx.weekLabel }} ({{ rx.weekStart }})</span>
+  </header>
+  <div class="rx-double-rule" aria-hidden="true"></div>
+
+  <p class="rx-patient"><span class="mono-label">환자</span> <strong>{{ rx.brand.name }}</strong> <span class="rx-patient-sub">{{ rx.region.fullName }} · {{ rx.category.nameKo }}</span></p>
+
+  <div class="rx-title-row">
+    <div class="rx-title-main">
+      <p class="rx-kicker">이번 주 처방 — 딱 한 가지</p>
+      <h1 class="rx-headline" id="rx-headline"><span id="rx-head-surface">{{ sel.headlineMain }}</span>에 <span class="rx-head-em" id="rx-head-channel">{{ sel.channelDisplay }}</span> 문단 3줄</h1>
+    </div>
+    <div class="rx-seal" aria-hidden="true"><span>처방</span><small>{{ rx.weekLabel }}</small></div>
+  </div>
+
+  <p class="rx-dose-line">문단 3줄 + FAQ 3문항을 <strong id="rx-dose-channel">{{ sel.channelDisplay }}</strong>(<span class="mono-inline" id="rx-dose-domain">{{ sel.domainList }}</span>)에 그대로 올려 주세요.</p>
+  <p class="rx-diagnosis" id="rx-diagnosis">{{ rx.diagnosisLine }}</p>
+
+  <dl class="rx-why" aria-label="처방 근거 숫자 3개">
+    <div><dt>지금</dt><dd><strong>{{ rx.brand.rankLabel }}</strong> · {{ rx.brand.scoreLabel }}점<small id="rx-why-ours">4주 {{ rx.brand.mentions4w }}/{{ rx.brand.trials4w }} ({{ rx.brand.mentionRatePct }})</small></dd></div>
+    <div><dt>{{ rx.target.label if rx.target and rx.target.label else '목표' }}</dt><dd><strong>{% if rx.target and rx.target.score is not none %}{{ '%.1f'|format(rx.target.score) }}점{% else %}—{% endif %}</strong><small id="rx-why-target">{{ rx.target.name if rx.target and rx.target.name else '' }}</small></dd></div>
+    <div class="rx-why-gap"><dt>격차</dt><dd><strong>{{ rx.gapScoreLabel }}점</strong><small>{% if rx.gapMentions is not none and rx.gapMentions > 0 %}{{ rx.gapMentions }}답변 차이 · 1답변이면 역전{% else %}1답변이면 역전{% endif %}</small></dd></div>
+  </dl>
+
+  <section class="rx-window" aria-labelledby="rx-window-title">
+    <h2 id="rx-window-title" class="mono-label">처방 유효기간</h2>
+    <p class="rx-dday"><strong>{{ s.ddayLabel }}</strong> · <span>{{ s.deadlineLabel }} {{ s.deadlineTime }}까지 반영</span> · {{ s.remainingLabel }}</p>
+    {% if s.holidayNote %}<p class="rx-holiday">{{ s.holidayNote }}</p>{% endif %}
+    <p class="rx-window-note">GenRank 주간 측정은 일요일({{ s.measureLabel }}), 결과 공개는 다음 날 {{ s.checkLabel }}예요. 그 전에 반영해야 다음 측정에 잡혀요.</p>
+  </section>
+
+  <section class="rx-med" aria-labelledby="rx-med-title">
+    <h2 id="rx-med-title" class="mono-label">복약 — 이번 주 3단계</h2>
+    <ol class="rx-steps">
+      <li class="rx-step" data-med-row="dose">
+        <button type="button" class="rx-check" role="checkbox" aria-checked="false" data-med="dose" aria-label="1단계 문단 올리기 완료"><span aria-hidden="true"></span></button>
+        <div class="rx-step-body">
+          <p class="rx-step-meta"><span class="rx-step-no">01</span> <span class="rx-step-when">{{ s.step1Label }}</span> · 어디에</p>
+          <h3 class="rx-step-title"><span id="rx-step-channel">{{ sel.channelDisplay }}</span> · <span class="mono-inline" id="rx-step-domain">{{ sel.mainDomain }}</span></h3>
+          <p class="rx-step-desc"><span id="rx-step-surface">{{ sel.surfaceShort }}</span>가 이번 주 인용한 <span id="rx-step-total">{{ sel.channelTotal if sel.channelTotal is not none else '—' }}</span>건 중 <span id="rx-step-count">{{ sel.count if sel.count is not none else '—' }}</span>건(<span id="rx-step-share">{{ sel.sharePct if sel.sharePct is not none else '—' }}</span>%)이 이 채널이에요. 상위 도메인: <span id="rx-step-domains">{{ sel.domainList }}</span>.</p>
+          <div class="rx-snippet" id="rx-snippet" aria-label="추가할 문단 초안">
+            {% for line in sel.paragraphLines %}<p>{{ line }}</p>{% endfor %}
+          </div>
+          <div class="rx-step-actions">
+            <button type="button" class="btn btn-ghost" data-copy-text="rx-paragraph-text">문단 3줄 복사</button>
+            <button type="button" class="btn btn-ghost" data-copy-text="rx-faq-text">FAQ 3문항 복사</button>
+          </div>
+        </div>
+      </li>
+      <li class="rx-step" data-med-row="faq">
+        <button type="button" class="rx-check" role="checkbox" aria-checked="false" data-med="faq" aria-label="2단계 FAQ 올리기 완료"><span aria-hidden="true"></span></button>
+        <div class="rx-step-body">
+          <p class="rx-step-meta"><span class="rx-step-no">02</span> <span class="rx-step-when">{{ s.step2Label }}</span> · 무엇을</p>
+          <h3 class="rx-step-title">같은 곳에 FAQ 3문항</h3>
+          <p class="rx-step-desc">손님이 AI에게 물을 때 그대로 인용되도록 묻고 답하는 형식으로 올려 주세요. 문단과 같은 곳에 붙이면 인용 근거가 한 페이지에 모여요.</p>
+          <details class="rx-faq">
+            <summary>FAQ 3문항 초안 펼치기</summary>
+            <div id="rx-faq" class="rx-faq-list">
+              {% for f in sel.faq %}
+              <div class="rx-faq-item"><p class="rx-faq-q">Q{{ loop.index }}. {{ f.q }}</p><p class="rx-faq-a">A{{ loop.index }}. {{ f.a }}</p></div>
+              {% endfor %}
+            </div>
+          </details>
+        </div>
+      </li>
+      <li class="rx-step" data-med-row="recheck">
+        <button type="button" class="rx-check" role="checkbox" aria-checked="false" data-med="recheck" aria-label="3단계 재진 완료"><span aria-hidden="true"></span></button>
+        <div class="rx-step-body">
+          <p class="rx-step-meta"><span class="rx-step-no">03</span> <span class="rx-step-when">{{ s.checkShort }}</span> · 재진</p>
+          <h3 class="rx-step-title">{{ s.checkLabel }}에 다시 오기</h3>
+          <p class="rx-step-desc">새 측정 주가 공개되는 시간이에요. 이 처방전 주소를 다시 열면 새 측정 주 기준으로 처방이 다시 나오고, 이번 방문 때의 기록과 견주어 보여 드려요. 캘린더 알림(.ics)으로 받으면 잊지 않아요.</p>
+          <div class="rx-step-actions">
+            <a class="btn btn-ghost" href="{{ calendar_url }}">복약 일정 캘린더(.ics) 받기</a>
+            <a class="btn btn-ghost" href="{{ md_url }}?can={{ rx.channelPref }}{% if rx.surfacePref %}&amp;ai={{ rx.surfacePref|urlencode }}{% endif %}" data-md-link data-md-base="{{ md_url }}" download>처방전 메모(.md)</a>
+          </div>
+        </div>
+      </li>
+    </ol>
+    <p class="rx-med-status" id="rx-med-status" aria-live="polite">복약 0/3 · 체크는 이 브라우저에만 저장돼요</p>
+    <p class="rx-revisit" id="rx-revisit" hidden></p>
+  </section>
+
+  <section class="rx-notes" aria-labelledby="rx-notes-title">
+    <h2 id="rx-notes-title" class="mono-label">약사의 메모 — 이번 주 데이터에서 새로 찾은 것</h2>
+    <ol class="rx-note-list">
+      {% for x in rx.discoveries %}
+      <li class="rx-note">
+        <div class="rx-note-head"><span class="rx-note-no">0{{ x.no }}</span><span class="rx-note-eyebrow">{{ x.eyebrow }}</span><strong class="rx-note-stat">{{ x.stat }}</strong><span class="rx-note-statlabel">{{ x.statLabel }}</span></div>
+        <h3 class="rx-note-title">{{ x.title }}</h3>
+        <p class="rx-note-body">{{ x.body }}</p>
+        {% if x.evidence %}<ul class="rx-note-ev">{% for e in x.evidence %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+        <p class="rx-note-method">근거: {{ x.method }}</p>
+      </li>
+      {% endfor %}
+      {% if not rx.discoveries %}<li class="rx-note"><p class="empty-box"><strong>빈 결과</strong> — 이번 주 응답에서 발견을 계산할 표본이 부족합니다. 다음 측정 주에 다시 계산합니다.</p></li>{% endif %}
+    </ol>
+  </section>
+
+  <section class="rx-triage" aria-labelledby="rx-triage-title">
+    <h2 id="rx-triage-title" class="mono-label">문진 — 이번 주에 쓸 수 있는 건?</h2>
+    <p class="rx-triage-lead">같은 가게라도 쓸 수 있는 채널이 다르면 처방이 달라져요. 하나를 고르면 이 처방전이 그 조건으로 다시 계산됩니다.</p>
+    <div class="rx-chips" role="group" aria-label="쓸 수 있는 채널 선택">
+      {% for t in rx.triage %}
+      <button type="button" class="rx-chip {% if t.key == rx.channelPref %}selected{% endif %}" data-rx-key="{{ t.key }}" {% if not t.available %}disabled{% endif %} aria-pressed="{{ 'true' if t.key == rx.channelPref else 'false' }}">
+        <strong>{{ t.label }}</strong>
+        <span>{% if t.key == 'auto' %}{{ t.sub }}{% elif t.available %}{{ t.surfaceShort }} · 효율 {{ t.efficiencyScore }}{% else %}이 자료 없음{% endif %}</span>
+      </button>
+      {% endfor %}
+    </div>
+    <div class="rx-ai-row">
+      <span class="mono-label">AI 직접 고르기</span>
+      <div class="rx-chips rx-chips-sm" role="group" aria-label="AI 선택">
+        {% for a in rx.aiChoices %}
+        <button type="button" class="rx-chip rx-chip-ai {% if rx.surfacePref == a.modelId and rx.channelPref == 'auto' %}selected{% endif %}" data-rx-ai="{{ a.modelId }}" aria-pressed="{{ 'true' if rx.surfacePref == a.modelId and rx.channelPref == 'auto' else 'false' }}">
+          <strong>{{ a.shortName }}</strong><span>가중치 {{ a.weightPct|pct0 }}% · 4주 {{ a.mentions4w }}/{{ a.trials4w }}</span>
+        </button>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  <details class="rx-evidence">
+    <summary>처방 근거 — 어떤 수치로 계산했나 (펼쳐 보기)</summary>
+    <div class="rx-evidence-body">
+      <p class="rx-formula">{{ rx.formula }}</p>
+      <p class="rx-formula-line">가중치 <strong id="rx-ev-weight">{{ sel.weightPct }}%</strong> × 언급 결손 <strong id="rx-ev-deficit">{{ sel.deficitPct }}%</strong> × 채널 점유 <strong id="rx-ev-share">{{ sel.sharePct }}%</strong> → 역전 효율 <strong id="rx-ev-eff">{{ sel.efficiencyScore }}</strong> · <span id="rx-ev-proj">{% if sel.projectedScore is not none %}{{ sel.added }}답변 확보 시 예상 {{ '%.1f'|format(sel.projectedScore) }}점 (목표 {{ '%.1f'|format(sel.targetScore) if sel.targetScore is not none else '—' }}점){% if sel.beatsTarget %} — 역전 예상{% endif %}{% else %}점수 미공개{% endif %}</span></p>
+      <ul class="rx-ev-links">
+        {% if rx.links.question %}<li><a class="gr-link" href="{{ rx.links.question }}" target="_blank" rel="noopener">GenRank.com 질문 원본 «{{ rx.question.text }}» ↗</a></li>{% endif %}
+        {% if rx.links.brand %}<li><a class="gr-link" href="{{ rx.links.brand }}" target="_blank" rel="noopener">GenRank.com 브랜드 페이지 «{{ rx.brand.name }}» ↗</a></li>{% endif %}
+        {% if rx.links.regionCategory %}<li><a class="gr-link" href="{{ rx.links.regionCategory }}" target="_blank" rel="noopener">GenRank.com 지역×업종 결과 ({{ rx.region.nameKo }} {{ rx.category.nameKo }}) ↗</a></li>{% endif %}
+        {% if rx.links.sources %}<li><a class="gr-link" href="{{ rx.links.sources }}" target="_blank" rel="noopener">GenRank.com AI가 인용한 출처 ↗</a></li>{% endif %}
+      </ul>
+      <p class="rx-disclaimer">{{ rx.disclaimerSim }} AI가 추천한 브랜드 순위입니다 (품질·판매 순위 아님).</p>
+    </div>
+  </details>
+
+  <footer class="rx-foot">
+    <div class="rx-foot-actions">
+      <button type="button" class="btn btn-primary" data-copy-text="rx-copy-text">처방전 전체 복사</button>
+      <a class="btn btn-ghost" href="{{ md_url }}?can={{ rx.channelPref }}{% if rx.surfacePref %}&amp;ai={{ rx.surfacePref|urlencode }}{% endif %}" data-md-link data-md-base="{{ md_url }}" download>처방전 메모(.md)</a>
+      <button type="button" class="btn btn-ghost" id="rx-print-btn">인쇄 / PDF 저장</button>
+      <button type="button" class="btn btn-ghost" id="rx-share-btn">공유</button>
+    </div>
+    <p class="rx-foot-source">출처: GenRank.com · 측정 주 {{ rx.weekLabel }} ({{ rx.weekStart }}) · 방법론 {{ rx.methodologyVersion }} · 질문 «{{ rx.question.text }}»</p>
+    <p class="rx-foot-fine"><strong>AI가 추천한 브랜드 순위입니다 (품질·판매 순위 아님)</strong> · 복약 체크·방문 기록은 이 브라우저에만 저장되고 서버로 보내지 않습니다.</p>
+  </footer>
+</article>
+<textarea id="rx-copy-text" class="sr-only" readonly aria-hidden="true">{{ rx.copyText }}</textarea>
+<textarea id="rx-paragraph-text" class="sr-only" readonly aria-hidden="true">{{ sel.paragraph }}</textarea>
+<textarea id="rx-faq-text" class="sr-only" readonly aria-hidden="true">{{ sel.faqText }}</textarea>
+<script type="application/json" id="rx-data">{{ rx.payload|tojson }}</script>
+{% endmacro %}

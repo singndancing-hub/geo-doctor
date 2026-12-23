@@ -1,0 +1,256 @@
+{
+  "title": "GEO 닥터 v5 디자인 감사 — 실제 CSS·템플릿에서 측정",
+  "files": {
+    "css": "static/css/app.css",
+    "templates": "templates/*.html (9개)"
+  },
+  "cssBytes": 23865,
+  "cssLines": 350,
+  "palette": {
+    "--paper": "#F6F3EA",
+    "--paper-2": "#FDFBF5",
+    "--paper-3": "#EFEAD9",
+    "--ink": "#1B1A17",
+    "--ink-2": "#4A463E",
+    "--ink-3": "#6E685B",
+    "--rule": "#D9D2C2",
+    "--rule-strong": "#B9B09A",
+    "--pine": "#14584A",
+    "--pine-deep": "#0E3F35",
+    "--pine-soft": "#E3EDE8",
+    "--red": "#B03A2E",
+    "--amber": "#8A5A12",
+    "--amber-bg": "#F6ECD5"
+  },
+  "tokenCount": 16,
+  "contrast": [
+    {
+      "label": "잉크 위 종이 (본문)",
+      "fg": "--ink",
+      "fgHex": "#1B1A17",
+      "bg": "--paper-2",
+      "bgHex": "#FDFBF5",
+      "ratio": 16.82,
+      "aaNormal": true,
+      "aaLarge": true
+    },
+    {
+      "label": "잉크 위 종이(바탕)",
+      "fg": "--ink",
+      "fgHex": "#1B1A17",
+      "bg": "--paper",
+      "bgHex": "#F6F3EA",
+      "ratio": 15.68,
+      "aaNormal": true,
+      "aaLarge": true
+    },
+    {
+      "label": "보조 글자 위 종이",
+      "fg": "--ink-2",
+      "fgHex": "#4A463E",
+      "bg": "--paper-2",
+      "bgHex": "#FDFBF5",
+      "ratio": 9.07,
+      "aaNormal": true,
+      "aaLarge": true
+    },
+    {
+      "label": "솔잎(강조) 위 종이",
+      "fg": "--pine",
+      "fgHex": "#14584A",
+      "bg": "--paper-2",
+      "bgHex": "#FDFBF5",
+      "ratio": 8.04,
+      "aaNormal": true,
+      "aaLarge": true
+    },
+    {
+      "label": "인장 빨강 위 종이",
+      "fg": "--red",
+      "fgHex": "#B03A2E",
+      "bg": "--paper-2",
+      "bgHex": "#FDFBF5",
+      "ratio": 5.81,
+      "aaNormal": true,
+      "aaLarge": true
+    },
+    {
+      "label": "흰 글자 위 솔잎 버튼",
+      "fg": "--paper-2",
+      "fgHex": "#FDFBF5",
+      "bg": "--pine",
+      "bgHex": "#14584A",
+      "ratio": 8.04,
+      "aaNormal": true,
+      "aaLarge": true
+    },
+    {
+      "label": "흰 글자 위 인장(경고 아님)",
+      "fg": "--paper-2",
+      "fgHex": "#FDFBF5",
+      "bg": "--red",
+      "bgHex": "#B03A2E",
+      "ratio": 5.81,
+      "aaNormal": true,
+      "aaLarge": true
+    },
+    {
+      "label": "호박 경고 위 배경",
+      "fg": "--amber",
+      "fgHex": "#8A5A12",
+      "bg": "--amber-bg",
+      "bgHex": "#F6ECD5",
+      "ratio": 5.03,
+      "aaNormal": true,
+      "aaLarge": true
+    },
+    {
+      "label": "솔잎 깊은 글자 위 연솔잎",
+      "fg": "--pine-deep",
+      "fgHex": "#0E3F35",
+      "bg": "--pine-soft",
+      "bgHex": "#E3EDE8",
+      "ratio": 9.85,
+      "aaNormal": true,
+      "aaLarge": true
+    }
+  ],
+  "type": {
+    "bodyFontSizePx": 16.0,
+    "bodyLineHeight": 1.65,
+    "fontSizesPx": [
+      10.0,
+      10.5,
+      11.0,
+      11.5,
+      12.0,
+      12.5,
+      13.0,
+      13.5,
+      14.0,
+      14.5,
+      15.0,
+      15.5,
+      16.0,
+      17.0,
+      18.0,
+      19.0,
+      20.0,
+      21.0,
+      22.0,
+      23.0,
+      24.0,
+      26.0,
+      28.0,
+      30.0,
+      36.0,
+      40.0,
+      44.0
+    ],
+    "fontStacks": [
+      "ui-monospace, \"SFMono-Regular\", \"Cascadia Mono\", Menlo, Consolas, monospace",
+      "\"Pretendard\", \"Pretendard Variable\", -apple-system, BlinkMacSystemFont, \"Apple SD Gothic Neo\", \"Noto Sans KR\", \"Malgun Gothic\", sans-serif"
+    ],
+    "monoLabel": {
+      "sizePx": 11,
+      "letterSpacing": ".12em",
+      "weight": 700
+    }
+  },
+  "spacing": {
+    "containerPaddingMobilePx": 20,
+    "containerPaddingDesktopPx": 40,
+    "sheetPaddingMobilePx": "20px 20px 26px",
+    "sheetPaddingDesktopPx": "34px 40px 38px",
+    "gridBasePx": 8
+  },
+  "tapTargets": {
+    "minHeightPx": [
+      30,
+      44,
+      48,
+      50,
+      52,
+      56,
+      60
+    ],
+    "checkBoxPx": 32,
+    "checkboxRowColumnPx": 40
+  },
+  "radius": [
+    "2px",
+    "2px}\n.field-btn.field-active{border-color:var(--pine)}\n.field-text{display:flex",
+    "2px}\n.sheet-head{display:flex",
+    "2px}\n.sheet-item.selected{border-color:var(--pine)",
+    "4px",
+    "50%"
+  ],
+  "breakpoints": [
+    "max-width:480px",
+    "min-width:900px"
+  ],
+  "forbiddenPatterns": {
+    "gradients": 0,
+    "boxShadow": 0,
+    "backdropFilter": 0,
+    "leftColorStripeCards": 0,
+    "emojiInTemplates": [],
+    "textSymbolsUsed": {
+      "✔": 1,
+      "✕": 3
+    }
+  },
+  "homeFirstScreenOrder": [
+    {
+      "label": "한 줄 소개",
+      "position": 18
+    },
+    {
+      "label": "CTA '내 가게 처방전 받기 ↓'",
+      "position": 795
+    },
+    {
+      "label": "예시 처방전(rx-sheet)",
+      "position": -1
+    },
+    {
+      "label": "처방명",
+      "position": -1
+    },
+    {
+      "label": "처방 유효기간",
+      "position": -1
+    },
+    {
+      "label": "복약 3단계",
+      "position": -1
+    },
+    {
+      "label": "약사 메모",
+      "position": -1
+    },
+    {
+      "label": "문진",
+      "position": -1
+    },
+    {
+      "label": "입력 폼",
+      "position": 1035
+    }
+  ],
+  "responsive": {
+    "mobileBaseWidthPx": 390,
+    "desktopBreakpointPx": 900,
+    "gridHomeForm": "1열(모바일) → 3열(≥900px)",
+    "gridRxWhy": "3열 고정(지금·목표·격차)",
+    "gridTriage": "2열(모바일) → 4열(≥900px)"
+  },
+  "evidenceScreens": [
+    "screenshots/01_home_mobile_390x844.png",
+    "screenshots/02_rx_mobile_390x844.png",
+    "screenshots/03_rx_desktop_1440x900.png",
+    "screenshots/13_share_card_og_1200x630.png",
+    "docs/screenshots/live-home-mobile-390x844.png",
+    "docs/screenshots/live-rx-mobile-390x844.png"
+  ]
+}

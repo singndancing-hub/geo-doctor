@@ -477,8 +477,12 @@ def next_check_datetime(now: datetime | None = None) -> tuple[datetime, str]:
 
 
 def build_weekly_brief(diagnosis: dict, surface_id: str | None = None, extra: int = 1,
-                       now: datetime | None = None) -> dict:
-    """선택한 AI 1곳에 이번 주 바로 쓸 실행 브리프(문단·FAQ 3문항·확인 일정)."""
+                       now: datetime | None = None, channel_type: str | None = None) -> dict:
+    """선택한 AI 1곳에 이번 주 바로 쓸 실행 브리프(문단·FAQ 3문항·확인 일정).
+
+    v5: channel_type 을 지정하면 그 AI의 1순위 채널 대신 지정한 채널 유형(예: 'portal')의
+    콤보로 '어디에'를 다시 계산한다(문진 — 쓸 수 있는 채널에 맞춘 처방).
+    """
     from .derive import simulate  # 순환 임포트 방지
 
     battle = diagnosis.get("battle") or build_battle(diagnosis)
@@ -491,6 +495,11 @@ def build_weekly_brief(diagnosis: dict, surface_id: str | None = None, extra: in
     surface_id = opt["modelId"]
     sim = simulate(None, diagnosis, surface_id, extra)
     combo = opt.get("topCombo") or {}
+    if channel_type:
+        cand = next((c for c in ((diagnosis.get("simulator") or {}).get("combosAll") or [])
+                     if c.get("surfaceId") == surface_id and c.get("channelType") == channel_type), None)
+        if cand:
+            combo = cand
     doms = combo.get("topDomains") or []
     main_domain = doms[0]["domain"] if doms else (combo.get("channelLabel") or "해당 채널")
     domain_list = ", ".join(f"{d['domain']}(×{d['count']})" for d in doms[:3]) or main_domain

@@ -1,4 +1,4 @@
-/* GEO 닥터 — 입력 시트 · localStorage 최근 진단/체크리스트 · 1답변 역전 시뮬레이터 · 공유 */
+/* GEO 닥터 v5 — 처방전: 문진 스위처 · 복약 체크(localStorage) · 재진(지난 방문 대비) · 복사·공유·인쇄 */
 (function () {
   "use strict";
 
@@ -23,41 +23,233 @@
     if (!el) return null;
     try { return JSON.parse(el.textContent); } catch (e) { return null; }
   }
-  function round1(x) { return Math.round((x + 1e-9) * 10) / 10; }
-  function pct1(c, t) { return t ? round1(c / t * 100) : 0; }
-
-  /* ---------------- localStorage: 최근 본 진단 ---------------- */
-  var RECENT_KEY = "geodoctor:recent";
-  function loadRecent() {
-    try { return JSON.parse(localStorage.getItem(RECENT_KEY) || "[]"); } catch (e) { return []; }
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text).then(function () { return true; }).catch(function () { return fallbackCopy(text); });
+    }
+    return Promise.resolve(fallbackCopy(text));
   }
-  function saveRecent(item) {
+  function fallbackCopy(text) {
     try {
-      var list = loadRecent().filter(function (x) {
-        return !(x.region === item.region && x.category === item.category && x.brand === item.brand);
-      });
-      list.unshift(Object.assign({}, item, { at: new Date().toISOString() }));
-      localStorage.setItem(RECENT_KEY, JSON.stringify(list.slice(0, 5)));
-    } catch (e) { /* 저장소가 막혀 있어도 화면은 정상 동작 */ }
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      var ok = document.execCommand("copy");
+      document.body.removeChild(ta);
+      return ok;
+    } catch (e) { return false; }
   }
-  function renderRecent() {
+
+  /* ================= 처방전: 문진 스위처 + 복약 + 재진 ================= */
+  var rxRoot = $("[data-rx-root]");
+  var rxData = readJSON("rx-data");
+  if (rxRoot && rxData && rxData.candidates && rxData.candidates.length) {
+    var isExample = rxRoot.getAttribute("data-example") === "1";
+    var byKey = {};
+    rxData.candidates.forEach(function (c) { byKey[c.key] = c; });
+    var state = { key: rxData.key || "auto", ai: null };
+    if (state.key && state.key.indexOf("ai:") === 0) { state.ai = state.key.slice(3); }
+
+    function setText(id, val) {
+      var el = document.getElementById(id);
+      if (el) el.textContent = val == null ? "—" : String(val);
+    }
+    function fmt1(x) { return (x == null || isNaN(x)) ? "—" : Number(x).toFixed(1); }
+
+    function currentCandidate() {
+      if (state.ai && state.key === "auto") return byKey["ai:" + state.ai] || byKey["auto"];
+      return byKey[state.key] || byKey["auto"];
+    }
+
+    function applyCandidate(c) {
+      if (!c) return;
+      setText("rx-head-surface", c.headlineMain);
+      setText("rx-head-channel", c.headlineChannel);
+      setText("rx-dose-channel", c.channelDisplay);
+      setText("rx-dose-domain", c.domainList);
+      setText("rx-step-channel", c.channelDisplay);
+      setText("rx-step-domain", c.mainDomain);
+      setText("rx-step-surface", c.surfaceShort);
+      setText("rx-step-total", c.channelTotal != null ? c.channelTotal : "—");
+      setText("rx-step-count", c.count != null ? c.count : "—");
+      setText("rx-step-share", c.sharePct != null ? c.sharePct : "—");
+      setText("rx-step-domains", c.domainList);
+      var snippet = document.getElementById("rx-snippet");
+      if (snippet) snippet.innerHTML = (c.paragraphLines || []).map(function (l) { return "<p>" + esc(l) + "</p>"; }).join("");
+      var faq = document.getElementById("rx-faq");
+      if (faq) faq.innerHTML = (c.faq || []).map(function (f, i) {
+        return '<div class="rx-faq-item"><p class="rx-faq-q">Q' + (i + 1) + ". " + esc(f.q) + '</p><p class="rx-faq-a">A' + (i + 1) + ". " + esc(f.a) + "</p></div>";
+      }).join("");
+      setText("rx-ev-weight", c.weightPct + "%");
+      setText("rx-ev-deficit", c.deficitPct + "%");
+      setText("rx-ev-share", c.sharePct + "%");
+      setText("rx-ev-eff", c.efficiencyScore);
+      var projTxt = "점수 미공개";
+      if (c.projectedScore != null) {
+        projTxt = c.added + "답변 확보 시 예상 " + fmt1(c.projectedScore) + "점 (목표 " + fmt1(c.targetScore) + "점)" + (c.beatsTarget ? " — 역전 예상" : "");
+      }
+      setText("rx-ev-proj", projTxt);
+      var taP = document.getElementById("rx-paragraph-text");
+      if (taP) taP.value = (c.paragraphLines || []).join("\n");
+      var taF = document.getElementById("rx-faq-text");
+      if (taF) taF.value = c.faqText || "";
+      var taC = document.getElementById("rx-copy-text");
+      if (taC) taC.value = c.copyText || "";
+      $all("[data-rx-key]").forEach(function (b) {
+        var on = b.getAttribute("data-rx-key") === (c.key.indexOf("ai:") === 0 ? "auto" : c.key);
+        b.classList.toggle("selected", on);
+        b.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+      $all("[data-rx-ai]").forEach(function (b) {
+        var on = c.key === "ai:" + b.getAttribute("data-rx-ai");
+        b.classList.toggle("selected", on);
+        b.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+      $all("[data-md-link]").forEach(function (a) {
+        var base = a.getAttribute("data-md-base") || a.getAttribute("href").split("?")[0];
+        var q = "?can=" + encodeURIComponent(c.key.indexOf("ai:") === 0 ? "auto" : c.key);
+        if (c.key.indexOf("ai:") === 0) q += "&ai=" + encodeURIComponent(c.key.slice(3));
+        a.setAttribute("href", base + q);
+      });
+      if (!isExample && window.history && window.history.replaceState) {
+        var u = new URL(window.location.href);
+        if (c.key.indexOf("ai:") === 0) { u.searchParams.set("ai", c.key.slice(3)); u.searchParams.delete("can"); }
+        else { u.searchParams.set("can", c.key); u.searchParams.delete("ai"); }
+        window.history.replaceState({}, "", u.toString());
+      }
+    }
+
+    $all("[data-rx-key]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        state.key = b.getAttribute("data-rx-key");
+        state.ai = null;
+        applyCandidate(currentCandidate());
+        showToast(state.key === "auto" ? "자동 처방으로 되돌렸어요." : "쓸 수 있는 채널로 처방을 다시 계산했어요.");
+      });
+    });
+    $all("[data-rx-ai]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var mid = b.getAttribute("data-rx-ai");
+        state.ai = (state.ai === mid) ? null : mid;
+        state.key = "auto";
+        applyCandidate(currentCandidate());
+        showToast(state.ai ? "이 AI 기준으로 처방을 다시 계산했어요." : "자동 처방으로 되돌렸어요.");
+      });
+    });
+
+    /* ---- 복약 체크 (localStorage) ---- */
+    var medPrefix = isExample ? "geodoctor:rx:v1:example:" : "geodoctor:rx:v1:";
+    var medKey = medPrefix + (rxData.rxNo || "rx");
+    var checks = {};
+    try { checks = JSON.parse(localStorage.getItem(medKey) || "{}") || {}; } catch (e) { checks = {}; }
+    var medButtons = $all("[data-med]");
+    var medStatus = document.getElementById("rx-med-status");
+    function renderMed() {
+      var done = 0;
+      medButtons.forEach(function (b) {
+        var on = !!checks[b.getAttribute("data-med")];
+        if (on) done += 1;
+        b.setAttribute("aria-checked", on ? "true" : "false");
+        var row = b.closest ? b.closest(".rx-step") : null;
+        if (row) row.classList.toggle("is-checked", on);
+      });
+      if (!medStatus) return;
+      if (done === 0) medStatus.textContent = "복약 0/" + medButtons.length + " · 체크는 이 브라우저에만 저장돼요";
+      else if (done < medButtons.length) medStatus.textContent = "복약 " + done + "/" + medButtons.length + " · 체크는 이 브라우저에만 저장돼요";
+      else medStatus.textContent = "복약 " + done + "/" + medButtons.length + " 완료 — " + (rxData.checkLabel || "다음 측정 공개") + "에 재진하러 오세요";
+      medStatus.classList.toggle("is-done", done === medButtons.length && medButtons.length > 0);
+    }
+    medButtons.forEach(function (b) {
+      var id = b.getAttribute("data-med");
+      b.addEventListener("click", function () {
+        checks[id] = !checks[id];
+        try { localStorage.setItem(medKey, JSON.stringify(checks)); } catch (e) { /* 저장소가 막혀도 화면은 동작 */ }
+        renderMed();
+        showToast(checks[id] ? "복약 체크 — 이 브라우저에 저장했어요." : "체크를 해제했어요.");
+      });
+    });
+    renderMed();
+
+    /* ---- 재진: 지난 방문 대비 ---- */
+    var revisit = document.getElementById("rx-revisit");
+    var visitKey = "geodoctor:visit:v1:" + (rxData.visitKey || rxData.rxNo || "rx");
+    if (!isExample && rxData.baseline) {
+      var prev = null;
+      try { prev = JSON.parse(localStorage.getItem(visitKey) || "null"); } catch (e) { prev = null; }
+      var base = rxData.baseline;
+      var rankStr = function (r) { return r == null ? "순위권 밖" : "#" + r; };
+      if (prev && prev.weekLabel && prev.weekLabel !== base.weekLabel && revisit) {
+        var parts = [];
+        parts.push("4주 언급 " + (prev.mentions4w == null ? "—" : prev.mentions4w) + "→" + (base.mentions4w == null ? "—" : base.mentions4w));
+        parts.push("순위 " + rankStr(prev.rank) + "→" + rankStr(base.rank));
+        parts.push("이번 주 언급 AI " + (prev.ourWeekAi == null ? "—" : prev.ourWeekAi) + "→" + (base.ourWeekAi == null ? "—" : base.ourWeekAi) + "곳");
+        revisit.hidden = false;
+        revisit.textContent = "재진 — 지난 방문(" + prev.weekLabel + ") 대비: " + parts.join(" · ") + ". 처방을 반영했다면 이번 주 새 처방을 확인해 보세요.";
+      } else if (prev && prev.weekLabel === base.weekLabel && revisit) {
+        revisit.hidden = false;
+        revisit.textContent = "이번 주 처방을 다시 열었어요 — 이번 주 복약 체크는 위에 저장돼 있어요.";
+      }
+      try {
+        localStorage.setItem(visitKey, JSON.stringify({
+          weekLabel: base.weekLabel, rank: base.rank, score: base.score, mentions4w: base.mentions4w,
+          ourWeekAi: base.ourWeekAi, at: new Date().toISOString()
+        }));
+      } catch (e) { /* noop */ }
+      /* 최근 본 처방전 */
+      try {
+        var rk = "geodoctor:recent:v5";
+        var list = JSON.parse(localStorage.getItem(rk) || "[]") || [];
+        list = list.filter(function (x) { return !(x.regionId === rxData.regionId && x.categoryKey === rxData.categoryKey && x.brandId === rxData.brandId); });
+        list.unshift({
+          regionId: rxData.regionId, categoryKey: rxData.categoryKey, brandId: rxData.brandId,
+          regionName: rxData.regionName, categoryName: rxData.categoryName, brandName: rxData.brandName,
+          headline: currentCandidate().headline, weekLabel: rxData.weekLabel, at: new Date().toISOString()
+        });
+        localStorage.setItem(rk, JSON.stringify(list.slice(0, 5)));
+      } catch (e) { /* noop */ }
+    }
+
+    /* ---- 복사 · 인쇄 · 공유 ---- */
+    $all("[data-copy-text]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var ta = document.getElementById(btn.getAttribute("data-copy-text"));
+        copyText(ta ? ta.value : "").then(function (ok) {
+          showToast(ok ? "복사했어요 — 그대로 붙여 넣어 보세요." : "복사에 실패했어요. 길게 눌러 복사해 주세요.");
+        });
+      });
+    });
+    var printBtn = document.getElementById("rx-print-btn");
+    if (printBtn) printBtn.addEventListener("click", function () { window.print(); });
+    var shareBtn = document.getElementById("rx-share-btn");
+    if (shareBtn) {
+      shareBtn.addEventListener("click", function () {
+        var c = currentCandidate();
+        var payload = { title: "GEO 닥터 — " + rxData.brandName + " 이번 주 처방전", text: c.headline + " · " + rxData.weekLabel, url: window.location.href.split("?")[0] };
+        if (navigator.share) {
+          navigator.share(payload).then(function () { showToast("공유 창을 열었어요."); }).catch(function () { /* 취소 */ });
+        } else {
+          copyText(payload.url).then(function (ok) { showToast(ok ? "처방전 주소를 복사했어요" : "주소를 복사하지 못했어요"); });
+        }
+      });
+    }
+  }
+
+  /* ================= 최근 본 처방전 (홈) ================= */
+  (function renderRecent() {
     var listEl = document.getElementById("recent-list");
     var card = document.getElementById("recent-card");
     if (!listEl || !card) return;
-    var list = loadRecent();
+    var list = [];
+    try { list = JSON.parse(localStorage.getItem("geodoctor:recent:v5") || "[]") || []; } catch (e) { list = []; }
     if (!list.length) { card.hidden = true; return; }
     card.hidden = false;
     listEl.innerHTML = list.map(function (x) {
-      var href = "/diagnose/" + encodeURIComponent(x.region) + "/" + encodeURIComponent(x.category) + "/" + encodeURIComponent(x.brand);
-      var tail = x.rank ? ("#" + x.rank + " · " + (x.score != null ? Number(x.score).toFixed(1) + "점" : "—")) : "순위권 밖";
-      return '<li><a href="' + href + '"><span><strong>' + esc(x.regionName) + " " + esc(x.categoryName) + "</strong><br><small>" + esc(x.brandName) + '</small></span><small>' + esc(tail) + "</small></a></li>";
+      var href = "/rx/" + encodeURIComponent(x.regionId) + "/" + encodeURIComponent(x.categoryKey) + "/" + encodeURIComponent(x.brandId);
+      return '<li><a href="' + href + '"><span><strong>' + esc(x.regionName) + " " + esc(x.categoryName) + " · " + esc(x.brandName) + "</strong><br><small>" + esc(x.headline || "") + '</small></span><small>' + esc(x.weekLabel || "") + "</small></a></li>";
     }).join("");
-  }
-  var recentItem = readJSON("geo-recent-data");
-  if (recentItem && recentItem.region) saveRecent(recentItem);
-  renderRecent();
+  })();
 
-  /* ---------------- 홈: 입력 폼 + 시트 ---------------- */
+  /* ================= 홈: 입력 폼 + 시트 ================= */
   var form = document.getElementById("diagnosis-form");
   if (form) {
     var index = readJSON("geo-index-data") || { regions: [], categories: [], brands: [] };
@@ -215,7 +407,7 @@
       if (t.hasAttribute("data-example")) {
         setTimeout(function () {
           setState(t.dataset.region, t.dataset.category, t.dataset.brand);
-          showToast("조건을 채웠어요. ‘AI 입소문 진단하기’를 눌러 주세요.");
+          showToast("조건을 채웠어요. ‘이번 주 처방전 받기’를 눌러 주세요.");
           var card = $(".form-card");
           if (card && card.scrollIntoView) card.scrollIntoView({ behavior: "smooth", block: "start" });
         }, 0);
@@ -236,260 +428,32 @@
         if (err) { err.textContent = "지역·업종·브랜드 3가지를 모두 골라 주세요."; err.hidden = false; }
         return;
       }
-      // 느린 응답 안내: 실데이터 모드에서는 GenRank API 호출로 수 초~십수 초 걸릴 수 있다
+      var target = "/rx/" + encodeURIComponent(state.region) + "/" + encodeURIComponent(state.category) + "/" + encodeURIComponent(state.brand);
       var cta = document.getElementById("diagnose-cta");
       if (cta) { cta.disabled = true; cta.textContent = "AI 6곳 응답 분석 중… (실데이터 최대 15초)"; }
       form.setAttribute("aria-busy", "true");
       var helper = form.querySelector(".helper");
-      if (helper) helper.textContent = "GenRank.com API에서 이번 주 응답을 불러오고 있어요. 잠시만 기다려 주세요.";
-      window.location.href = "/diagnose/" + encodeURIComponent(state.region) + "/" + encodeURIComponent(state.category) + "/" + encodeURIComponent(state.brand);
+      if (helper) helper.textContent = "GenRank.com API에서 이번 주 응답을 불러와 처방전을 만들고 있어요. 잠시만 기다려 주세요.";
+      /* 느린 응답 안내: 8초가 지나면 화면에 안내와 ‘저장본으로 먼저 보기’ 링크를 띄운다 */
+      setTimeout(function () {
+        var notice = document.getElementById("form-slow");
+        if (!notice || notice.hidden === false) return;
+        notice.innerHTML = "응답이 평소보다 느려요 — 최대 20초까지 기다리거나, 먼저 <a class=\"gr-link\" href=\"" + esc(target + "?saved=1") + "\">저장본으로 보기 →</a> (지금 화면은 그대로 두면 이어서 처방전으로 넘어가요)";
+        notice.hidden = false;
+      }, 8000);
+      window.location.href = target;
     });
 
-    // 초기 상태: URL 쿼리 → 없으면 첫 큐레이션 조합(서초 치과 81도치과)
     var params = new URLSearchParams(window.location.search);
     var qRegion = params.get("region") || (index.regions[0] && index.regions[0].id);
-    var qCategory = params.get("category");
-    var qBrand = params.get("brand");
-    setState(qRegion, qCategory, qBrand);
+    setState(qRegion, params.get("category"), params.get("brand"));
   }
 
-  /* ---------------- 처방전: 주간 체크리스트 localStorage ---------------- */
-  var checklist = $(".check-list");
-  if (checklist) {
-    var ckey = checklist.getAttribute("data-checklist-key") || "geodoctor:checklist";
-    var boxes = $all(".check-box", checklist);
-    var status = document.getElementById("check-status");
-    function loadChecks() {
-      try { return JSON.parse(localStorage.getItem(ckey) || "{}"); } catch (e) { return {}; }
-    }
-    function saveChecks() { try { localStorage.setItem(ckey, JSON.stringify(obj)); } catch (e) {} }
-    function renderStatus() {
-      if (!status) return;
-      var done = boxes.filter(function (b) { return b.checked; }).length;
-      status.textContent = done ? ("저장됨 · " + done + "/" + boxes.length + " 완료 — 이 브라우저에만 저장돼요.") : "";
-    }
-    var obj = loadChecks();
-    boxes.forEach(function (b) {
-      var id = b.getAttribute("data-check-id");
-      if (obj[id]) b.checked = true;
-      b.addEventListener("change", function () {
-        obj[id] = b.checked;
-        saveChecks();
-        renderStatus();
-        showToast(b.checked ? "체크 완료 — 이 브라우저에 저장했어요." : "체크를 해제했어요.");
-      });
-    });
-    renderStatus();
-  }
-
-  /* ---------------- 1답변 역전 시뮬레이터 (홈·진단·처방전 공용) ---------------- */
-  function initSimulator(cfg) {
-    var simData = readJSON(cfg.dataId);
-    var simInitial = readJSON(cfg.initialId);
-    if (!simData || !simInitial) return;
-    var root = cfg.root ? $(cfg.root) : document;
-    if (!root) return;
-    var prefix = cfg.prefix || "";
-    function idOf(n) { return prefix ? prefix + n.replace(/^sim-/, "") : n; }
-    function byId(n) { return document.getElementById(idOf(n)); }
-    function setText(n, val) { var el = byId(n); if (el) el.textContent = val; }
-    var simState = { surface: simInitial.surfaceId, extra: simInitial.extraRequested || 1 };
-    function surfaceObj(id) {
-      return (simData.surfaces || []).find(function (s) { return s.modelId === id; });
-    }
-    function renderSim() {
-      var s = surfaceObj(simState.surface) || (simData.surfaces || [])[0];
-      if (!s) return;
-      var k = Math.max(1, Math.min(5, parseInt(simState.extra, 10) || 1));
-      var trialsM = s.trials4w || 4;
-      var oldM = s.mentions4w || 0;
-      var newM = Math.min(trialsM, oldM + k);
-      var added = newM - oldM;
-      var totalOld = simData.our.mentions4w;
-      var totalNew = totalOld + added;
-      var trialsTotal = simData.trialsTotal || 1;
-      var ourScore = simData.our.score;
-      var targetScore = simData.target ? simData.target.score : null;
-      var maxW = simData.maxWeight || 1;
-      var projected = null, gain = null, beats = null, gapAfter = null;
-      if (ourScore != null && simData.perMentionTarget != null && added > 0) {
-        gain = round1(simData.perMentionTarget * (s.weight / maxW) * added);
-        projected = round1(ourScore + gain);
-      }
-      if (projected != null && targetScore != null) {
-        gapAfter = round1(Math.max(0, targetScore - projected));
-        beats = projected >= targetScore;
-      }
-      setText("sim-surface-name", s.shortName || s.name);
-      setText("sim-surface-weight", s.weightPct);
-      setText("sim-added", added);
-      setText("sim-old-mentions", totalOld);
-      setText("sim-new-mentions", totalNew);
-      setText("sim-old-rate", pct1(totalOld, trialsTotal).toFixed(1));
-      setText("sim-new-rate", pct1(totalNew, trialsTotal).toFixed(1));
-      setText("sim-old-score", ourScore != null ? Number(ourScore).toFixed(1) : "—");
-      setText("sim-new-score", projected != null ? projected.toFixed(1) : "—");
-      setText("sim-target-score", targetScore != null ? Number(targetScore).toFixed(1) : "—");
-      setText("sim-missing", simData.missingCount - (s.missing ? 1 : 0));
-      var beatsEl = byId("sim-beats");
-      if (beatsEl) {
-        beatsEl.classList.remove("win", "lose");
-        if (beats === true) { beatsEl.classList.add("win"); beatsEl.textContent = (simData.target.rank || 10) + "위 역전 예상 ✓"; }
-        else if (beats === false) { beatsEl.classList.add("lose"); beatsEl.innerHTML = '격차 <span id="' + esc(idOf("sim-gap-after")) + '">' + esc(gapAfter.toFixed(1)) + "</span>점 남음"; }
-        else { beatsEl.textContent = "점수 미공개"; }
-      }
-      var list = byId("sim-channels-list");
-      if (list) {
-        var chs = (s.channels || []).slice(0, 3);
-        if (!chs.length) {
-          list.innerHTML = '<li class="muted">이 AI의 이번 주 인용 출처가 수집되지 않았어요.</li>';
-        } else {
-          list.innerHTML = chs.map(function (c) {
-            var doms = (c.topDomains || []).slice(0, 2).map(function (d) { return d.domain; }).join(", ");
-            return '<li><span class="source-dot" style="background:' + esc(c.color) + '"></span><strong>' + esc(c.label) + "</strong>" +
-              "<span>" + c.count + "/" + c.total + "건 (" + Number(c.pct).toFixed(1) + "%)" + (c.fallback ? " · 전체 인용 유형 기준" : "") + "</span>" +
-              (doms ? "<em>" + esc(doms) + "</em>" : "") + "</li>";
-          }).join("");
-        }
-      }
-      $all(".sim-chip", root).forEach(function (b) { b.classList.toggle("selected", b.getAttribute("data-sim-surface") === simState.surface); });
-      $all(".extra-btn", root).forEach(function (b) { b.classList.toggle("selected", parseInt(b.getAttribute("data-extra"), 10) === k); });
-    }
-    $all(".sim-chip", root).forEach(function (b) {
-      b.addEventListener("click", function () { simState.surface = b.getAttribute("data-sim-surface"); renderSim(); });
-    });
-    $all(".extra-btn", root).forEach(function (b) {
-      b.addEventListener("click", function () { simState.extra = parseInt(b.getAttribute("data-extra"), 10); renderSim(); });
-    });
-    renderSim();
-  }
-  initSimulator({ dataId: "sim-data", initialId: "sim-initial" });
-  initSimulator({ dataId: "home-sim-data", initialId: "home-sim-initial", prefix: "hsim-", root: "#home-sim" });
-
-  /* ---------------- 주간 실행 브리프 (홈 — AI 칩/답변 수에 따라 즉시 갱신) ---------------- */
-  function initBrief(cfg) {
-    var data = readJSON(cfg.dataId), init = readJSON(cfg.initialId);
-    if (!data || !init) return;
-    var root = cfg.root ? $(cfg.root) : document;
-    if (!root) return;
-    var prefix = cfg.prefix || "";
-    function byId(n) { return document.getElementById(prefix + n); }
-    function setText(n, v) { var el = byId(n); if (el) el.textContent = v; }
-    function fmt1(x) { return (x == null || isNaN(x)) ? "—" : (Math.round((x + 1e-9) * 10) / 10).toFixed(1); }
-    function fmt0(x) {
-      if (x == null || isNaN(x)) return "—";
-      var r = Math.round(x * 10) / 10;
-      return (r % 1 === 0) ? String(r) : r.toFixed(1);
-    }
-    function briefFor(id) { return (data.briefs || []).filter(function (b) { return b.modelId === id; })[0]; }
-    function surfaceFor(id) { return (data.surfaces || []).filter(function (s) { return s.modelId === id; })[0]; }
-    var state = { surface: init.surfaceId, extra: init.extraRequested || 1 };
-    function renderBrief() {
-      var b = briefFor(state.surface);
-      var s = surfaceFor(state.surface);
-      if (!b || !s) return;
-      var k = Math.max(1, Math.min(5, parseInt(state.extra, 10) || 1));
-      var trialsM = s.trials4w || 4, oldM = s.mentions4w || 0;
-      var added = Math.max(0, Math.min(trialsM, oldM + k) - oldM);
-      var ourScore = data.our ? data.our.score : null;
-      var ourRank = data.our ? data.our.rank : null;
-      var targetScore = data.target ? data.target.score : null;
-      var targetRank = data.target ? (data.target.rank || 10) : 10;
-      var maxW = data.maxWeight || 1;
-      var gain = (data.perMentionTarget != null && added > 0) ? round1(data.perMentionTarget * (s.weight / maxW) * added) : null;
-      var projected = (ourScore != null && gain != null) ? round1(ourScore + gain) : null;
-      var beats = (projected != null && targetScore != null) ? (projected >= targetScore) : null;
-      var gapAfter = (projected != null && targetScore != null) ? round1(Math.max(0, targetScore - projected)) : null;
-      var projRank = null;
-      if (projected != null && data.rankReliable && data.scores && data.scores.length) {
-        var above = 0;
-        data.scores.forEach(function (sc) { if (sc > projected + 1e-9) above += 1; });
-        projRank = 1 + above;
-      }
-      var rankLine = (projRank != null && ourRank != null) ? (" (" + ourRank + "위 → " + projRank + "위)") : "";
-      var verdict = beats === true ? (targetRank + "위 역전 예상 ✓" + rankLine)
-        : (beats === false ? ("격차 " + fmt1(gapAfter) + "점 남음") : "점수 미공개");
-      setText("brief-surface", b.shortName);
-      setText("brief-added", String(added));
-      setText("brief-proj", projected != null ? projected.toFixed(1) : "—");
-      var vEl = byId("brief-verdict");
-      if (vEl) { vEl.textContent = verdict; vEl.classList.toggle("is-win", beats === true); }
-      setText("brief-channel", b.channelLabel);
-      setText("brief-domain", b.domainList);
-      setText("brief-surf2", b.shortName);
-      setText("brief-surf3", b.shortName);
-      setText("brief-ctotal", b.channelTotal != null ? String(b.channelTotal) : "—");
-      setText("brief-ccount", b.count != null ? String(b.count) : "—");
-      setText("brief-share2", b.sharePct != null ? String(b.sharePct) : "—");
-      setText("brief-weight", fmt0(b.weightPct));
-      setText("brief-deficit", fmt0(b.deficitPct));
-      setText("brief-share", b.sharePct != null ? String(b.sharePct) : "—");
-      setText("brief-eff", b.efficiencyScore != null ? String(b.efficiencyScore) : "—");
-      var ta = document.getElementById("brief-copy-text");
-      if (ta) {
-        var paras = $all(".snippet p", root).map(function (p) { return p.textContent.trim(); }).join("\n");
-        var faqTa = document.getElementById("faq-copy-text");
-        var lines = [
-          "[GEO 닥터 주간 1답변 역전 작전 브리프] " + (data.brand ? data.brand.name : "") + " · " + (data.weekLabel || ""),
-          "이번 주 뒤집을 1곳: " + b.shortName + " × " + b.channelLabel + " (역전 효율 " + (b.efficiencyScore != null ? b.efficiencyScore : "—") + ")",
-          "근거: 가중치 " + fmt0(b.weightPct) + "% × 언급 결손 " + fmt0(b.deficitPct) + "% × 채널 점유 " + (b.sharePct != null ? b.sharePct : "—") + "%",
-          "가정: " + b.shortName + " " + added + "답변 추가 → 예상 " + (projected != null ? projected.toFixed(1) : "—") + "점 · " + verdict,
-          "",
-          "[어디에] " + b.channelLabel + " · " + b.domainList,
-          "",
-          "[추가할 문단 초안]",
-          paras,
-          "",
-          "[FAQ 3문항]",
-          faqTa ? faqTa.value : "",
-          "",
-          "[확인] " + (data.checkLabel || "다음 측정 주 월요일 09:00 KST") + " · 출처: GenRank.com"
-        ];
-        ta.value = lines.join("\n");
-      }
-      var qs = "?surface=" + encodeURIComponent(state.surface) + "&extra=" + k;
-      ["hsim-battle-link", "hsim-md-link"].forEach(function (id) {
-        var a = document.getElementById(id);
-        if (a) { var base = (a.getAttribute("href") || "").split("?")[0]; a.setAttribute("href", base + qs); }
-      });
-    }
-    $all(".sim-chip", root).forEach(function (b) { b.addEventListener("click", function () { state.surface = b.getAttribute("data-sim-surface"); renderBrief(); }); });
-    $all(".extra-btn", root).forEach(function (b) { b.addEventListener("click", function () { state.extra = parseInt(b.getAttribute("data-extra"), 10); renderBrief(); }); });
-    renderBrief();
-  }
-  initBrief({ dataId: "home-sim-data", initialId: "home-sim-initial", prefix: "hsim-", root: "#home-sim" });
-
-  /* ---------------- 처방전 텍스트 복사 ---------------- */
-  $all("[data-copy-target]").forEach(function (btn) {
-    btn.addEventListener("click", function () {
-      var ta = document.getElementById(btn.getAttribute("data-copy-target"));
-      copyText(ta ? ta.value : "").then(function (ok) {
-        showToast(ok ? "처방전 요약을 복사했어요 — 메신저에 붙여 넣어 보세요." : "복사에 실패했어요. 처방전을 길게 눌러 복사해 주세요.");
-      });
-    });
-  });
-
-  /* ---------------- 공유: 링크 복사 · 더보기 ---------------- */
-  var copyBtn = document.getElementById("copy-link-btn");
-  function copyText(text) {
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      return navigator.clipboard.writeText(text).then(function () { return true; }).catch(function () { return fallbackCopy(text); });
-    }
-    return Promise.resolve(fallbackCopy(text));
-  }
-  function fallbackCopy(text) {
-    try {
-      var ta = document.createElement("textarea");
-      ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
-      document.body.appendChild(ta); ta.select();
-      var ok = document.execCommand("copy");
-      document.body.removeChild(ta);
-      return ok;
-    } catch (e) { return false; }
-  }
-  if (copyBtn) {
-    copyBtn.addEventListener("click", function () {
-      copyText(copyBtn.getAttribute("data-share-url") || window.location.href).then(function (ok) {
+  /* ---------------- 옛 복사 버튼 호환(공유 페이지용) ---------------- */
+  var copyLinkBtn = document.getElementById("copy-link-btn");
+  if (copyLinkBtn) {
+    copyLinkBtn.addEventListener("click", function () {
+      copyText(copyLinkBtn.getAttribute("data-share-url") || window.location.href).then(function (ok) {
         showToast(ok ? "링크를 복사했어요" : "복사에 실패했어요. 주소창의 링크를 복사해 주세요.");
       });
     });
@@ -501,7 +465,7 @@
       if (navigator.share) {
         navigator.share(payload).then(function () { showToast("공유 창을 열었어요."); }).catch(function () { /* 취소 */ });
       } else {
-        copyText(payload.url).then(function (ok) { showToast(ok ? "링크를 복사했어요 (이 브라우저는 공유 창이 없어요)" : "이미지 저장으로 공유해 보세요."); });
+        copyText(payload.url).then(function (ok) { showToast(ok ? "링크를 복사했어요" : "이미지 저장으로 공유해 보세요."); });
       }
     });
   }

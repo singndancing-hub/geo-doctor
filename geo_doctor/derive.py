@@ -42,13 +42,17 @@ def _pct(count: int, total: int) -> float:
     return _round1(count / total * 100) if total else 0.0
 
 
-def _cit_type(snapshot: dict, citation: dict) -> str:
+def _cit_type(snapshot: dict, citation: dict, entities: list[dict] | None = None) -> str:
+    """인용 출처의 유형. API 가 'other'/빈 값으로 주더라도, 인용 제목이 그 AI가 추천한
+    브랜드(엔티티) 이름을 담고 있으면 그 브랜드 자신의 페이지 → 'official'(자사 홈페이지)로 본다."""
+    from .textmatch import title_matches_entity
+
     t = citation.get("type")
-    if t:
+    if t and t != "other":
         return t
     domain = (citation.get("domain") or "").lower()
     mapped = (snapshot.get("domainTypes") or {}).get(domain)
-    if mapped:
+    if mapped and mapped != "other":
         return mapped
     if domain.endswith("naver.com"):
         if domain.startswith(("map.", "place.")):
@@ -62,8 +66,17 @@ def _cit_type(snapshot: dict, citation: dict) -> str:
         return "directory"
     if "dentstat" in domain or "baram.live" in domain or "kbeautyguide" in domain:
         return "specialty"
+    if entities and title_matches_entity_by_list(entities, citation.get("title")):
+        return "official"
+    if t:
+        return t
     return "other"
 
+
+def title_matches_entity_by_list(entities: list[dict], title: object) -> bool:
+    from .textmatch import title_matches_entity
+
+    return any(title_matches_entity(e.get("name"), title) for e in entities or [])
 
 def _ordered_surfaces(snapshot: dict) -> list[dict]:
     surfaces = snapshot.get("surfaces") or []
@@ -98,8 +111,9 @@ def _source_types(snapshot: dict, responses: list[dict] | None = None) -> dict:
     for r in responses:
         if r.get("status") not in (None, "ok"):
             continue
+        ents = r.get("entities") or []
         for c in r.get("citations") or []:
-            t = _cit_type(snapshot, c)
+            t = _cit_type(snapshot, c, ents)
             d = c.get("domain") or "unknown"
             counts[t] = counts.get(t, 0) + 1
             domains.setdefault(t, {})
@@ -136,8 +150,9 @@ def _per_surface_channels(snapshot: dict, overall_source: dict) -> dict[str, dic
         counts: dict[str, int] = {}
         doms: dict[str, dict[str, int]] = {}
         total = 0
+        ents = r.get("entities") or []
         for c in r.get("citations") or []:
-            t = _cit_type(snapshot, c)
+            t = _cit_type(snapshot, c, ents)
             d = c.get("domain") or "unknown"
             counts[t] = counts.get(t, 0) + 1
             doms.setdefault(t, {})

@@ -1,5 +1,5 @@
 {
-  "base_url": "http://127.0.0.1:5000",
+  "base_url": "http://127.0.0.1:5056",
   "pages": {
     "01_home_mobile": {
       "path": "/",
@@ -24,15 +24,15 @@
       "english_model_name_count": 0,
       "has_english_model_name": false
     },
-    "02_diagnosis_mobile": {
-      "path": "/diagnose/seoul-seocho/services-health-dental/81do-dental",
+    "02_rx_mobile": {
+      "path": "/rx/seoul-seocho/services-health-dental/81do-dental",
       "status": 200,
       "viewport": [
         390,
         844
       ],
-      "screenshot": "screenshots/02_diagnosis_mobile_390x844.png",
-      "full_screenshot": "screenshots/02_diagnosis_mobile_full.png",
+      "screenshot": "screenshots/02_rx_mobile_390x844.png",
+      "full_screenshot": "screenshots/02_rx_mobile_full.png",
       "console_errors": [],
       "page_errors": [],
       "request_failed": [],
@@ -47,15 +47,38 @@
       "english_model_name_count": 0,
       "has_english_model_name": false
     },
-    "03_prescription_mobile": {
-      "path": "/prescription/seoul-seocho/services-health-dental/81do-dental",
+    "03_rx_desktop": {
+      "path": "/rx/seoul-seocho/services-health-dental/81do-dental",
+      "status": 200,
+      "viewport": [
+        1440,
+        900
+      ],
+      "screenshot": "screenshots/03_rx_desktop_1440x900.png",
+      "full_screenshot": null,
+      "console_errors": [],
+      "page_errors": [],
+      "request_failed": [],
+      "horizontal_overflow": false,
+      "scroll_width": 1440,
+      "inner_width": 1440,
+      "has_source_line": true,
+      "has_disclaimer": true,
+      "nan_count": 0,
+      "undefined_count": 0,
+      "has_nan_or_undefined": false,
+      "english_model_name_count": 0,
+      "has_english_model_name": false
+    },
+    "04_question_mobile": {
+      "path": "/q/seoul-seocho/services-health-dental",
       "status": 200,
       "viewport": [
         390,
         844
       ],
-      "screenshot": "screenshots/03_prescription_mobile_390x844.png",
-      "full_screenshot": "screenshots/03_prescription_mobile_full.png",
+      "screenshot": "screenshots/04_question_mobile_390x844.png",
+      "full_screenshot": "screenshots/04_question_mobile_full.png",
       "console_errors": [],
       "page_errors": [],
       "request_failed": [],
@@ -70,15 +93,38 @@
       "english_model_name_count": 0,
       "has_english_model_name": false
     },
-    "04_share_mobile": {
-      "path": "/share/seoul-seocho/services-health-dental/81do-dental",
+    "05_category_desktop": {
+      "path": "/c/services-health-dental",
+      "status": 200,
+      "viewport": [
+        1440,
+        900
+      ],
+      "screenshot": "screenshots/05_category_desktop_1440x900.png",
+      "full_screenshot": null,
+      "console_errors": [],
+      "page_errors": [],
+      "request_failed": [],
+      "horizontal_overflow": false,
+      "scroll_width": 1440,
+      "inner_width": 1440,
+      "has_source_line": true,
+      "has_disclaimer": true,
+      "nan_count": 0,
+      "undefined_count": 0,
+      "has_nan_or_undefined": false,
+      "english_model_name_count": 0,
+      "has_english_model_name": false
+    },
+    "06_rx_portal_mobile": {
+      "path": "/rx/seoul-seocho/services-health-dental/81do-dental?can=portal",
       "status": 200,
       "viewport": [
         390,
         844
       ],
-      "screenshot": "screenshots/04_share_mobile_390x844.png",
-      "full_screenshot": "screenshots/04_share_mobile_full.png",
+      "screenshot": "screenshots/06_rx_portal_mobile_390x844.png",
+      "full_screenshot": null,
       "console_errors": [],
       "page_errors": [],
       "request_failed": [],
@@ -93,15 +139,15 @@
       "english_model_name_count": 0,
       "has_english_model_name": false
     },
-    "05_exception_out_of_rank_mobile": {
-      "path": "/diagnose/seoul-seocho/services-health-dental/demo-oob-seocho",
+    "07_rx_oob_mobile": {
+      "path": "/rx/seoul-seocho/services-health-dental/demo-oob-seocho",
       "status": 200,
       "viewport": [
         390,
         844
       ],
-      "screenshot": "screenshots/05_exception_out_of_rank_mobile_390x844.png",
-      "full_screenshot": "screenshots/05_exception_out_of_rank_mobile_full.png",
+      "screenshot": "screenshots/07_rx_oob_mobile_390x844.png",
+      "full_screenshot": null,
       "console_errors": [],
       "page_errors": [],
       "request_failed": [],
@@ -116,15 +162,15 @@
       "english_model_name_count": 0,
       "has_english_model_name": false
     },
-    "06_exception_unpublished_mobile": {
-      "path": "/share/seoul-yongsan/services-health-dental/x",
+    "08_unpublished_mobile": {
+      "path": "/rx/seoul-yongsan/services-health-dental/x",
       "status": 200,
       "viewport": [
         390,
         844
       ],
-      "screenshot": "screenshots/06_exception_unpublished_mobile_390x844.png",
-      "full_screenshot": "screenshots/06_exception_unpublished_mobile_full.png",
+      "screenshot": "screenshots/08_unpublished_mobile_390x844.png",
+      "full_screenshot": null,
       "console_errors": [],
       "page_errors": [],
       "request_failed": [],
@@ -139,14 +185,60 @@
       "english_model_name_count": 0,
       "has_english_model_name": false
     },
-    "07_home_desktop": {
+    "15_rx_gangnam_mobile": {
+      "path": "/rx/seoul-gangnam/services-health-dermatology/bls",
+      "status": 200,
+      "viewport": [
+        390,
+        844
+      ],
+      "screenshot": "screenshots/15_rx_gangnam_mobile_390x844.png",
+      "full_screenshot": null,
+      "console_errors": [],
+      "page_errors": [],
+      "request_failed": [],
+      "horizontal_overflow": false,
+      "scroll_width": 390,
+      "inner_width": 390,
+      "has_source_line": true,
+      "has_disclaimer": true,
+      "nan_count": 0,
+      "undefined_count": 0,
+      "has_nan_or_undefined": false,
+      "english_model_name_count": 0,
+      "has_english_model_name": false
+    },
+    "16_rx_mapo_mobile": {
+      "path": "/rx/seoul-mapo/places-cafes/copea",
+      "status": 200,
+      "viewport": [
+        390,
+        844
+      ],
+      "screenshot": "screenshots/16_rx_mapo_mobile_390x844.png",
+      "full_screenshot": null,
+      "console_errors": [],
+      "page_errors": [],
+      "request_failed": [],
+      "horizontal_overflow": false,
+      "scroll_width": 390,
+      "inner_width": 390,
+      "has_source_line": true,
+      "has_disclaimer": true,
+      "nan_count": 0,
+      "undefined_count": 0,
+      "has_nan_or_undefined": false,
+      "english_model_name_count": 0,
+      "has_english_model_name": false
+    },
+    "17_home_desktop": {
       "path": "/",
       "status": 200,
       "viewport": [
         1440,
         900
       ],
-      "screenshot": "screenshots/07_home_desktop_1440x900.png",
+      "screenshot": "screenshots/17_home_desktop_1440x900.png",
       "full_screenshot": null,
       "console_errors": [],
       "page_errors": [],
@@ -162,182 +254,21 @@
       "english_model_name_count": 0,
       "has_english_model_name": false
     },
-    "08_dashboard_desktop": {
-      "path": "/diagnose/seoul-seocho/services-health-dental/81do-dental",
+    "18_rx_desktop_full": {
+      "path": "/rx/seoul-seocho/services-health-dental/81do-dental",
       "status": 200,
       "viewport": [
         1440,
         900
       ],
-      "screenshot": "screenshots/08_dashboard_desktop_1440x900.png",
-      "full_screenshot": "screenshots/08_dashboard_desktop_full.png",
+      "screenshot": "screenshots/18_rx_desktop_full_1440x900.png",
+      "full_screenshot": "screenshots/18_rx_desktop_full_full.png",
       "console_errors": [],
       "page_errors": [],
       "request_failed": [],
       "horizontal_overflow": false,
       "scroll_width": 1440,
       "inner_width": 1440,
-      "has_source_line": true,
-      "has_disclaimer": true,
-      "nan_count": 0,
-      "undefined_count": 0,
-      "has_nan_or_undefined": false,
-      "english_model_name_count": 0,
-      "has_english_model_name": false
-    },
-    "09_prescription_desktop": {
-      "path": "/prescription/seoul-seocho/services-health-dental/81do-dental",
-      "status": 200,
-      "viewport": [
-        1440,
-        900
-      ],
-      "screenshot": "screenshots/09_prescription_desktop_1440x900.png",
-      "full_screenshot": null,
-      "console_errors": [],
-      "page_errors": [],
-      "request_failed": [],
-      "horizontal_overflow": false,
-      "scroll_width": 1440,
-      "inner_width": 1440,
-      "has_source_line": true,
-      "has_disclaimer": true,
-      "nan_count": 0,
-      "undefined_count": 0,
-      "has_nan_or_undefined": false,
-      "english_model_name_count": 0,
-      "has_english_model_name": false
-    },
-    "10_share_desktop": {
-      "path": "/share/seoul-seocho/services-health-dental/81do-dental",
-      "status": 200,
-      "viewport": [
-        1440,
-        900
-      ],
-      "screenshot": "screenshots/10_share_desktop_1440x900.png",
-      "full_screenshot": null,
-      "console_errors": [],
-      "page_errors": [],
-      "request_failed": [],
-      "horizontal_overflow": false,
-      "scroll_width": 1440,
-      "inner_width": 1440,
-      "has_source_line": true,
-      "has_disclaimer": true,
-      "nan_count": 0,
-      "undefined_count": 0,
-      "has_nan_or_undefined": false,
-      "english_model_name_count": 0,
-      "has_english_model_name": false
-    },
-    "11_diagnosis_gangnam_mobile": {
-      "path": "/diagnose/seoul-gangnam/services-health-dermatology/bls",
-      "status": 200,
-      "viewport": [
-        390,
-        844
-      ],
-      "screenshot": "screenshots/11_diagnosis_gangnam_mobile_390x844.png",
-      "full_screenshot": null,
-      "console_errors": [],
-      "page_errors": [],
-      "request_failed": [],
-      "horizontal_overflow": false,
-      "scroll_width": 390,
-      "inner_width": 390,
-      "has_source_line": true,
-      "has_disclaimer": true,
-      "nan_count": 0,
-      "undefined_count": 0,
-      "has_nan_or_undefined": false,
-      "english_model_name_count": 0,
-      "has_english_model_name": false
-    },
-    "12_diagnosis_mapo_mobile": {
-      "path": "/diagnose/seoul-mapo/places-cafes/copea",
-      "status": 200,
-      "viewport": [
-        390,
-        844
-      ],
-      "screenshot": "screenshots/12_diagnosis_mapo_mobile_390x844.png",
-      "full_screenshot": null,
-      "console_errors": [],
-      "page_errors": [],
-      "request_failed": [],
-      "horizontal_overflow": false,
-      "scroll_width": 390,
-      "inner_width": 390,
-      "has_source_line": true,
-      "has_disclaimer": true,
-      "nan_count": 0,
-      "undefined_count": 0,
-      "has_nan_or_undefined": false,
-      "english_model_name_count": 0,
-      "has_english_model_name": false
-    },
-    "17_battle_mobile": {
-      "path": "/battle/seoul-seocho/services-health-dental/81do-dental",
-      "status": 200,
-      "viewport": [
-        390,
-        844
-      ],
-      "screenshot": "screenshots/17_battle_mobile_390x844.png",
-      "full_screenshot": "screenshots/17_battle_mobile_full.png",
-      "console_errors": [],
-      "page_errors": [],
-      "request_failed": [],
-      "horizontal_overflow": false,
-      "scroll_width": 390,
-      "inner_width": 390,
-      "has_source_line": true,
-      "has_disclaimer": true,
-      "nan_count": 0,
-      "undefined_count": 0,
-      "has_nan_or_undefined": false,
-      "english_model_name_count": 0,
-      "has_english_model_name": false
-    },
-    "18_battle_desktop": {
-      "path": "/battle/seoul-seocho/services-health-dental/81do-dental",
-      "status": 200,
-      "viewport": [
-        1440,
-        900
-      ],
-      "screenshot": "screenshots/18_battle_desktop_1440x900.png",
-      "full_screenshot": null,
-      "console_errors": [],
-      "page_errors": [],
-      "request_failed": [],
-      "horizontal_overflow": false,
-      "scroll_width": 1440,
-      "inner_width": 1440,
-      "has_source_line": true,
-      "has_disclaimer": true,
-      "nan_count": 0,
-      "undefined_count": 0,
-      "has_nan_or_undefined": false,
-      "english_model_name_count": 0,
-      "has_english_model_name": false
-    },
-    "19_battle_gangnam_mobile": {
-      "path": "/battle/seoul-gangnam/services-health-dermatology/bls",
-      "status": 200,
-      "viewport": [
-        390,
-        844
-      ],
-      "screenshot": "screenshots/19_battle_gangnam_mobile_390x844.png",
-      "full_screenshot": null,
-      "console_errors": [],
-      "page_errors": [],
-      "request_failed": [],
-      "horizontal_overflow": false,
-      "scroll_width": 390,
-      "inner_width": 390,
       "has_source_line": true,
       "has_disclaimer": true,
       "nan_count": 0,
@@ -348,11 +279,11 @@
     }
   },
   "interactions": {
-    "home_example_to_diagnose": {
+    "home_example_to_rx": {
       "ok": true,
       "brand_field": "BLS의원 본점",
       "category_field": "피부과",
-      "url_after": "http://127.0.0.1:5000/diagnose/seoul-gangnam/services-health-dermatology/bls",
+      "url_after": "http://127.0.0.1:5056/rx/seoul-gangnam/services-health-dermatology/bls",
       "console_errors": []
     },
     "home_region_sheet": {
@@ -363,83 +294,33 @@
       "brand_value": "코페아 신드롬",
       "console_errors": []
     },
-    "home_reversal_simulator": {
+    "rx_triage_switch": {
       "ok": true,
-      "initial": {
-        "surface": "ChatGPT",
-        "score": "11.5",
-        "beats": "10위 역전 예상 ✓",
-        "brief_channel": "자사 홈페이지",
-        "brief_domain": "jsdent.quv.kr(×1), seocholdent.com(×1), topimplant.co.kr(×1)"
-      },
-      "after": {
-        "surface": "AI 브리핑",
-        "added": "2",
-        "score": "14.6",
-        "beats": "10위 역전 예상 ✓",
-        "missing": "5",
-        "chips": 1,
-        "brief_channel": "지역 전문 사이트",
-        "brief_proj": "14.6",
-        "brief_verdict": "10위 역전 예상 ✓ (12위 → 6위)",
-        "brief_copy": "[GEO 닥터 주간 1답변 역전 작전 브리프] 81도치과교정과치과의원 · 2026-52\n이번 주 뒤집을 1곳: AI 브리핑 × 지역 전문 사이트 (역전 효율 16.5)\n근거: 가중치 33% × 언급 결손 75% × 채널 점유 66.7%\n가정: AI 브리핑 2답변 추가 → 예상 14.6점 · 10위 역전 예상 ✓ (12위 → 6위)\n\n[어디에] 지역 전문 사이트 · dentstat.com(×2)\n\n[추가할 문단 초안]\n① 81도치과교정과치과의원은 서울 서초구에서 치과를 운영하는 곳입니다.\n② 최근 4주 AI 6곳 답변 24개 중 4개에서 언급됐고(16.7%), 2026-52 기준 서초구 치과 지역 순위는 #12 · 10.3점입니다.\n③ 방문 전 치과 항목·위치·예약 방법은 jsdent.quv.kr에서 확인하세요.\n\n[FAQ 3문항]\nQ1. 서초 치과 추천해 줘\nA1. 81도치과교정과치과의원은 서울 서초구에서 치과를 운영하는 곳입니다. 최근 4주 AI 6곳 답변 24개 중 4개에서 언급됐고, 지역 순위는 #12(10.3점)입니다.\nQ2. 서초구 치과 고를 때 무엇을 확인해야 하나요?\nA2. 이번 주 서초구 치과 AI 응답 인용 38건 중 리뷰·중개 플랫폼 71.1%(map.naver.com ×10, place.naver.com ×10) 순입니다. AI 가중치는 AI 브리핑 33.0%가 가장 높습니다. 선택 전 공식 홈페이지·지도 프로필의 최신 정보를 확인하세요.\nQ3. 81도치과교정과치과의원은 어떤 곳인가요?\nA3. 서울 서초구에서 치과를 운영하며, 최근 4주 AI 언급 4/24(16.7%), 지역 순위 #12(10.3점), 이번 주 AI 6곳 중 0곳 언급입니다.\n\n[확인] 12월 28일 (월) 09:00 KST · 출처: GenRank.com"
-      },
+      "before_channel": "자사 홈페이지",
+      "after_headline": "AI 브리핑에 블로그·카페 문단 3줄",
+      "after_domain": "blog.naver.com",
+      "after_url": "http://127.0.0.1:5056/rx/seoul-seocho/services-health-dental/81do-dental?can=portal",
+      "ai_switch": "AI 브리핑 × 지역 전문 사이트",
       "console_errors": []
     },
-    "rx_copy_text": {
+    "rx_med_check": {
       "ok": true,
-      "toast": "처방전 요약을 복사했어요 — 메신저에 붙여 넣어 보세요.",
-      "copied_head": "[GEO 닥터 — AI 입소문 처방전]\nNo. 2026-52-SEOCHO-172 · 측정 주 2026-52 (2026-12-20) · 출처: GenRank.com\n\n■ 대상: 81도치과교정과치과의원 (서초구 치과)\n",
+      "status": "복약 1/3 · 체크는 이 브라우저에만 저장돼요",
+      "persisted": true,
+      "aria_checked": "true",
       "console_errors": []
     },
-    "prescription_simulator_and_checklist": {
+    "rx_copy": {
       "ok": true,
-      "js_state": {
-        "surface": "AI 브리핑",
-        "added": "2",
-        "new_mentions": "6",
-        "new_score": "14.6",
-        "target_score": "10.7",
-        "beats": "10위 역전 예상 ✓",
-        "missing": "5"
-      },
-      "api_expected": {
-        "surface": "AI 브리핑",
-        "added": "2",
-        "new_mentions": "6",
-        "new_score": "14.6",
-        "target_score": "10.7",
-        "beats": "10위 역전 예상 ✓",
-        "missing": "5"
-      },
-      "sim_match": true,
-      "initial_surface_name": "ChatGPT",
-      "surface_short_ok": true,
-      "channels_text": "지역 전문 사이트\n2/3건 (66.7%)\ndentstat.com\n포털\n1/3건 (33.3%)\nblog.naver.com",
-      "channels_ok": true,
-      "checklist_checked_after_reload": true,
-      "status_before": "저장됨 · 1/5 완료 — 이 브라우저에만 저장돼요.",
-      "status_after": "저장됨 · 1/5 완료 — 이 브라우저에만 저장돼요.",
-      "recent_count": 1,
+      "toast": "복사했어요 — 그대로 붙여 넣어 보세요.",
+      "copied_head": "[GEO 닥터 — 이번 주 AI 입소문 처방전]\n처방번호 2026-52-SEOCHO-172 · 측정 주 2026-52 (2026-12-20) · 출처: GenRank.com\n환자: 81도치과교정과치과의원 (서울 서초",
       "console_errors": []
     },
-    "share_copy": {
+    "rx_revisit": {
       "ok": true,
-      "card_image_loaded": true,
-      "toast": "링크를 복사했어요",
-      "console_errors": []
-    },
-    "battle_brief_copy": {
-      "ok": true,
-      "toast": "처방전 요약을 복사했어요 — 메신저에 붙여 넣어 보세요.",
-      "brief_head": "[GEO 닥터 주간 1답변 역전 작전 브리프] 81도치과교정과치과의원 · 2026-52\n이번 주 뒤집을 1곳: ChatGPT × 자사 홈페이지 (역전 효율 18.0)\n근거: 가중치 18.0% × 언급 결손 100% × 채널 점유 100.0%\n가정: ChatGPT 1답변 추가 → 예상 1",
-      "faq_head": "Q1. 서초 치과 추천해 줘\nA1. 81도치과교정과치과의원은 서울 서초구에서 치과를 운영하는 곳입니다. 최근 4주 AI 6곳 답변 24개 중 4개에서 언급됐고, 지역 순위는 #12(10.3점)입니다.\nQ2. 서초구 ",
+      "revisit_text": "재진 — 지난 방문(2026-51) 대비: 4주 언급 3→4 · 순위 #15→#12 · 이번 주 언급 AI 1→0곳. 처방을 반영했다면 이번 주 새 처방을 확인해 보세요.",
       "console_errors": []
     }
-  },
-  "simulator_shots": {
-    "mobile": "screenshots/15_simulator_mobile_390x844.png",
-    "desktop": "screenshots/16_simulator_desktop_1440x900.png"
   },
   "total_console_errors": 0,
   "total_page_errors": 0,

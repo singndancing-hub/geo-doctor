@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% from "_rx.html" import rx_sheet %}
+{% block title %}{{ rx.brand.name }} 이번 주 처방전 — {{ rx.selected.surfaceShort }} × {{ rx.selected.channelDisplay }} | GEO 닥터{% endblock %}
+{% block container_class %}container-rx{% endblock %}
+{% block content %}
+{{ rx_sheet(rx, calendar_url=calendar_url, md_url=md_url) }}
+
+<nav class="rx-more" aria-label="다른 처방전">
+  <div>
+    <span class="mono-label">이 질문의 다른 곳</span>
+    <p class="rx-more-links">
+      <a class="btn btn-ghost" href="{{ url_for('question', region=rx.region.id, category=rx.category.key) }}">질문 «{{ rx.question.text }}»의 6개 AI 답변 보기</a>
+      <a class="btn btn-ghost" href="{{ url_for('category_page', category=rx.category.key) }}">「{{ rx.category.nameKo }}」 업종 처방전 예시 모아 보기</a>
+    </p>
+  </div>
+  <div>
+    <span class="mono-label">다른 지역·업종 처방전</span>
+    <p class="rx-more-links">
+      {% for b in BRAND_PAGES if b.rx != request.path %}
+      <a class="btn btn-ghost" href="{{ b.rx }}">{{ b.label }} · {{ b.brand }} 처방전</a>
+      {% endfor %}
+    </p>
+  </div>
+  <div>
+    <span class="mono-label">다음 주에 다시 오려면</span>
+    <p class="rx-more-links">
+      <a class="btn btn-ghost" href="{{ url_for('home') }}#rx-form">내 가게 처방전 받기</a>
+      <a class="btn btn-ghost" href="{{ rx.links.question }}" target="_blank" rel="noopener">GenRank.com 질문 원본 ↗</a>
+    </p>
+  </div>
+</nav>
+{% endblock %}

@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}{{ category.nameKo }} AI 입소문 처방전 예시 — {{ regions|length }}개 지역 | GEO 닥터{% endblock %}
+{% block container_class %}container-category{% endblock %}
+{% block content %}
+<nav class="crumbs" aria-label="위치"><a href="{{ url_for('home') }}">← 이번 주 처방전</a></nav>
+<header class="c-head">
+  <span class="mono-label">업종 · GenRank.com {{ category.key }}</span>
+  <h1 class="c-title">{{ category.nameKo }} 처방전 예시</h1>
+  <p class="c-meta">질문 {{ category.questions or '—' }}개 · 지역 질문 {{ category.regionalQuestions or '—' }}개 · 브랜드 {{ category.brands or '—' }}개
+    · <a class="gr-link gr-link-mini" href="{{ links.category }}" target="_blank" rel="noopener">GenRank.com 카테고리 페이지 ↗</a>
+    · <a class="gr-link gr-link-mini" href="{{ GR_SOURCES }}" target="_blank" rel="noopener">AI가 인용한 출처 ↗</a></p>
+  <p class="c-lead">지역마다 질문이 다르고, 질문마다 AI 6곳의 답이 다릅니다. 아래 지역의 질문 페이지와 이번 주 처방전 예시를 열어 보세요.</p>
+</header>
+
+<ul class="c-region-list">
+  {% for r in regions %}
+  <li class="c-region-card">
+    <div class="c-region-head">
+      <h2>{{ r.regionName }} {{ category.nameKo }} <small>«{{ r.questionText }}»</small></h2>
+      <span class="chip chip-mint">측정 주 {{ r.weekLabel }}</span>
+    </div>
+    <p class="c-region-meta">이번 주 AI {{ r.responses }}곳 응답 · 후보 브랜드 {{ r.brands or '—' }}곳</p>
+    <p class="c-region-links">
+      <a class="btn btn-primary" href="{{ r.rx_url }}">{{ r.primaryName }} 이번 주 처방전 →</a>
+      <a class="btn btn-ghost" href="{{ r.question_url }}">질문 페이지 «{{ r.questionText }}»</a>
+      <a class="btn btn-ghost" href="{{ r.gr_url }}" target="_blank" rel="noopener">GenRank.com 질문 원본 ↗</a>
+    </p>
+  </li>
+  {% endfor %}
+  {% if not regions %}<li class="empty-box"><strong>빈 결과</strong> — 이 업종의 공개된 지역 질문이 아직 없습니다.</li>{% endif %}
+</ul>
+{% endblock %}

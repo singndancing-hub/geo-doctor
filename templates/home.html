@@ -1,163 +1,31 @@
-{% set og_desc = "AI 6곳 중 어느 한 곳에서 답변 1개만 더 확보하면 순위를 뒤집는 지점을 계산해, 이번 주 어디에 무슨 문단을 쓸지 주간 작전 브리프로 만듭니다. GenRank.com API v2 실데이터." %}{% extends "base.html" %}
-{% from "_macros.html" import discoveries_card, disagreement_card %}
-{% block title %}GEO 닥터 — 주간 1답변 역전 작전실 | GenRank.com 데이터{% endblock %}
+{% set og_desc = "AI 6곳의 추천은 매주 월요일 바뀝니다. 점수표 대신 이번 주 할 딱 한 가지(처방)와 복약 3단계·마감 D-day·재진 일정을 처방전 한 장으로 만듭니다. GenRank.com API v2 실데이터." %}{% extends "base.html" %}
+{% from "_rx.html" import rx_sheet %}
+{% block title %}GEO 닥터 — 이번 주 AI 입소문 처방전 한 장 | GenRank.com 데이터{% endblock %}
 {% block container_class %}container-home{% endblock %}
 {% block content %}
-{% if preview and home_sim and home_brief %}
-<div class="v4-masthead">
-  <span class="mono-label">NO. {{ preview.prescriptionNo }} · 주간 1답변 역전 작전서</span>
-  <span class="mono-label">측정 주 {{ preview.weekLabel }} · {{ preview.weekStart }} · GENRANK.COM DATA</span>
-</div>
+{% if home_rx %}
+<aside class="home-lead" aria-label="서비스 소개">
+  <p class="lead-kicker">AI 입소문 처방전 · GEO 닥터</p>
+  <h2 class="lead-title">AI 6곳의 추천은 매주 월요일 바뀝니다. 이번 주에 쓸 처방전은 <em>딱 한 장</em>.</h2>
+  <p class="lead-sub">순위표나 대시보드 대신, 사장님이 이번 주에 할 수 있는 <strong>한 가지</strong>를 처방전으로 씁니다 — 어디에, 무엇을, 언제까지. 반영한 뒤 다음 주 측정에서 그 AI가 우리를 불렀는지 확인하는 <strong>재진</strong>까지 한 장에 이어져요.</p>
+  <p class="lead-actions"><a class="btn btn-primary" href="#rx-form">내 가게 처방전 받기 ↓</a><span class="lead-note">아래는 서울 서초구 치과 81도치과교정과치과의원의 예시 처방전(2026-52 저장본)이에요.</span></p>
+</aside>
 
-<section class="v4-lead">
-  <p class="lead-kicker">AI 입소문 처방전 — 손님이 AI에게 물을 때, 왜 경쟁사만 나올까요?</p>
-  <h1 class="hero-title">이번 주, 딱 <em>1곳</em>만 뒤집으세요.</h1>
-  <p class="hero-sub">AI 6곳 중 <strong>어느 한 곳에서 답변 1개</strong>만 더 확보하면 목표 순위를 넘는 지점을 계산해, 이번 주 <strong>어디에 어떤 문단·FAQ를 쓸지</strong> 실행 브리프까지 만들어 드립니다.</p>
-  <p class="lead-next">다음 측정 주 공개: <strong>{{ home_brief.checkLabel }}</strong> · 매주 월요일 오전 9시 공개 직후, 동네 가게를 직접 홍보하는 사장님·마케터가 이번 주 홍보를 정하기 전 10분</p>
-  <p class="lead-actions"><a class="btn btn-primary lead-cta" href="#diagnosis-form-card">내 브랜드로 바로 받기 ↓</a><span class="lead-actions-note">또는 아래 예시 작전서에서 AI 칩을 눌러 확인해 보세요.</span></p>
-</section>
+{{ rx_sheet(home_rx, calendar_url=home_calendar_url, md_url=home_md_url, is_example=true) }}
 
-<section class="battle-slip" id="home-sim" aria-labelledby="home-sim-title">
-  <header class="slip-head">
-    <div>
-      <span class="mono-label">이번 주 작전 예시 — 서초구 치과 · {{ preview.brand.name }}</span>
-      <h2 id="home-sim-title" class="slip-title">AI 순위 역전 처방 시뮬레이터 — <span class="slip-accent">이번 주 뒤집을 1곳</span></h2>
-    </div>
-    <a class="slip-open" href="{{ url_for('battle', region=preview.region.id, category=preview.category.key, brand=preview.brand.id) }}">작전서 전체 보기 →</a>
-  </header>
-
-  <div class="slip-calc">
-    <div class="calc-input">
-      <div class="calc-baseline">
-        <div><span class="lbl">현재</span><strong>{{ preview.brand.rankLabel }} · {{ preview.brand.scoreLabel }}점</strong><small>4주 언급 {{ preview.brand.mentions4w }}/{{ preview.brand.trials4w }} ({{ preview.brand.mentionRatePct }})</small></div>
-        <div><span class="lbl">{{ preview.target.label }}</span><strong>{% if preview.target.score is not none %}{{ '%.1f'|format(preview.target.score) }}점{% else %}—{% endif %}</strong><small>{{ preview.target.name }}</small></div>
-        <div class="is-gap"><span class="lbl">격차</span><strong>{{ preview.gapScoreLabel }}점</strong><small>{% if preview.gapMentions is not none and preview.gapMentions > 0 %}{{ preview.gapMentions }}답변 차이{% else %}언급 {{ preview.brand.mentions4w }}/{{ preview.brand.trials4w }}{% endif %}</small></div>
-      </div>
-      <p class="data-origin-links">
-        <span>이 수치의 GenRank.com 원본</span>
-        <a class="gr-link gr-link-mini" href="{{ preview.links.question }}" target="_blank" rel="noopener">서초 치과 질문 원본 ↗</a>
-        {% if preview.links.brand %}<a class="gr-link gr-link-mini" href="{{ preview.links.brand }}" target="_blank" rel="noopener">{{ preview.brand.name }} 브랜드 페이지 ↗</a>{% endif %}
-        <a class="gr-link gr-link-mini" href="{{ preview.links.regionCategory }}" target="_blank" rel="noopener">서초구 치과 지역 결과 ↗</a>
-      </p>
-
-      <p class="sim-label"><span class="num-label">①</span> 어느 AI에서 답변이 늘면 뒤집히나?</p>
-      <div class="sim-chips home-sim-chips" role="group" aria-label="공략 AI 선택">
-        {% for c in preview.simulator.surfaceCards %}
-        <button type="button" class="sim-chip {% if c.modelId == home_sim.surfaceId %}selected{% endif %} {% if c.missing %}is-missing{% endif %}"
-                data-sim-surface="{{ c.modelId }}">
-          <strong>{{ c.shortName }}</strong>
-          <span>가중치 {{ c.weightPct|pct0 }}% · 4주 {{ c.mentions4w }}/{{ c.trials4w }}</span>
-          <em>{{ '누락' if c.missing else '등장' }}</em>
-        </button>
-        {% endfor %}
-      </div>
-
-      <p class="sim-label"><span class="num-label">②</span> 추가로 확보할 답변 수</p>
-      <div class="sim-extras" role="group" aria-label="추가 답변 수">
-        {% for k in [1, 2, 3] %}
-        <button type="button" class="extra-btn {% if k == home_sim.extraRequested %}selected{% endif %}" data-extra="{{ k }}">{{ k }}답변</button>
-        {% endfor %}
-      </div>
-
-      <div class="sim-result" aria-live="polite">
-        <p class="sim-pick"><strong id="hsim-surface-name">{{ home_sim.surfaceShort }}</strong> <span class="muted">(가중치 <span id="hsim-surface-weight">{{ home_sim.weightPct|pct0 }}</span>%)</span>에서 <strong id="hsim-added">{{ home_sim.added }}</strong>답변 추가 가정</p>
-        <div class="sim-grid">
-          <div class="sim-stat">
-            <span>4주 언급</span>
-            <strong><span id="hsim-old-mentions">{{ home_sim.totalOldMentions }}</span>/{{ home_sim.trialsTotal }} → <span id="hsim-new-mentions">{{ home_sim.totalNewMentions }}</span>/{{ home_sim.trialsTotal }}</strong>
-            <small><span id="hsim-old-rate">{{ home_sim.oldRatePct }}</span>% → <span id="hsim-new-rate">{{ home_sim.newRatePct }}</span>%</small>
-          </div>
-          <div class="sim-stat">
-            <span>예상 GenRank 점수 (추정)</span>
-            <strong><span id="hsim-old-score">{{ home_sim.ourScore }}</span> → <span id="hsim-new-score">{% if home_sim.projectedScore is not none %}{{ '%.1f'|format(home_sim.projectedScore) }}{% else %}—{% endif %}</span>점</strong>
-            <small>{{ preview.target.label }} <span id="hsim-target-score">{% if home_sim.targetScore is not none %}{{ '%.1f'|format(home_sim.targetScore) }}{% else %}—{% endif %}</span>점</small>
-          </div>
-          <div class="sim-stat">
-            <span>역전 판정</span>
-            <strong id="hsim-beats" class="{% if home_sim.beatsTarget %}win{% else %}lose{% endif %}">{% if home_sim.beatsTarget %}{{ home_sim.targetRank }}위 역전 예상 ✓{% elif home_sim.beatsTarget is none %}점수 미공개{% else %}격차 <span id="hsim-gap-after">{{ home_sim.gapAfter }}</span>점 남음{% endif %}</strong>
-            <small>이번 주 누락 <span id="hsim-missing">{{ home_sim.newMissingCount }}</span>/{{ preview.surfaces|length }}곳</small>
-          </div>
-        </div>
-        <p class="sim-verdict-line">역전 공식: 가중치 <strong id="hsim-brief-weight">{{ home_brief.weightPct|pct0 }}%</strong> × 언급 결손 <strong id="hsim-brief-deficit">{{ home_brief.deficitPct }}%</strong> × 채널 점유 <strong id="hsim-brief-share">{{ home_brief.sharePct }}%</strong> → 역전 효율 <strong id="hsim-brief-eff">{{ home_brief.efficiencyScore }}</strong></p>
-      </div>
-    </div>
-
-    <div class="calc-brief" aria-labelledby="brief-title">
-      <div class="brief-head">
-        <span class="mono-label">원클릭 주간 실행 브리프</span>
-        <h3 id="brief-title" class="brief-title">이번 주에 <span class="slip-accent">어디에, 무엇을</span> 쓸까</h3>
-        <p class="brief-line">가정: <span id="hsim-brief-surface">{{ home_brief.surfaceShort }}</span>에서 <span id="hsim-brief-added">{{ home_brief.added }}</span>답변 추가 → 예상 <strong id="hsim-brief-proj">{% if home_brief.projectedScore is not none %}{{ '%.1f'|format(home_brief.projectedScore) }}{% else %}—{% endif %}점</strong> · <strong id="hsim-brief-verdict" class="is-win">{{ home_brief.verdict }}{{ home_brief.rankLine }}</strong></p>
-      </div>
-      <ol class="brief-steps">
-        <li>
-          <span class="step-no">01</span>
-          <div class="step-body">
-            <span class="step-label">어디에</span>
-            <h3 class="step-title"><span id="hsim-brief-channel">{{ home_brief.channelLabel }}</span> · <span class="mono-inline" id="hsim-brief-domain">{{ home_brief.domainList }}</span></h3>
-            <p><span id="hsim-brief-surf2">{{ home_brief.surfaceShort }}</span>이(가) 이번 주 인용한 <span id="hsim-brief-ctotal">{{ home_brief.channelTotal or '—' }}</span>건 중 <span id="hsim-brief-ccount">{{ home_brief.count or '—' }}</span>건(<span id="hsim-brief-share2">{{ home_brief.sharePct }}</span>%)이 이 채널입니다.</p>
-          </div>
-        </li>
-        <li>
-          <span class="step-no">02</span>
-          <div class="step-body">
-            <span class="step-label">무엇을</span>
-            <h3 class="step-title">아래 문단 3줄 + FAQ 3문항</h3>
-            <div class="snippet">
-              {% for line in home_brief.paragraphLines %}<p>{{ line }}</p>{% endfor %}
-            </div>
-            <details class="faq-details">
-              <summary>FAQ 3문항 초안 펼치기</summary>
-              <div class="faq-block">
-                {% for f in home_brief.faq %}
-                <div class="faq-item">
-                  <p class="faq-q">Q{{ loop.index }}. {{ f.q }}</p>
-                  <p class="faq-a">A{{ loop.index }}. {{ f.a }}</p>
-                </div>
-                {% endfor %}
-              </div>
-            </details>
-          </div>
-        </li>
-        <li>
-          <span class="step-no">03</span>
-          <div class="step-body">
-            <span class="step-label">언제 확인</span>
-            <h3 class="step-title">{{ home_brief.checkLabel }}</h3>
-            <p>반영한 뒤 다음 측정 주 월요일 09:00에 공개되는 결과에서 '<span id="hsim-brief-surf3">{{ home_brief.surfaceShort }}</span>' 등장 여부를 확인하세요.</p>
-          </div>
-        </li>
-      </ol>
-      <div class="brief-actions">
-        <button type="button" class="btn btn-primary" data-copy-target="brief-copy-text" id="copy-brief-btn">주간 브리프 복사</button>
-        <button type="button" class="btn btn-outline" data-copy-target="faq-copy-text" id="copy-faq-btn">FAQ 초안만 복사</button>
-        <a class="btn btn-outline" id="hsim-battle-link" href="{{ url_for('battle', region=preview.region.id, category=preview.category.key, brand=preview.brand.id) }}?surface={{ home_sim.surfaceId }}&amp;extra={{ home_sim.extraRequested }}">작전서 전체 보기 →</a>
-        <a class="btn btn-outline" id="hsim-md-link" href="{{ url_for('battle_md', region=preview.region.id, category=preview.category.key, brand=preview.brand.id) }}?surface={{ home_sim.surfaceId }}&amp;extra={{ home_sim.extraRequested }}" download>Markdown 내려받기</a>
-      </div>
-      <textarea id="brief-copy-text" class="sr-only" readonly aria-hidden="true">{{ home_brief.briefText }}</textarea>
-      <textarea id="faq-copy-text" class="sr-only" readonly aria-hidden="true">{{ home_brief.faqText }}</textarea>
-      <p class="sim-disclaimer">역전 효율 = AI 가중치 × (1 − 우리 4주 언급률) × 해당 AI 인용 중 채널 유형 점유율 · 예상 점수는 참고 추정치이며 GenRank.com 공식 점수가 아닙니다.
-        <a class="gr-link gr-link-mini" href="{{ preview.links.question }}" target="_blank" rel="noopener">GenRank.com 질문 원본 ↗</a>
-      </p>
-    </div>
-  </div>
-</section>
-
-<section class="card form-card v4-form" id="diagnosis-form-card" aria-labelledby="form-title">
+<section class="card form-card" id="rx-form" aria-labelledby="form-title">
   <div class="form-head-row">
     <div>
-      <span class="mono-label">내 브랜드로 받기</span>
-      <h2 id="form-title" class="card-title">지역 · 업종 · 브랜드 3가지만 고르면 이번 주 작전서가 나와요</h2>
+      <span class="mono-label">내 가게 처방전 받기</span>
+      <h2 id="form-title" class="card-title">지역 · 업종 · 브랜드 3가지만 고르면 이번 주 처방전 한 장이 나와요</h2>
     </div>
     <span class="time-hint">매주 월요일 갱신 · 약 10초</span>
   </div>
   <form id="diagnosis-form" action="#" method="get" novalidate>
-    <div class="v4-form-grid">
+    <div class="v5-form-grid">
       <div class="field">
         <label for="region-btn">1 지역</label>
         <button type="button" id="region-btn" class="field-btn" aria-haspopup="dialog" data-sheet="region">
-          <span class="field-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="20" height="20"><path d="M12 2C8.1 2 5 5.1 5 9c0 5.3 7 13 7 13s7-7.7 7-13c0-3.9-3.1-7-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z" fill="currentColor"/></svg>
-          </span>
           <span class="field-text">
             <strong class="field-value" data-value="region">서울 서초구</strong>
             <small class="field-code" data-code="region">seoul-seocho</small>
@@ -165,7 +33,6 @@
           <svg class="chev" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
         </button>
       </div>
-
       <div class="field">
         <label for="category-btn">2 업종</label>
         <button type="button" id="category-btn" class="field-btn" aria-haspopup="dialog" data-sheet="category">
@@ -176,7 +43,6 @@
           <svg class="chev" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
         </button>
       </div>
-
       <div class="field">
         <label for="brand-btn">3 우리 브랜드</label>
         <button type="button" id="brand-btn" class="field-btn field-active" aria-haspopup="dialog" data-sheet="brand">
@@ -188,9 +54,10 @@
         </button>
       </div>
     </div>
-    <button type="submit" class="btn btn-primary cta" id="diagnose-cta">이번 주 작전서 받기 →</button>
-    <p class="helper">지역·업종·브랜드를 고르면 이번 주 1곳과 실행 브리프를 계산해요</p>
-    <p class="slow-note">실데이터 조회가 느릴 때(최대 15초): 버튼이 ‘AI 6곳 응답 분석 중…’으로 바뀌고, 요청이 20초를 넘기거나(요청당 타임아웃) API 오류가 나면 마지막 저장본(2026-52)으로 자동 전환해 상단에 안내합니다.</p>
+    <button type="submit" class="btn btn-primary cta" id="diagnose-cta">이번 주 처방전 받기 →</button>
+    <p class="helper">지역·업종·브랜드를 고르면 이번 주 처방 1장과 복약 3단계·마감 D-day를 계산해요</p>
+    <p class="slow-note">실데이터 조회가 느릴 때(최대 15초): 버튼이 ‘AI 6곳 응답 분석 중…’으로 바뀌고, 8초가 지나면 화면에 느린 응답 안내와 <strong>‘저장본으로 먼저 보기’</strong> 링크가 나타납니다. 요청이 20초를 넘기거나 API 오류가 나면 마지막 저장본(2026-52)으로 자동 전환해 상단에 안내합니다.</p>
+    <p class="form-notice" id="form-slow" role="status" aria-live="polite" hidden></p>
     <p class="form-error" id="form-error" role="alert" hidden></p>
   </form>
   <div class="examples">
@@ -206,49 +73,26 @@
               data-region="seoul-seocho" data-category="services-health-dental" data-brand="demo-oob-seocho">
         순위권 밖 예시
       </button>
-      <a class="example-chip example-amber" href="{{ url_for('diagnose', region='seoul-yongsan', category='services-health-dental', brand='x') }}">
+      <a class="example-chip example-amber" href="{{ url_for('rx', region='seoul-yongsan', category='services-health-dental', brand='x') }}">
         지역 미게시 예시
       </a>
     </div>
-    <p class="examples-note">칩을 누르면 조건이 채워지고, 위 버튼으로 바로 이번 주 작전서를 볼 수 있어요.</p>
+    <p class="examples-note">칩을 누르면 조건이 채워지고, 위 버튼으로 바로 이번 주 처방전을 볼 수 있어요.</p>
   </div>
 </section>
 
-<div class="v4-two-col">
-  {{ disagreement_card(preview) }}
-  {{ discoveries_card(preview) }}
-</div>
-
-<section class="card trust-card v4-trust" aria-label="데이터 신뢰 지표">
-  <div class="trust-stats">
-    <div><strong>6곳</strong><span>AI 서비스</span></div>
-    <div><strong>75개</strong><span>지역</span></div>
-    <div><strong>561개</strong><span>카테고리</span></div>
-  </div>
-  <p class="trust-line">GenRank.com API v2 · 측정 주 {{ meta_info.weekLabel }} ({{ meta_info.weekStart }}) · <strong>출처: GenRank.com</strong></p>
-  <p class="trust-fine">AI가 추천한 브랜드 순위입니다 (품질·판매 순위 아님)</p>
-  <p class="trust-links">
-    <a class="gr-link gr-link-mini" href="https://www.genrank.com/ko-kr/q/services-health-dental--seoul-seocho" target="_blank" rel="noopener">GenRank.com 서초 치과 질문 ↗</a>
-    {% if preview.links.brand %}<a class="gr-link gr-link-mini" href="{{ preview.links.brand }}" target="_blank" rel="noopener">{{ preview.brand.name }} 브랜드 페이지 ↗</a>{% endif %}
-    <a class="gr-link gr-link-mini" href="{{ preview.links.regionCategory }}" target="_blank" rel="noopener">서초구 치과 지역 결과 ↗</a>
-    <a class="gr-link gr-link-mini" href="{{ GR_HOME }}" target="_blank" rel="noopener">GenRank.com 전체 지수 ↗</a>
-    <a class="gr-link gr-link-mini" href="{{ GR_SOURCES }}" target="_blank" rel="noopener">AI가 인용한 출처 ↗</a>
-    <a class="gr-link gr-link-mini" href="{{ url_for('battle', region=preview.region.id, category=preview.category.key, brand=preview.brand.id) }}">예시 주간 작전서 ↗</a>
-  </p>
-</section>
-
-<section class="v4-how">
-  <h2 class="mono-label">HOW IT WORKS — GEO 닥터가 이번 주 작전서를 만드는 순서</h2>
-  <ol class="how-grid">
-    <li><span class="how-no">01</span><strong>역전 타깃 계산</strong><p>AI 6곳 가중치 × 우리 언급률 결손 × 인용 채널 점유율로 "1답변에 순위가 뒤집히는 1곳"을 고릅니다.</p></li>
-    <li><span class="how-no">02</span><strong>AI 불일치 인덱스</strong><p>6개 AI가 같은 브랜드를 부르는지 비교해, 1개 AI만 믿을 때 생기는 순위 오차를 수치로 보여 드려요.</p></li>
-    <li><span class="how-no">03</span><strong>놀라운 발견 3가지</strong><p>사각지대 브랜드 · 같은 언급 다른 점수 · 1답변 레버리지를 매주 실제 스냅샷에서 계산합니다.</p></li>
-    <li><span class="how-no">04</span><strong>원클릭 실행 브리프</strong><p>이번 주 쓸 채널·도메인, 문단 3줄, FAQ 3문항, 확인 일정(.ics)을 복사·다운로드(.md)로 바로 씁니다.</p></li>
+<section class="home-explain" aria-labelledby="explain-title">
+  <h2 id="explain-title" class="mono-label">처방전이 만들어지는 순서</h2>
+  <ol class="explain-grid">
+    <li><span class="how-no">01</span><strong>이번 주 처방 1가지</strong><p>AI 6곳 가중치 × 우리 4주 언급 결손 × 인용 채널 점유율로 “1답변에 순위가 뒤집히는 1곳”을 골라 AI × 채널을 처방합니다.</p></li>
+    <li><span class="how-no">02</span><strong>그대로 쓰는 문단 3줄 + FAQ 3문항</strong><p>실측 수치(4주 언급·순위·점수)가 들어간 완성 문안이라 빈칸을 채울 필요가 없어요. 복사해서 그대로 올리면 됩니다.</p></li>
+    <li><span class="how-no">03</span><strong>복약 3단계와 마감 D-day</strong><p>공휴일·주말을 뺀 남은 영업일과 GenRank 주간 측정(일요일)·공개(월요일 09:00) 일정으로 이번 주 마감을 계산합니다. 캘린더(.ics)로 알림도 받아요.</p></li>
+    <li><span class="how-no">04</span><strong>다음 주 재진</strong><p>같은 주소를 다음 주에 다시 열면 새 측정 주 기준 처방이 다시 나오고, 지난 방문의 복약 체크·수치와 견주어 보여 드려요(이 브라우저에만 저장).</p></li>
   </ol>
 </section>
 
 <div class="card recent-card" id="recent-card" hidden>
-  <h2 class="card-title">최근 본 진단</h2>
+  <h2 class="card-title">최근 본 처방전</h2>
   <ul class="recent-list" id="recent-list"></ul>
 </div>
 
@@ -282,9 +126,7 @@
 
 <script type="application/json" id="geo-index-data">{{ index|tojson }}</script>
 <script type="application/json" id="geo-recent-data">{{ recent|tojson }}</script>
-<script type="application/json" id="home-sim-data">{{ home_sim_payload|safe }}</script>
-<script type="application/json" id="home-sim-initial">{{ home_sim|tojson }}</script>
 {% else %}
-<div class="card error-card"><h1>작전서를 준비하지 못했어요</h1><p>잠시 후 다시 시도해 주세요.</p></div>
+<div class="card error-card"><h1>처방전을 준비하지 못했어요</h1><p>잠시 후 다시 시도해 주세요.</p></div>
 {% endif %}
 {% endblock %}

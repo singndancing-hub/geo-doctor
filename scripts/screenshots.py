@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""실제 로컬 서버에 Playwright(Chromium)로 접속해 화면을 캡처하고 콘솔 에러 0건을 검증한다.
+"""실제 로컬 서버에 Playwright(Chromium)로 접속해 v5 화면을 캡처하고 콘솔 에러 0건을 검증한다.
 
 실행: (서버를 띄운 상태에서) python3 scripts/screenshots.py [base_url]
 결과: screenshots/*.png · verify_screens.json
@@ -22,26 +22,23 @@ BASE = sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:5000"
 PAGES = [
     # name, path, viewport, full
     ("01_home_mobile", "/", (390, 844), True),
-    ("02_diagnosis_mobile", "/diagnose/seoul-seocho/services-health-dental/81do-dental", (390, 844), True),
-    ("03_prescription_mobile", "/prescription/seoul-seocho/services-health-dental/81do-dental", (390, 844), True),
-    ("04_share_mobile", "/share/seoul-seocho/services-health-dental/81do-dental", (390, 844), True),
-    ("05_exception_out_of_rank_mobile", "/diagnose/seoul-seocho/services-health-dental/demo-oob-seocho", (390, 844), True),
-    ("06_exception_unpublished_mobile", "/share/seoul-yongsan/services-health-dental/x", (390, 844), True),
-    ("07_home_desktop", "/", (1440, 900), False),
-    ("08_dashboard_desktop", "/diagnose/seoul-seocho/services-health-dental/81do-dental", (1440, 900), True),
-    ("09_prescription_desktop", "/prescription/seoul-seocho/services-health-dental/81do-dental", (1440, 900), False),
-    ("10_share_desktop", "/share/seoul-seocho/services-health-dental/81do-dental", (1440, 900), False),
-    ("11_diagnosis_gangnam_mobile", "/diagnose/seoul-gangnam/services-health-dermatology/bls", (390, 844), False),
-    ("12_diagnosis_mapo_mobile", "/diagnose/seoul-mapo/places-cafes/copea", (390, 844), False),
-    ("17_battle_mobile", "/battle/seoul-seocho/services-health-dental/81do-dental", (390, 844), True),
-    ("18_battle_desktop", "/battle/seoul-seocho/services-health-dental/81do-dental", (1440, 900), False),
-    ("19_battle_gangnam_mobile", "/battle/seoul-gangnam/services-health-dermatology/bls", (390, 844), False),
+    ("02_rx_mobile", "/rx/seoul-seocho/services-health-dental/81do-dental", (390, 844), True),
+    ("03_rx_desktop", "/rx/seoul-seocho/services-health-dental/81do-dental", (1440, 900), False),
+    ("04_question_mobile", "/q/seoul-seocho/services-health-dental", (390, 844), True),
+    ("05_category_desktop", "/c/services-health-dental", (1440, 900), False),
+    ("06_rx_portal_mobile", "/rx/seoul-seocho/services-health-dental/81do-dental?can=portal", (390, 844), False),
+    ("07_rx_oob_mobile", "/rx/seoul-seocho/services-health-dental/demo-oob-seocho", (390, 844), False),
+    ("08_unpublished_mobile", "/rx/seoul-yongsan/services-health-dental/x", (390, 844), False),
+    ("15_rx_gangnam_mobile", "/rx/seoul-gangnam/services-health-dermatology/bls", (390, 844), False),
+    ("16_rx_mapo_mobile", "/rx/seoul-mapo/places-cafes/copea", (390, 844), False),
+    ("17_home_desktop", "/", (1440, 900), False),
+    ("18_rx_desktop_full", "/rx/seoul-seocho/services-health-dental/81do-dental", (1440, 900), True),
 ]
 
 
 def main() -> int:
     os.makedirs(SHOTS, exist_ok=True)
-    report = {"base_url": BASE, "pages": {}, "interactions": {}, "simulator_shots": {},
+    report = {"base_url": BASE, "pages": {}, "interactions": {},
               "total_console_errors": 0, "total_page_errors": 0, "total_nan_undefined": 0,
               "total_english_model_names": 0, "failed_requests": []}
     with sync_playwright() as pw:
@@ -84,7 +81,7 @@ def main() -> int:
             report["failed_requests"].extend(failed)
             ctx.close()
 
-        # ---------- 상호작용 검증 1: 홈 — 빠른 예시 칩 → 강남 피부과 선택 → CTA 이동 ----------
+        # ---------- 상호작용 1: 홈 — 빠른 예시 칩 → 강남 피부과 선택 → CTA → /rx 이동 ----------
         ctx = browser.new_context(viewport={"width": 390, "height": 844}, locale="ko-KR")
         page = ctx.new_page()
         errors = []
@@ -96,10 +93,11 @@ def main() -> int:
         brand_val = page.locator('[data-value="brand"]').inner_text()
         cat_val = page.locator('[data-value="category"]').inner_text()
         page.locator("#diagnose-cta").click()
-        page.wait_for_url("**/diagnose/seoul-gangnam/services-health-dermatology/**", timeout=15000)
+        page.wait_for_url("**/rx/seoul-gangnam/services-health-dermatology/**", timeout=15000)
         page.wait_for_load_state("networkidle")
-        report["interactions"]["home_example_to_diagnose"] = {
-            "ok": ("강남" in cat_val or "피부과" in cat_val) and ("BLS" in brand_val) and "/diagnose/seoul-gangnam/" in page.url,
+        report["interactions"]["home_example_to_rx"] = {
+            "ok": ("피부과" in cat_val) and ("BLS" in brand_val) and "/rx/seoul-gangnam/services-health-dermatology/" in page.url
+                  and page.locator("#rx-headline").count() == 1,
             "brand_field": brand_val, "category_field": cat_val, "url_after": page.url, "console_errors": errors,
         }
         # 홈 시트: 지역 시트 열고 검색
@@ -121,164 +119,94 @@ def main() -> int:
         }
         ctx.close()
 
-        # ---------- 상호작용 검증 1b: 홈 — 이번 주 뒤집을 1곳(역전 타깃) + 실행 브리프 즉시 갱신 ----------
+        # ---------- 상호작용 2: 처방전 문진 — 쓸 수 있는 채널(블로그·카페) → 처방 즉시 변경 ----------
         ctx = browser.new_context(viewport={"width": 390, "height": 844}, locale="ko-KR")
         page = ctx.new_page()
         errors = []
         page.on("console", lambda msg: errors.append(msg.text) if msg.type == "error" else None)
         page.on("pageerror", lambda exc: errors.append(str(exc)))
-        page.goto(BASE + "/", wait_until="networkidle")
-        hs_init = {"surface": page.locator("#hsim-surface-name").inner_text(), "score": page.locator("#hsim-new-score").inner_text(),
-                   "beats": page.locator("#hsim-beats").inner_text(),
-                   "brief_channel": page.locator("#hsim-brief-channel").inner_text(),
-                   "brief_domain": page.locator("#hsim-brief-domain").inner_text()}
-        page.locator('#home-sim .sim-chip[data-sim-surface="naver-ai-briefing"]').click()
-        page.locator('#home-sim .extra-btn[data-extra="2"]').click()
-        page.wait_for_timeout(150)
-        hs_after = {"surface": page.locator("#hsim-surface-name").inner_text(), "added": page.locator("#hsim-added").inner_text(),
-                    "score": page.locator("#hsim-new-score").inner_text(), "beats": page.locator("#hsim-beats").inner_text(),
-                    "missing": page.locator("#hsim-missing").inner_text(), "chips": page.locator("#home-sim .sim-chip.selected").count(),
-                    "brief_channel": page.locator("#hsim-brief-channel").inner_text(),
-                    "brief_proj": page.locator("#hsim-brief-proj").inner_text(),
-                    "brief_verdict": page.locator("#hsim-brief-verdict").inner_text(),
-                    "brief_copy": page.locator("#brief-copy-text").input_value()}
-        report["interactions"]["home_reversal_simulator"] = {
-            "ok": hs_init["surface"] == "ChatGPT" and hs_init["brief_channel"] == "자사 홈페이지"
-                  and hs_after["surface"] == "AI 브리핑" and hs_after["added"] == "2"
-                  and hs_after["score"] == "14.6" and "역전 예상" in hs_after["beats"] and hs_after["chips"] == 1
-                  and hs_after["brief_channel"] == "지역 전문 사이트" and "dentstat.com" in hs_after["brief_copy"]
-                  and "14.6" in hs_after["brief_proj"] and "역전 예상" in hs_after["brief_verdict"],
-            "initial": hs_init, "after": hs_after, "console_errors": errors,
+        page.goto(BASE + "/rx/seoul-seocho/services-health-dental/81do-dental", wait_until="networkidle")
+        before_channel = page.locator("#rx-head-channel").inner_text()
+        before_snippet = page.locator("#rx-snippet").inner_text()
+        page.locator('[data-rx-key="portal"]').click()
+        page.wait_for_timeout(250)
+        after_surface = page.locator("#rx-head-surface").inner_text()
+        after_channel = page.locator("#rx-head-channel").inner_text()
+        after_headline = page.locator("#rx-headline").inner_text()
+        after_snippet = page.locator("#rx-snippet").inner_text()
+        after_domain = page.locator("#rx-step-domain").inner_text()
+        after_copy = page.locator("#rx-copy-text").input_value()
+        after_url = page.url
+        page.locator('[data-rx-ai="naver-ai-briefing"]').click()
+        page.wait_for_timeout(200)
+        ai_surface = page.locator("#rx-head-surface").inner_text()
+        ai_channel = page.locator("#rx-head-channel").inner_text()
+        page.screenshot(path=os.path.join(SHOTS, "19_rx_triage_switched_mobile_390x844.png"), full_page=False)
+        report["interactions"]["rx_triage_switch"] = {
+            "ok": before_channel == "자사 홈페이지" and after_surface == "AI 브리핑" and after_channel == "블로그·카페"
+                  and "AI 브리핑에 블로그·카페 문단 3줄" in after_headline
+                  and after_snippet != before_snippet and "blog.naver.com" in after_snippet and "blog.naver.com" in after_domain
+                  and "■ 이번 주 처방: AI 브리핑에 블로그·카페 문단 3줄" in after_copy
+                  and "can=portal" in after_url and ai_surface == "AI 브리핑" and ai_channel == "지역 전문 사이트",
+            "before_channel": before_channel, "after_headline": after_headline, "after_domain": after_domain,
+            "after_url": after_url, "ai_switch": f"{ai_surface} × {ai_channel}", "console_errors": errors,
         }
         ctx.close()
 
-        # ---------- 상호작용 검증 2: 처방전 — 시뮬레이터 JS == 서버 계산, 체크리스트 localStorage ----------
+        # ---------- 상호작용 3: 복약 체크 localStorage + 새로고침 유지 + 처방전 복사 ----------
         ctx = browser.new_context(viewport={"width": 390, "height": 844}, locale="ko-KR", permissions=["clipboard-read", "clipboard-write"])
         page = ctx.new_page()
         errors = []
         page.on("console", lambda msg: errors.append(msg.text) if msg.type == "error" else None)
         page.on("pageerror", lambda exc: errors.append(str(exc)))
-        url = BASE + "/prescription/seoul-seocho/services-health-dental/81do-dental"
-        page.goto(url, wait_until="networkidle")
-        initial_surface_name = page.locator("#sim-surface-name").inner_text()
-        surface_short_ok = initial_surface_name == "ChatGPT"  # v4: 기본 선택 = 이번 주 뒤집을 1곳(역전 타깃)
-        page.locator('.sim-chip[data-sim-surface="naver-ai-briefing"]').click()
-        page.locator('.extra-btn[data-extra="2"]').click()
-        page.wait_for_timeout(150)
-        js_state = {
-            "surface": page.locator("#sim-surface-name").inner_text(),
-            "added": page.locator("#sim-added").inner_text(),
-            "new_mentions": page.locator("#sim-new-mentions").inner_text(),
-            "new_score": page.locator("#sim-new-score").inner_text(),
-            "target_score": page.locator("#sim-target-score").inner_text(),
-            "beats": page.locator("#sim-beats").inner_text(),
-            "missing": page.locator("#sim-missing").inner_text(),
-        }
-        api = json.load(urllib.request.urlopen(
-            BASE + "/api/simulate/seoul-seocho/services-health-dental/81do-dental?surface=naver-ai-briefing&extra=2"))
-        s = api["simulation"]
-        expected = {
-            "surface": "AI 브리핑", "added": str(s["added"]), "new_mentions": str(s["totalNewMentions"]),
-            "new_score": f"{s['projectedScore']:.1f}", "target_score": f"{s['targetScore']:.1f}",
-            "beats": f"{s['targetRank']}위 역전 예상 ✓", "missing": str(s["newMissingCount"]),
-        }
-        sim_match = all(js_state[k] == expected[k] for k in expected)
-        channels_text = page.locator("#sim-channels-list").inner_text()
-        channels_ok = ("NaN" not in channels_text) and ("undefined" not in channels_text) and ("건 (" in channels_text) and ("%)" in channels_text)
-        # 시뮬레이터 화면 모바일 스크린샷(요소 단위) — 고정 헤더·하단 바가 겹치지 않게 잠시 숨긴다
-        sim_mobile = os.path.join(SHOTS, "15_simulator_mobile_390x844.png")
-        page.locator("#simulator").scroll_into_view_if_needed()
+        page.goto(BASE + "/rx/seoul-seocho/services-health-dental/81do-dental", wait_until="networkidle")
+        status_before = page.locator("#rx-med-status").inner_text()
+        page.locator('[data-med="dose"]').click()
         page.wait_for_timeout(200)
-        page.add_style_tag(content=".app-header,.rx-action-bar,.rx-mobile-actions{visibility:hidden!important}")
-        page.locator("#simulator").screenshot(path=sim_mobile)
-        report["simulator_shots"]["mobile"] = os.path.relpath(sim_mobile, ROOT)
-        # 체크리스트 저장
-        cb = page.locator(".check-box").first
-        cb.check()
-        page.wait_for_timeout(150)
-        status1 = page.locator("#check-status").inner_text()
+        status_after = page.locator("#rx-med-status").inner_text()
         page.reload(wait_until="networkidle")
-        cb_after = page.locator(".check-box").first.is_checked()
-        status2 = page.locator("#check-status").inner_text()
-        recent = page.evaluate("() => JSON.parse(localStorage.getItem('geodoctor:recent') || '[]')")
-        # 처방전·체크리스트 텍스트 복사 버튼
-        page.locator("#copy-rx-btn").click()
+        status_reload = page.locator("#rx-med-status").inner_text()
+        checked = page.locator('[data-med="dose"]').get_attribute("aria-checked")
+        stored = page.evaluate("() => localStorage.getItem('geodoctor:rx:v1:2026-52-SEOCHO-172')")
+        report["interactions"]["rx_med_check"] = {
+            "ok": "0/3" in status_before and "1/3" in status_after and "1/3" in status_reload and checked == "true" and stored is not None and '"dose":true' in stored,
+            "status": status_reload, "persisted": ("1/3" in status_reload), "aria_checked": checked, "console_errors": errors,
+        }
+        page.locator('[data-copy-text="rx-copy-text"]').click()
         page.wait_for_timeout(350)
-        copy_toast = page.locator("#toast").inner_text()
+        toast = page.locator("#toast").inner_text()
         try:
             copied = page.evaluate("navigator.clipboard.readText()")
         except Exception:
             copied = ""
-        copy_ok = ("복사" in copy_toast) and ("[GEO 닥터 — AI 입소문 처방전]" in copied) and ("[다음 주 체크리스트]" in copied)
-        report["interactions"]["rx_copy_text"] = {"ok": copy_ok, "toast": copy_toast, "copied_head": copied[:120], "console_errors": errors}
-        report["interactions"]["prescription_simulator_and_checklist"] = {
-            "ok": sim_match and channels_ok and cb_after and surface_short_ok and ("1/" in status1) and bool(recent),
-            "js_state": js_state, "api_expected": expected, "sim_match": sim_match,
-            "initial_surface_name": initial_surface_name, "surface_short_ok": surface_short_ok,
-            "channels_text": channels_text, "channels_ok": channels_ok,
-            "checklist_checked_after_reload": cb_after, "status_before": status1, "status_after": status2,
-            "recent_count": len(recent), "console_errors": errors,
+        report["interactions"]["rx_copy"] = {
+            "ok": ("복사" in toast) and "[GEO 닥터 — 이번 주 AI 입소문 처방전]" in copied and "[복약 — 이번 주 3단계]" in copied,
+            "toast": toast, "copied_head": copied[:120], "console_errors": errors,
         }
         ctx.close()
 
-        # 시뮬레이터 화면 데스크톱 스크린샷(요소 단위)
-        ctx = browser.new_context(viewport={"width": 1440, "height": 900}, locale="ko-KR")
-        page = ctx.new_page()
-        page.goto(BASE + "/prescription/seoul-seocho/services-health-dental/81do-dental", wait_until="networkidle")
-        page.wait_for_timeout(300)
-        sim_desktop = os.path.join(SHOTS, "16_simulator_desktop_1440x900.png")
-        page.add_style_tag(content=".app-header{visibility:hidden!important}")
-        page.locator("#simulator").screenshot(path=sim_desktop)
-        report["simulator_shots"]["desktop"] = os.path.relpath(sim_desktop, ROOT)
-        ctx.close()
-
-        # ---------- 상호작용 검증 3: 공유 — 링크 복사 토스트 ----------
+        # ---------- 상호작용 4: 재진 — 지난 방문(이전 측정 주) 기록이 있으면 비교 문구 ----------
         ctx = browser.new_context(viewport={"width": 390, "height": 844}, locale="ko-KR")
         page = ctx.new_page()
         errors = []
         page.on("console", lambda msg: errors.append(msg.text) if msg.type == "error" else None)
         page.on("pageerror", lambda exc: errors.append(str(exc)))
-        page.goto(BASE + "/share/seoul-seocho/services-health-dental/81do-dental", wait_until="networkidle")
-        img_ok = page.evaluate("() => { const i = document.querySelector('.share-preview-img'); return i && i.complete && i.naturalWidth > 0; }")
-        page.locator("#copy-link-btn").click()
-        page.wait_for_timeout(400)
-        toast = page.locator("#toast").inner_text()
-        report["interactions"]["share_copy"] = {
-            "ok": bool(img_ok) and ("복사" in toast),
-            "card_image_loaded": img_ok, "toast": toast, "console_errors": errors,
-        }
-        ctx.close()
-
-        # ---------- 상호작용 검증 4: 주간 작전서 — 실행 브리프 복사 · FAQ 복사 ----------
-        ctx = browser.new_context(viewport={"width": 390, "height": 844}, locale="ko-KR", permissions=["clipboard-read", "clipboard-write"])
-        page = ctx.new_page()
-        errors = []
-        page.on("console", lambda msg: errors.append(msg.text) if msg.type == "error" else None)
-        page.on("pageerror", lambda exc: errors.append(str(exc)))
-        page.goto(BASE + "/battle/seoul-seocho/services-health-dental/81do-dental", wait_until="networkidle")
-        page.locator("#copy-brief-btn").click()
-        page.wait_for_timeout(350)
-        brief_toast = page.locator("#toast").inner_text()
-        try:
-            brief_copied = page.evaluate("navigator.clipboard.readText()")
-        except Exception:
-            brief_copied = ""
-        page.locator("#copy-faq-btn").click()
-        page.wait_for_timeout(350)
-        try:
-            faq_copied = page.evaluate("navigator.clipboard.readText()")
-        except Exception:
-            faq_copied = ""
-        report["interactions"]["battle_brief_copy"] = {
-            "ok": ("복사" in brief_toast) and ("[GEO 닥터 주간 1답변 역전 작전 브리프]" in brief_copied)
-                  and ("[FAQ 3문항]" in brief_copied) and ("[추가할 문단 초안]" in brief_copied)
-                  and ("Q1." in faq_copied and "A3." in faq_copied) and ("역전" in page.locator(".battle-hero").inner_text()),
-            "toast": brief_toast, "brief_head": brief_copied[:160], "faq_head": faq_copied[:120], "console_errors": errors,
+        page.goto(BASE + "/rx/seoul-seocho/services-health-dental/81do-dental", wait_until="networkidle")
+        page.evaluate("""() => localStorage.setItem('geodoctor:visit:v1:seoul-seocho|services-health-dental|81do-dental',
+            JSON.stringify({weekLabel:'2026-51', rank:15, score:8.0, mentions4w:3, ourWeekAi:1, at:'2026-12-16T09:00:00Z'}))""")
+        page.reload(wait_until="networkidle")
+        revisit_visible = page.locator("#rx-revisit").is_visible()
+        revisit_text = page.locator("#rx-revisit").inner_text()
+        recent = page.evaluate("() => localStorage.getItem('geodoctor:recent:v5')")
+        report["interactions"]["rx_revisit"] = {
+            "ok": revisit_visible and "지난 방문(2026-51) 대비" in revisit_text and "4주 언급 3→4" in revisit_text
+                  and "#15→#12" in revisit_text and "이번 주 언급 AI 1→0곳" in revisit_text and recent is not None and "81도" in recent,
+            "revisit_text": revisit_text, "console_errors": errors,
         }
         ctx.close()
         browser.close()
 
-    # 공유 카드 PNG 2종을 screenshots/에 보관
+    # 처방전 공유 카드 PNG 2종을 screenshots/에 보관
     for ratio, fname in [("og", "13_share_card_og_1200x630.png"), ("square", "14_share_card_square_1080x1080.png")]:
         urllib.request.urlretrieve(BASE + f"/share-card/seoul-seocho/services-health-dental/81do-dental.png?ratio={ratio}",
                                    os.path.join(SHOTS, fname))

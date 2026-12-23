@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}아직 이번 주 응답이 수집되지 않았어요 — {{ snap.region.nameKo }} {{ snap.category.nameKo }} | GEO 닥터{% endblock %}
+{% block container_class %}container-empty{% endblock %}
+{% block content %}
+<nav class="crumbs" aria-label="위치"><a href="{{ url_for('home') }}">← 이번 주 처방전</a></nav>
+<section class="card empty-card" role="status" aria-labelledby="empty-title">
+  <span class="mono-label">빈 결과 안내</span>
+  <h1 id="empty-title" class="empty-title">아직 이번 주 응답이 수집되지 않았어요</h1>
+  <p>{{ snap.region.fullName or snap.region.nameKo }} {{ snap.category.nameKo }} 질문은 공개됐지만, 이번 주 측정 주({{ snap.weekLabel }})의 AI 6곳 응답이 아직 들어오지 않았습니다. 0점으로 채우지 않고 빈 결과라고 알려 드려요.</p>
+  <ul class="empty-steps">
+    <li>측정 주가 넘어가면 이 주소를 다시 열어 주세요 — 새 주 응답이 들어오는 대로 처방전이 만들어집니다.</li>
+    <li>기다리기 어려우면 마지막으로 저장된 측정 주(2026-52)의 예시 처방전을 보세요.</li>
+  </ul>
+  <p class="empty-actions">
+    <a class="btn btn-primary" href="{{ url_for('home') }}">이번 주 처방전 보기</a>
+    <a class="btn btn-ghost" href="{{ GR_REGIONS }}" target="_blank" rel="noopener">GenRank.com 지역 지수 ↗</a>
+  </p>
+  <p class="note-small">측정 주 {{ snap.weekLabel }} ({{ snap.weekStart }}) · 출처: GenRank.com · AI가 추천한 브랜드 순위입니다 (품질·판매 순위 아님)</p>
+</section>
+{% endblock %}

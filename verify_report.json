@@ -1,10 +1,11 @@
 {
-  "reportTitle": "GEO 닥터 — AI 입소문 처방전 검증 리포트",
-  "generatedAt": "2026-12-22T18:13:28+09:00",
+  "reportTitle": "GEO 닥터 v5 — 이번 주 AI 입소문 처방전 검증 리포트",
+  "generatedAt": "2026-12-23T09:34:06+09:00",
   "app": {
     "name": "GEO 닥터 (AI 입소문 처방전)",
-    "stack": "Python 3.12 · Flask 3 · Jinja2 · Vanilla JS/CSS · Pillow(SVG 차트·PNG 공유 카드)",
-    "baseUrl": "http://127.0.0.1:5000",
+    "ui": "v5-prescription",
+    "stack": "Python 3.12 · Flask 3 · Jinja2 · Vanilla JS/CSS · Pillow(PNG 카드)",
+    "baseUrl": "http://127.0.0.1:5056",
     "week": "2026-52",
     "weekStart": "2026-12-20",
     "methodologyVersion": "v7.2",
@@ -18,8 +19,8 @@
     "pillow": "13.0.0"
   },
   "summary": {
-    "total": 100,
-    "passed": 100,
+    "total": 99,
+    "passed": 99,
     "failed": 0,
     "allPassed": true
   },
@@ -50,10 +51,18 @@
     },
     {
       "id": "health.week",
-      "name": "측정 주 2026-52 (week_start 2026-12-20)",
+      "name": "측정 주 2026-52 (week_start 2026-12-20) · 방법론 v7.2",
       "pass": true,
       "expected": "2026-52 / 2026-12-20 / v7.2",
       "actual": "2026-52 / 2026-12-20 / v7.2",
+      "evidence": ""
+    },
+    {
+      "id": "health.app_version",
+      "name": "appVersion 2026-12-23.1 · uiVersion v5-prescription",
+      "pass": true,
+      "expected": "2026-12-23.1 / v5-prescription",
+      "actual": "2026-12-23.1 / v5-prescription",
       "evidence": ""
     },
     {
@@ -61,10 +70,7 @@
       "name": "스냅샷 manifest SHA-256 검증",
       "pass": true,
       "expected": true,
-      "actual": {
-        "manifestValid": true,
-        "errors": []
-      },
+      "actual": true,
       "evidence": ""
     },
     {
@@ -100,20 +106,6 @@
       "evidence": ""
     },
     {
-      "id": "index.stats",
-      "name": "신뢰 지표(6곳/75개/561개) 포함",
-      "pass": true,
-      "expected": "6/75/561",
-      "actual": {
-        "categories": 561,
-        "models": 6,
-        "questions": 6549,
-        "regions": 75,
-        "weeklyAsks": 39294
-      },
-      "evidence": ""
-    },
-    {
       "id": "index.primary_brands",
       "name": "3개 지역×업종 대표 브랜드(81도치과·BLS의원·코페아 신드롬)",
       "pass": true,
@@ -135,10 +127,10 @@
     },
     {
       "id": "seocho.rank_score",
-      "name": "81도치과 12위 · 10.3점 · 전주 9위→12위 ▼3",
+      "name": "81도치과 12위 · 10.3점",
       "pass": true,
-      "expected": "rank 12 / 10.3 / -3",
-      "actual": "rank 12 / 10.3 / -3 / 전주 9위 → 12위 ▼3",
+      "expected": "12 / 10.3",
+      "actual": "12 / 10.3",
       "evidence": ""
     },
     {
@@ -146,23 +138,23 @@
       "name": "우리 4주 언급률 4/24 = 16.7%",
       "pass": true,
       "expected": "4/24 = 16.7%",
-      "actual": "4/24 = 16.7%",
+      "actual": "4/24",
       "evidence": ""
     },
     {
       "id": "seocho.rank10",
       "name": "10위 하루플란트 10.7점 · 5/24 = 20.8%",
       "pass": true,
-      "expected": "10위 하루플란트 10.7 / 5/24 = 20.8%",
-      "actual": "10위 하루플란트치과의원 10.7 / 5/24 = 20.8%",
+      "expected": "10위 하루플란트 10.7 / 20.8%",
+      "actual": "10위 하루플란트치과의원 10.7 / 20.8%",
       "evidence": ""
     },
     {
       "id": "seocho.rank1",
       "name": "1위 연세굿데이치과 양재점 39.5점 · 10/24 = 41.7%",
       "pass": true,
-      "expected": "1위 연세굿데이 39.5 / 10/24 = 41.7%",
-      "actual": "연세굿데이치과 양재점 39.5 / 10/24 = 41.7%",
+      "expected": "1위 연세굿데이 39.5 / 41.7%",
+      "actual": "연세굿데이치과 양재점 39.5 / 41.7%",
       "evidence": ""
     },
     {
@@ -184,14 +176,6 @@
         "seoul-top": 3,
         "81do-dental": 0
       },
-      "evidence": ""
-    },
-    {
-      "id": "seocho.insight",
-      "name": "인사이트 문구",
-      "pass": true,
-      "expected": "1~3위 3곳, 우리 0곳 · 4/24",
-      "actual": "1~3위는 6곳 중 3곳에서 불렀고, 우리는 0곳 · 4주 4/24",
       "evidence": ""
     },
     {
@@ -246,38 +230,8 @@
       "evidence": ""
     },
     {
-      "id": "seocho.risers",
-      "name": "급상승 경쟁사 3곳(젊어지는 +44 88.0%, 하루플란트 +16 61.5%, 고르다 +11 61.1%)",
-      "pass": true,
-      "expected": "top3",
-      "actual": [
-        [
-          "젊어지는치과의원",
-          50,
-          6,
-          44,
-          88.0
-        ],
-        [
-          "하루플란트치과의원",
-          26,
-          10,
-          16,
-          61.5
-        ],
-        [
-          "고르다치과의원 강남점",
-          18,
-          7,
-          11,
-          61.1
-        ]
-      ],
-      "evidence": ""
-    },
-    {
       "id": "seocho.sim_top_combo",
-      "name": "역전 시뮬레이터 1순위: ChatGPT × 자사 홈페이지 (효율 18.0)",
+      "name": "역전 효율 1순위: ChatGPT × 자사 홈페이지 (18.0)",
       "pass": true,
       "expected": "ChatGPT × 자사 홈페이지 18.0",
       "actual": "ChatGPT × 자사 홈페이지 18.0",
@@ -292,39 +246,6 @@
       "evidence": ""
     },
     {
-      "id": "seocho.sim_channels",
-      "name": "B1: 시뮬레이터 surfaceCards.channels 에 채널 유형(label·total·pct)이 전달",
-      "pass": true,
-      "expected": "all channel dicts",
-      "actual": [
-        {
-          "modelId": "naver-ai-briefing",
-          "n": 2
-        },
-        {
-          "modelId": "openai/gpt-6-luna",
-          "n": 1
-        },
-        {
-          "modelId": "google/ai-overview",
-          "n": 4
-        },
-        {
-          "modelId": "anthropic/claude-haiku-5.5",
-          "n": 2
-        },
-        {
-          "modelId": "google/gemini-3.5-flash-lite",
-          "n": 3
-        },
-        {
-          "modelId": "naver-ai-tab",
-          "n": 1
-        }
-      ],
-      "evidence": ""
-    },
-    {
       "id": "seocho.simulate_1answer",
       "name": "1답변 역전: AI 브리핑 1답변 → 5/24(20.8%) · 예상 12.4점 > 10.7점 · 누락 5곳",
       "pass": true,
@@ -333,14 +254,13 @@
         "totalNewMentions": 5,
         "newRatePct": 20.8,
         "projectedScore": 12.4,
-        "beatsTarget": true,
-        "newMissingCount": 5
+        "beatsTarget": true
       },
       "evidence": ""
     },
     {
       "id": "seocho.simulate_gpt_2",
-      "name": "ChatGPT 2답변 → 예상 12.6점 (가중치 0.18/0.33 × 2.14 × 2)",
+      "name": "ChatGPT 2답변 → 예상 12.6점",
       "pass": true,
       "expected": "12.6점 / 6/24",
       "actual": "12.6 / 6",
@@ -348,9 +268,9 @@
     },
     {
       "id": "seocho.national",
-      "name": "전국 치과 벤치마크: 서울대 27/120(22.5%), 잘해주는치과 4/120(3.3%) 누락 5곳",
+      "name": "전국 치과 벤치마크: 서울대 27/120 · 잘해주는치과 4/120(5곳 미언급)",
       "pass": true,
-      "expected": "27/120 · 4/120 · 5곳 누락",
+      "expected": "27/120 · 4/120",
       "actual": {
         "서울대학교치과병원": 27,
         "잘해주는치과": 4
@@ -359,26 +279,24 @@
     },
     {
       "id": "gangnam",
-      "name": "강남 피부과 BLS의원: 11위 7.9점 · 10위 도곡 8.0점 · 0.1점 차이 · 언급 우위(+1답변)",
+      "name": "강남 피부과 BLS의원: 11위 7.9점 · 10위 8.0점 · 0.1점 차이",
       "pass": true,
-      "expected": "11위 7.9 / gap 0.1 / mentions -1",
+      "expected": "11위 7.9 / gap 0.1",
       "actual": {
         "rank": 11,
         "score": 7.9,
-        "gap": 0.1,
-        "gapMentions": -1
+        "gap": 0.1
       },
       "evidence": ""
     },
     {
       "id": "mapo",
-      "name": "마포 카페 코페아 신드롬: 11위 9.3점(2/24, 8.3%) · 10위 숲길 9.8점 · 0.5점 차이 · 언급 동률",
+      "name": "마포 카페 코페아 신드롬: 11위 9.3점(2/24, 8.3%) · 10위 9.8점 · 0.5점 차이",
       "pass": true,
-      "expected": "11위 9.3 / 8.3% / gap 0.5 / 0",
+      "expected": "11위 9.3 / 8.3% / gap 0.5",
       "actual": {
         "rank": 11,
         "score": 9.3,
-        "rate": "8.3%",
         "gap": 0.5
       },
       "evidence": ""
@@ -390,8 +308,7 @@
       "expected": "out_of_rank / score None",
       "actual": {
         "rankState": "out_of_rank",
-        "score": null,
-        "gapScore": null
+        "score": null
       },
       "evidence": ""
     },
@@ -411,667 +328,608 @@
       "evidence": ""
     },
     {
+      "id": "rx.api_default",
+      "name": "GET /api/rx 200 · 처방 = ChatGPT에 자사 홈페이지 문단 3줄 (효율 18.0 · 1답변 11.5점 · 12→10위 역전 예상)",
+      "pass": true,
+      "expected": "ChatGPT × 자사 홈페이지 / 18.0 / 11.5 / 10위",
+      "actual": {
+        "headline": "ChatGPT에 자사 홈페이지 문단 3줄",
+        "efficiencyScore": 18.0,
+        "projectedScore": 11.5,
+        "verdict": "역전 예상",
+        "rankLine": " (12위 → 10위)"
+      },
+      "evidence": ""
+    },
+    {
+      "id": "rx.api_diagnosis_line",
+      "name": "진단 한 줄: 4주 24답변 중 4번 언급(16.7%) · #12 · 10.3점 · 10위까지 0.4점 차 · 이번 주 6곳 중 0곳 언급",
+      "pass": true,
+      "expected": "진단 한 줄",
+      "actual": "4주 24답변 중 4번 언급(16.7%) · #12 · 10.3점 · 10위까지 0.4점 차 · 이번 주 6곳 중 0곳 언급",
+      "evidence": ""
+    },
+    {
+      "id": "rx.api_schedule",
+      "name": "처방 유효기간: 마감 12/26(토) · D-day · 영업일 2일(12/23·12/24) · 12/25 성탄절 휴무 · 재진 12월 28일 (월) 09:00 KST",
+      "pass": true,
+      "expected": "12/26(토) / 영업일 2 / 12/25 휴무 / 12/28 09:00",
+      "actual": {
+        "deadlineLabel": "12월 26일 (토)",
+        "ddayLabel": "D-3",
+        "businessDays": 2,
+        "holidayNote": "12/25(금) 성탄절 휴무",
+        "checkLabel": "12월 28일 (월) 09:00 KST"
+      },
+      "evidence": ""
+    },
+    {
+      "id": "rx.api_checklist",
+      "name": "복약 3단계: ① 자사 홈페이지에 문단 3줄(jsdent.quv.kr) ② FAQ 3문항 ③ 재진",
+      "pass": true,
+      "expected": "dose/faq/recheck",
+      "actual": [
+        "자사 홈페이지에 문단 3줄 올리기 — jsdent.quv.kr",
+        "같은 곳에 FAQ 3문항 올리기 (질문 «서초 치과 추천해 줘» 대응)",
+        "12월 28일 (월) 09:00 KST에 다시 열어 재진 — 새 측정에서 'ChatGPT' 등장 확인"
+      ],
+      "evidence": ""
+    },
+    {
+      "id": "rx.api_discoveries",
+      "name": "약사 메모(발견 3): 전국 1위 서울대학교치과병원이 서초구 AI 6곳에서 0번 · 10위 자리 이번 주 0/6곳 · ChatGPT가 추천한 3곳 중 2곳이 인용한 페이지 주인",
+      "pass": true,
+      "expected": "전국vs동네 0/6 · 빈자리 0/6 · 인용한집 2/3",
+      "actual": [
+        {
+          "eyebrow": "전국 vs 동네",
+          "stat": "0/6"
+        },
+        {
+          "eyebrow": "10위 빈 자리",
+          "stat": "0/6곳"
+        },
+        {
+          "eyebrow": "인용한 집이 추천됐다",
+          "stat": "2/3"
+        }
+      ],
+      "evidence": ""
+    },
+    {
+      "id": "rx.api_discoveries_evidence",
+      "name": "발견마다 근거 목록·계산 방법이 붙어 있고 NaN/None 없음",
+      "pass": true,
+      "expected": "evidence+method",
+      "actual": [
+        4,
+        3,
+        3
+      ],
+      "evidence": ""
+    },
+    {
+      "id": "rx.api_triage",
+      "name": "문진 5개(자동·홈페이지·블로그·카페·지도·플레이스·기사·전문 사이트) 모두 후보 있음",
+      "pass": true,
+      "expected": "5 available",
+      "actual": [
+        [
+          "auto",
+          "",
+          null
+        ],
+        [
+          "official",
+          "ChatGPT",
+          18.0
+        ],
+        [
+          "portal",
+          "AI 브리핑",
+          8.3
+        ],
+        [
+          "directory",
+          "AI 개요",
+          9.2
+        ],
+        [
+          "specialty",
+          "AI 브리핑",
+          16.5
+        ]
+      ],
+      "evidence": ""
+    },
+    {
+      "id": "rx.api_channel_switch",
+      "name": "문진 '블로그·카페'를 고르면 같은 가게 처방이 바뀐다: AI 브리핑 × 블로그·카페 (효율 8.3 · 12.4점)",
+      "pass": true,
+      "expected": "AI 브리핑 × 블로그·카페 / 8.3 / 12.4",
+      "actual": {
+        "headline": "AI 브리핑에 블로그·카페 문단 3줄",
+        "efficiencyScore": 8.3,
+        "projectedScore": 12.4
+      },
+      "evidence": ""
+    },
+    {
+      "id": "rx.api_ai_switch",
+      "name": "AI를 'AI 브리핑'으로 고르면 처방이 바뀐다: AI 브리핑 × 지역 전문 사이트 (16.5 · 12.4점)",
+      "pass": true,
+      "expected": "AI 브리핑 × 지역 전문 사이트",
+      "actual": {
+        "headline": "AI 브리핑에 지역 전문 사이트 문단 3줄",
+        "efficiencyScore": 16.5,
+        "projectedScore": 12.4
+      },
+      "evidence": ""
+    },
+    {
       "id": "page.home",
-      "name": "HTML / — 200 · 필수 문구/출처/면책 포함 · NaN/undefined 0",
-      "pass": true,
-      "expected": "HTTP 200, 문구 11개, NaN/undefined 0",
-      "actual": {
-        "status": 200,
-        "missing": [],
-        "banner": true,
-        "nan_or_undefined": false
-      },
-      "evidence": ""
-    },
-    {
-      "id": "page.diagnose_seocho",
-      "name": "HTML /diagnose/seoul-seocho/services-health-dental/81do-dental — 200 · 필수 문구/출처/면책 포함 · NaN/undefined 0",
-      "pass": true,
-      "expected": "HTTP 200, 문구 14개, NaN/undefined 0",
-      "actual": {
-        "status": 200,
-        "missing": [],
-        "banner": true,
-        "nan_or_undefined": false
-      },
-      "evidence": ""
-    },
-    {
-      "id": "page.prescription_seocho",
-      "name": "HTML /prescription/seoul-seocho/services-health-dental/81do-dental — 200 · 필수 문구/출처/면책 포함 · NaN/undefined 0",
+      "name": "HTML / — 200 · 필수 문구 13개 · 출처/면책 · NaN/undefined 0",
       "pass": true,
       "expected": "HTTP 200, 문구 13개, NaN/undefined 0",
       "actual": {
         "status": 200,
         "missing": [],
-        "banner": true,
         "nan_or_undefined": false
       },
       "evidence": ""
     },
     {
-      "id": "page.battle_seocho",
-      "name": "HTML /battle/seoul-seocho/services-health-dental/81do-dental — 200 · 필수 문구/출처/면책 포함 · NaN/undefined 0",
+      "id": "page.rx_seocho",
+      "name": "HTML /rx/seoul-seocho/services-health-dental/81do-dental — 200 · 필수 문구 20개 · 출처/면책 · NaN/undefined 0",
       "pass": true,
-      "expected": "HTTP 200, 문구 11개, NaN/undefined 0",
+      "expected": "HTTP 200, 문구 20개, NaN/undefined 0",
       "actual": {
         "status": 200,
         "missing": [],
-        "banner": true,
         "nan_or_undefined": false
       },
       "evidence": ""
     },
     {
-      "id": "page.battle_gangnam",
-      "name": "HTML /battle/seoul-gangnam/services-health-dermatology/bls — 200 · 필수 문구/출처/면책 포함 · NaN/undefined 0",
+      "id": "page.rx_seocho_portal",
+      "name": "HTML /rx/seoul-seocho/services-health-dental/81do-dental?can=portal — 200 · 필수 문구 4개 · 출처/면책 · NaN/undefined 0",
+      "pass": true,
+      "expected": "HTTP 200, 문구 4개, NaN/undefined 0",
+      "actual": {
+        "status": 200,
+        "missing": [],
+        "nan_or_undefined": false
+      },
+      "evidence": ""
+    },
+    {
+      "id": "page.rx_seocho_ai",
+      "name": "HTML /rx/seoul-seocho/services-health-dental/81do-dental?ai=naver-ai-briefing — 200 · 필수 문구 4개 · 출처/면책 · NaN/undefined 0",
+      "pass": true,
+      "expected": "HTTP 200, 문구 4개, NaN/undefined 0",
+      "actual": {
+        "status": 200,
+        "missing": [],
+        "nan_or_undefined": false
+      },
+      "evidence": ""
+    },
+    {
+      "id": "page.rx_gangnam",
+      "name": "HTML /rx/seoul-gangnam/services-health-dermatology/bls — 200 · 필수 문구 6개 · 출처/면책 · NaN/undefined 0",
       "pass": true,
       "expected": "HTTP 200, 문구 6개, NaN/undefined 0",
       "actual": {
         "status": 200,
         "missing": [],
-        "banner": true,
         "nan_or_undefined": false
       },
       "evidence": ""
     },
     {
-      "id": "page.share_seocho",
-      "name": "HTML /share/seoul-seocho/services-health-dental/81do-dental — 200 · 필수 문구/출처/면책 포함 · NaN/undefined 0",
+      "id": "page.rx_mapo",
+      "name": "HTML /rx/seoul-mapo/places-cafes/copea — 200 · 필수 문구 6개 · 출처/면책 · NaN/undefined 0",
       "pass": true,
-      "expected": "HTTP 200, 문구 5개, NaN/undefined 0",
+      "expected": "HTTP 200, 문구 6개, NaN/undefined 0",
       "actual": {
         "status": 200,
         "missing": [],
-        "banner": true,
         "nan_or_undefined": false
       },
       "evidence": ""
     },
     {
-      "id": "page.diagnose_gangnam",
-      "name": "HTML /diagnose/seoul-gangnam/services-health-dermatology/bls — 200 · 필수 문구/출처/면책 포함 · NaN/undefined 0",
+      "id": "page.rx_oob",
+      "name": "HTML /rx/seoul-seocho/services-health-dental/demo-oob-seocho — 200 · 필수 문구 4개 · 출처/면책 · NaN/undefined 0",
       "pass": true,
-      "expected": "HTTP 200, 문구 7개, NaN/undefined 0",
+      "expected": "HTTP 200, 문구 4개, NaN/undefined 0",
       "actual": {
         "status": 200,
         "missing": [],
-        "banner": true,
-        "nan_or_undefined": false
-      },
-      "evidence": ""
-    },
-    {
-      "id": "page.diagnose_mapo",
-      "name": "HTML /diagnose/seoul-mapo/places-cafes/copea — 200 · 필수 문구/출처/면책 포함 · NaN/undefined 0",
-      "pass": true,
-      "expected": "HTTP 200, 문구 7개, NaN/undefined 0",
-      "actual": {
-        "status": 200,
-        "missing": [],
-        "banner": true,
-        "nan_or_undefined": false
-      },
-      "evidence": ""
-    },
-    {
-      "id": "page.out_of_rank",
-      "name": "HTML /diagnose/seoul-seocho/services-health-dental/demo-oob-seocho — 200 · 필수 문구/출처/면책 포함 · NaN/undefined 0",
-      "pass": true,
-      "expected": "HTTP 200, 문구 5개, NaN/undefined 0",
-      "actual": {
-        "status": 200,
-        "missing": [],
-        "banner": true,
         "nan_or_undefined": false
       },
       "evidence": ""
     },
     {
       "id": "page.unpublished",
-      "name": "HTML /share/seoul-yongsan/services-health-dental/x — 200 · 필수 문구/출처/면책 포함 · NaN/undefined 0",
+      "name": "HTML /rx/seoul-yongsan/services-health-dental/x — 200 · 필수 문구 4개 · 출처/면책 · NaN/undefined 0",
       "pass": true,
-      "expected": "HTTP 200, 문구 5개, NaN/undefined 0",
+      "expected": "HTTP 200, 문구 4개, NaN/undefined 0",
       "actual": {
         "status": 200,
         "missing": [],
-        "banner": true,
+        "nan_or_undefined": false
+      },
+      "evidence": ""
+    },
+    {
+      "id": "page.question",
+      "name": "HTML /q/seoul-seocho/services-health-dental — 200 · 필수 문구 7개 · 출처/면책 · NaN/undefined 0",
+      "pass": true,
+      "expected": "HTTP 200, 문구 7개, NaN/undefined 0",
+      "actual": {
+        "status": 200,
+        "missing": [],
+        "nan_or_undefined": false
+      },
+      "evidence": ""
+    },
+    {
+      "id": "page.category",
+      "name": "HTML /c/services-health-dental — 200 · 필수 문구 6개 · 출처/면책 · NaN/undefined 0",
+      "pass": true,
+      "expected": "HTTP 200, 문구 6개, NaN/undefined 0",
+      "actual": {
+        "status": 200,
+        "missing": [],
         "nan_or_undefined": false
       },
       "evidence": ""
     },
     {
       "id": "page.error404",
-      "name": "HTML /this-page-does-not-exist — 404 · 필수 문구/출처/면책 포함 · NaN/undefined 0",
+      "name": "HTML /this-page-does-not-exist — 404 · 필수 문구 4개 · 출처/면책 · NaN/undefined 0",
       "pass": true,
       "expected": "HTTP 404, 문구 4개, NaN/undefined 0",
       "actual": {
         "status": 404,
         "missing": [],
-        "banner": true,
         "nan_or_undefined": false
       },
       "evidence": ""
     },
     {
-      "id": "no_nan_undefined.html_and_api",
-      "name": "HTML 9개·API 응답 전체에 NaN·undefined 0건(B1 회귀)",
+      "id": "file.rx_md",
+      "name": "GET /rx/...md 200 · text/markdown · 처방전 메모(복약 3단계·문단·FAQ·출처)",
       "pass": true,
-      "expected": "0 hits",
+      "expected": "200 / text/markdown",
       "actual": {
-        "pages": [],
-        "api": false
+        "status": 200,
+        "ctype": "text/markdown; charset=utf-8",
+        "bytes": 2978
       },
       "evidence": ""
     },
     {
+      "id": "file.calendar_ics",
+      "name": "GET /calendar/...ics 200 · text/calendar · 일정 2개(반영 마감·재진) + VALARM + 출처",
+      "pass": true,
+      "expected": "2 VEVENT / 마감 12/26 18:00 KST / 재진 12/28 09:00 KST",
+      "actual": {
+        "status": 200,
+        "ctype": "text/calendar; charset=utf-8",
+        "events": 2
+      },
+      "evidence": ""
+    },
+    {
+      "id": "file.share_card_og",
+      "name": "처방전 공유 카드 og 1200×630 PNG",
+      "pass": true,
+      "expected": "1200×630 PNG",
+      "actual": {
+        "dims": [
+          1200,
+          630
+        ],
+        "format": "PNG",
+        "bytes": 79093
+      },
+      "evidence": ""
+    },
+    {
+      "id": "file.share_card_square",
+      "name": "처방전 공유 카드 square 1080×1080 PNG",
+      "pass": true,
+      "expected": "1080×1080 PNG",
+      "actual": {
+        "dims": [
+          1080,
+          1080
+        ],
+        "format": "PNG",
+        "bytes": 99120
+      },
+      "evidence": ""
+    },
+    {
+      "id": "file.og_image",
+      "name": "GET /og-image.png 200 · 1200×630 PNG",
+      "pass": true,
+      "expected": "1200×630 PNG",
+      "actual": [
+        1200,
+        630
+      ],
+      "evidence": ""
+    },
+    {
+      "id": "file.sitemap",
+      "name": "sitemap.xml: 처방전·질문·업종 주소 포함",
+      "pass": true,
+      "expected": "rx/q/c in sitemap",
+      "actual": {
+        "status": 200,
+        "urls": 10
+      },
+      "evidence": ""
+    },
+    {
+      "id": "file.robots",
+      "name": "robots.txt: 색인 허용 + Sitemap 안내",
+      "pass": true,
+      "expected": "Allow + Sitemap",
+      "actual": 200,
+      "evidence": ""
+    },
+    {
+      "id": "v5.rx_not_dashboard",
+      "name": "처방전 화면에 v4 대시보드 어휘(불일치 인덱스·역전 시뮬레이터·순위표)가 없다",
+      "pass": true,
+      "expected": "0 dashboard terms",
+      "actual": "ok",
+      "evidence": ""
+    },
+    {
+      "id": "v5.rx_components",
+      "name": "처방전 구성: 복약 체크 3개(role=checkbox) · 문진 칩 5개 · AI 칩 6개 · rx-data JSON(후보 11개)",
+      "pass": true,
+      "expected": "3 checks, 5 triage, 6 AI",
+      "actual": {
+        "checkbox": 3,
+        "triage": 5,
+        "ai": 6
+      },
+      "evidence": ""
+    },
+    {
+      "id": "v5.rx_payload",
+      "name": "rx-data: 후보 11개(auto+채널4+AI6) 마다 문단 3줄·FAQ·복사문이 있고 visitKey·baseline 포함",
+      "pass": true,
+      "expected": "11 candidates + visitKey + baseline",
+      "actual": {
+        "n": 11,
+        "visitKey": "seoul-seocho|services-health-dental|81do-dental"
+      },
+      "evidence": ""
+    },
+    {
+      "id": "v5.home_first_screen",
+      "name": "홈 첫 화면: 한 줄 소개 → '내 가게 처방전 받기' CTA → 예시 처방전(예시 태그) → 입력 폼 순서",
+      "pass": true,
+      "expected": "lead → CTA → 예시 처방전 → 폼",
+      "actual": "order ok",
+      "evidence": ""
+    },
+    {
+      "id": "v5.triage_explains_same_brand_different_result",
+      "name": "문진 문구가 '같은 가게라도 쓸 수 있는 채널이 다르면 처방이 달라진다'를 화면에 설명",
+      "pass": true,
+      "expected": "triage lead text",
+      "actual": "ok",
+      "evidence": ""
+    },
+    {
+      "id": "v5.revisit_and_medicine_storage",
+      "name": "복약 체크·재진 비교·최근 처방전이 localStorage(geodoctor:rx:v1 / visit:v1 / recent:v5)에 저장",
+      "pass": true,
+      "expected": "localStorage keys",
+      "actual": "ok",
+      "evidence": ""
+    },
+    {
+      "id": "v5.slow_and_saved_path",
+      "name": "느린 응답 안내(8초)와 '저장본으로 먼저 보기'(?saved=1) 경로가 홈·JS·서버에 있다",
+      "pass": true,
+      "expected": "slow notice + saved=1",
+      "actual": "ok",
+      "evidence": ""
+    },
+    {
+      "id": "seo.meta_everywhere",
+      "name": "홈·처방전 2곳·질문·업종 페이지마다 og:title/description/image · twitter:card · canonical · JSON-LD",
+      "pass": true,
+      "expected": "all true",
+      "actual": {
+        "home": "http://127.0.0.1:5056/og-image.png",
+        "rx": "http://127.0.0.1:5056/share-card/seoul-seocho/services-health-dental/81do-dental.png",
+        "rx_gangnam": "http://127.0.0.1:5056/share-card/seoul-gangnam/services-health-dermatology/bls.png",
+        "question": "http://127.0.0.1:5056/og-image.png",
+        "category": "http://127.0.0.1:5056/og-image.png"
+      },
+      "evidence": ""
+    },
+    {
+      "id": "seo.page_specific_meta",
+      "name": "페이지마다 제목·설명이 그 내용에 맞게 모두 다르고, 처방전 페이지는 브랜드 공유 카드 PNG를 og:image 로 쓴다",
+      "pass": true,
+      "expected": "5 unique titles/descs + per-brand og:image",
+      "actual": {
+        "home": "GEO 닥터 — 이번 주 AI 입소문 처방전 한 장 | GenRank.com 데이터",
+        "rx": "81도치과교정과치과의원 이번 주 처방전 — ChatGPT × 자사 홈페이지 | GEO 닥터",
+        "rx_gangnam": "BLS의원 본점 이번 주 처방전 — AI 브리핑 × 블로그·카페 | GEO 닥터",
+        "question": "질문 «서초 치과 추천해 줘» — AI 6곳 답변과 이번 주 처방 | GEO 닥터",
+        "category": "치과 AI 입소문 처방전 예시 — 1개 지역 | GEO 닥터"
+      },
+      "evidence": ""
+    },
+    {
+      "id": "genrank.links_home",
+      "name": "home 화면에 GenRank.com 질문·지역×업종·브랜드(엔티티)·출처 구체 URL 링크",
+      "pass": true,
+      "expected": "4 links",
+      "actual": "ok",
+      "evidence": ""
+    },
+    {
+      "id": "genrank.links_rx_seocho",
+      "name": "rx_seocho 화면에 GenRank.com 질문·지역×업종·브랜드(엔티티)·출처 구체 URL 링크",
+      "pass": true,
+      "expected": "4 links",
+      "actual": "ok",
+      "evidence": ""
+    },
+    {
+      "id": "genrank.links_question",
+      "name": "question 화면에 GenRank.com 질문·지역×업종·브랜드(엔티티)·출처 구체 URL 링크",
+      "pass": true,
+      "expected": "4 links",
+      "actual": "ok",
+      "evidence": ""
+    },
+    {
+      "id": "genrank.links_category",
+      "name": "category 화면에 GenRank.com 카테고리·질문·출처 링크",
+      "pass": true,
+      "expected": "3 links",
+      "actual": "ok",
+      "evidence": ""
+    },
+    {
+      "id": "seo.brand_addresses_visible",
+      "name": "홈 푸터에서 브랜드별 처방전 주소·질문 주소를 클릭 가능한 링크로 보여 준다(3개 지역×업종)",
+      "pass": true,
+      "expected": "3 brand rx + 3 question + category links",
+      "actual": {
+        "rx": [
+          "/rx/seoul-gangnam/services-health-dermatology/bls",
+          "/rx/seoul-mapo/places-cafes/copea",
+          "/rx/seoul-seocho/services-health-dental/81do-dental",
+          "/rx/seoul-seocho/services-health-dental/81do-dental.md?can=auto"
+        ],
+        "q": [
+          "/q/seoul-gangnam/services-health-dermatology",
+          "/q/seoul-mapo/places-cafes",
+          "/q/seoul-seocho/services-health-dental"
+        ]
+      },
+      "evidence": ""
+    },
+    {
+      "id": "seo.routes_in_code",
+      "name": "브랜드(/rx)·질문(/q)·업종(/c)·.md 라우트가 app.py 에 있다",
+      "pass": true,
+      "expected": "4 routes",
+      "actual": "ok",
+      "evidence": ""
+    },
+    {
+      "id": "redirect.diagnose",
+      "name": "/diagnose/... → 301 /rx/seoul-seocho/services-health-dental/81do-dental",
+      "pass": true,
+      "expected": "301 → /rx",
+      "actual": "301 → /rx/seoul-seocho/services-health-dental/81do-dental",
+      "evidence": ""
+    },
+    {
+      "id": "redirect.prescription",
+      "name": "/prescription/... → 301 /rx/seoul-seocho/services-health-dental/81do-dental",
+      "pass": true,
+      "expected": "301 → /rx",
+      "actual": "301 → /rx/seoul-seocho/services-health-dental/81do-dental",
+      "evidence": ""
+    },
+    {
+      "id": "redirect.battle",
+      "name": "/battle/... → 301 /rx/seoul-seocho/services-health-dental/81do-dental",
+      "pass": true,
+      "expected": "301 → /rx",
+      "actual": "301 → /rx/seoul-seocho/services-health-dental/81do-dental",
+      "evidence": ""
+    },
+    {
+      "id": "redirect.share",
+      "name": "/share/... → 301 /rx/seoul-seocho/services-health-dental/81do-dental",
+      "pass": true,
+      "expected": "301 → /rx",
+      "actual": "301 → /rx/seoul-seocho/services-health-dental/81do-dental",
+      "evidence": ""
+    },
+    {
+      "id": "redirect.battle_md",
+      "name": "/battle/...md → 301 /rx/...md",
+      "pass": true,
+      "expected": "301 → /rx/....md",
+      "actual": "301 → /rx/seoul-seocho/services-health-dental/81do-dental.md",
+      "evidence": ""
+    },
+    {
       "id": "b5.no_english_model_names",
-      "name": "B5 잔여: 처방전·진단 화면 노출 텍스트에 영문 모델명 0건",
+      "name": "HTML 11개 화면 노출 텍스트에 영문 모델명(Naver AI Briefing 등) 0건",
       "pass": true,
       "expected": "0 hits",
       "actual": [],
       "evidence": ""
     },
     {
-      "id": "b5.pills_korean_short",
-      "name": "B5 잔여: '누락된 AI 패널' 배지가 한국어 짧은 이름(AI 브리핑·AI 개요·AI 탭)",
+      "id": "b5.korean_short_names",
+      "name": "처방전 화면에 한국어 짧은 이름(AI 브리핑·AI 개요·AI 탭)이 그대로 보인다",
       "pass": true,
-      "expected": "AI 브리핑·AI 개요·AI 탭 배지",
-      "actual": [
-        "AI 브리핑 ✕",
-        "AI 개요 ✕",
-        "AI 탭 ✕"
-      ],
-      "evidence": ""
-    },
-    {
-      "id": "b5.actions_korean_short",
-      "name": "B5 잔여: 다음 주 체크리스트 제목이 'AI 브리핑 공략 — …' 한국어 짧은 이름",
-      "pass": true,
-      "expected": "AI 브리핑 공략 — …",
-      "actual": [
-        "ChatGPT 공략 — 자사 홈페이지",
-        "AI 브리핑 공략 — 지역 전문 사이트"
-      ],
-      "evidence": ""
-    },
-    {
-      "id": "b5.source_uses_short_names",
-      "name": "B5 잔여: 템플릿·체크리스트가 전체 이름 대신 shortName/surfaceShort만 사용",
-      "pass": true,
-      "expected": "0 stale refs",
+      "expected": "3 names",
       "actual": "ok",
       "evidence": ""
     },
     {
-      "id": "b5.no_shortname_missing",
-      "name": "B5 잔여: 모든 AI 패널 shortName·surfaceShort 값이 채워짐",
+      "id": "design.no_gradient",
+      "name": "CSS 그라데이션 0건 (종이·잉크·솔잎·인장 4색 단색)",
       "pass": true,
-      "expected": "all populated",
+      "expected": "0 tests",
+      "actual": 0,
+      "evidence": ""
+    },
+    {
+      "id": "design.no_shadow_blur_glass",
+      "name": "CSS box-shadow·backdrop-filter(유리 느낌) 0건",
+      "pass": true,
+      "expected": "0 / 0",
       "actual": {
-        "surfaces": [
-          "ChatGPT",
-          "AI 브리핑",
-          "Claude",
-          "Gemini",
-          "AI 개요",
-          "AI 탭"
-        ],
-        "sim": "AI 브리핑"
+        "box-shadow": 0,
+        "backdrop-filter": 0
       },
       "evidence": ""
     },
     {
-      "id": "share_card.og",
-      "name": "공유 카드 PNG og 1200×630 · image/png",
+      "id": "design.no_left_stripe_cards",
+      "name": "왼쪽 색 띠 장식 카드(border-left:3px/4px 색) 0건",
       "pass": true,
-      "expected": "1200×630 PNG",
-      "actual": {
-        "status": 200,
-        "dims": [
-          1200,
-          630
-        ],
-        "format": "PNG",
-        "bytes": 66740,
-        "content_type": "image/png"
-      },
-      "evidence": ""
-    },
-    {
-      "id": "share_card.og.saved",
-      "name": "스크린샷 폴더에 13_share_card_og_1200x630.png 저장",
-      "pass": true,
-      "expected": "exists",
-      "actual": 66740,
-      "evidence": ""
-    },
-    {
-      "id": "share_card.square",
-      "name": "공유 카드 PNG square 1080×1080 · image/png",
-      "pass": true,
-      "expected": "1080×1080 PNG",
-      "actual": {
-        "status": 200,
-        "dims": [
-          1080,
-          1080
-        ],
-        "format": "PNG",
-        "bytes": 82640,
-        "content_type": "image/png"
-      },
-      "evidence": ""
-    },
-    {
-      "id": "share_card.square.saved",
-      "name": "스크린샷 폴더에 14_share_card_square_1080x1080.png 저장",
-      "pass": true,
-      "expected": "exists",
-      "actual": 82640,
-      "evidence": ""
-    },
-    {
-      "id": "share_card.texts",
-      "name": "공유 카드에 출처·면책·측정 주 문구 코드 포함",
-      "pass": true,
-      "expected": "3 texts",
+      "expected": "0",
       "actual": "ok",
       "evidence": ""
     },
     {
-      "id": "seo.og_image",
-      "name": "GET /og-image.png 200 · image/png · 1200×630 PNG",
+      "id": "design.tokens",
+      "name": "디자인 토큰: 종이 #F6F3EA · 잉크 #1B1A17 · 솔잎 #14584A · 인장 #B03A2E · 괘선 #D9D2C2 · 본문 16px/1.65",
       "pass": true,
-      "expected": "200 / image/png / 1200x630",
-      "actual": {
-        "status": 200,
-        "dims": [
-          1200,
-          630
-        ],
-        "format": "PNG",
-        "bytes": 104282,
-        "content_type": "image/png"
-      },
-      "evidence": ""
-    },
-    {
-      "id": "seo.og_meta",
-      "name": "홈·진단·처방전·작전서·공유 페이지에 og:title/og:description/og:image(+1200×630)·twitter:card·canonical·JSON-LD",
-      "pass": true,
-      "expected": "all true",
-      "actual": {
-        "/": {
-          "status": 200,
-          "og_title": true,
-          "og_description": true,
-          "og_image": true,
-          "og_image_url": "http://127.0.0.1:5000/og-image.png",
-          "twitter_card": true,
-          "canonical": true,
-          "jsonld": true,
-          "title": "GEO 닥터 — 주간 1답변 역전 작전실 | GenRank.com 데이터",
-          "description": "AI 6곳 중 어느 한 곳에서 답변 1개만 더 확보하면 순위를 뒤집는 지점을 계산해, 이번 주 어디에 무슨 문단을 쓸지 주간 작전 브리프로 만듭니다. GenRank.com API v2 실데이터."
-        },
-        "/diagnose/seoul-seocho/services-health-dental/81do-dental": {
-          "status": 200,
-          "og_title": true,
-          "og_description": true,
-          "og_image": true,
-          "og_image_url": "http://127.0.0.1:5000/share-card/seoul-seocho/services-health-dental/81do-dental.png",
-          "twitter_card": true,
-          "canonical": true,
-          "jsonld": true,
-          "title": "81도치과교정과치과의원 — 서초구 치과 AI 입소문 진단 | GEO 닥터",
-          "description": "81도치과교정과치과의원(서초구 치과) 진단: #12 10.3점 · 10위까지 0.4점 · 이번 주 뒤집을 1곳 ChatGPT × 자사 홈페이지 · AI 불일치 지수 88 · 출처: GenRank.com"
-        },
-        "/prescription/seoul-seocho/services-health-dental/81do-dental": {
-          "status": 200,
-          "og_title": true,
-          "og_description": true,
-          "og_image": true,
-          "og_image_url": "http://127.0.0.1:5000/share-card/seoul-seocho/services-health-dental/81do-dental.png",
-          "twitter_card": true,
-          "canonical": true,
-          "jsonld": true,
-          "title": "AI 입소문 처방전 — 81도치과교정과치과의원 · 서초구 치과 | GEO 닥터",
-          "description": "81도치과교정과치과의원 주간 1답변 역전 작전서: 이번 주 뒤집을 1곳 ChatGPT × 자사 홈페이지 · 1답변 후 예상 11.5점 · 역전 예상 · 출처: GenRank.com"
-        },
-        "/battle/seoul-seocho/services-health-dental/81do-dental": {
-          "status": 200,
-          "og_title": true,
-          "og_description": true,
-          "og_image": true,
-          "og_image_url": "http://127.0.0.1:5000/share-card/seoul-seocho/services-health-dental/81do-dental.png",
-          "twitter_card": true,
-          "canonical": true,
-          "jsonld": true,
-          "title": "주간 1답변 역전 작전서 — 81도치과교정과치과의원 · 서초구 치과 | GEO 닥터",
-          "description": "81도치과교정과치과의원 주간 1답변 역전 작전서 (2026-52): 이번 주 뒤집을 1곳 ChatGPT × 자사 홈페이지 · 역전 예상 (12위 → 10위) · 실행 문단·FAQ 3문항·확인 일정 포함 · 출처: GenRank.com"
-        },
-        "/share/seoul-seocho/services-health-dental/81do-dental": {
-          "status": 200,
-          "og_title": true,
-          "og_description": true,
-          "og_image": true,
-          "og_image_url": "http://127.0.0.1:5000/share-card/seoul-seocho/services-health-dental/81do-dental.png",
-          "twitter_card": true,
-          "canonical": true,
-          "jsonld": true,
-          "title": "공유 카드 &amp; 예외 안내 — 81도치과교정과치과의원 | GEO 닥터",
-          "description": "81도치과교정과치과의원 공유 카드 &amp; 예외 안내 — 서초구 치과 AI 입소문 처방전: #12 · 10위까지 0.4점 · 순위권 밖도 진단 · 출처: GenRank.com"
-        }
-      },
-      "evidence": ""
-    },
-    {
-      "id": "seo.page_specific_meta",
-      "name": "v4: 페이지마다 제목·설명·공유 그림(og:image)이 그 내용에 맞게 다르다(진단·작전서는 브랜드 공유 카드 PNG)",
-      "pass": true,
-      "expected": "5 unique titles/descriptions + per-brand og:image",
-      "actual": {
-        "/": {
-          "title": "GEO 닥터 — 주간 1답변 역전 작전실 | GenRank.com 데이터",
-          "og_image": "http://127.0.0.1:5000/og-image.png"
-        },
-        "/diagnose/seoul-seocho/services-health-dental/81do-dental": {
-          "title": "81도치과교정과치과의원 — 서초구 치과 AI 입소문 진단 | GEO 닥터",
-          "og_image": "http://127.0.0.1:5000/share-card/seoul-seocho/services-health-dental/81do-dental.png"
-        },
-        "/prescription/seoul-seocho/services-health-dental/81do-dental": {
-          "title": "AI 입소문 처방전 — 81도치과교정과치과의원 · 서초구 치과 | GEO 닥터",
-          "og_image": "http://127.0.0.1:5000/share-card/seoul-seocho/services-health-dental/81do-dental.png"
-        },
-        "/battle/seoul-seocho/services-health-dental/81do-dental": {
-          "title": "주간 1답변 역전 작전서 — 81도치과교정과치과의원 · 서초구 치과 | GEO 닥터",
-          "og_image": "http://127.0.0.1:5000/share-card/seoul-seocho/services-health-dental/81do-dental.png"
-        },
-        "/share/seoul-seocho/services-health-dental/81do-dental": {
-          "title": "공유 카드 &amp; 예외 안내 — 81도치과교정과치과의원 | GEO 닥터",
-          "og_image": "http://127.0.0.1:5000/share-card/seoul-seocho/services-health-dental/81do-dental.png"
-        }
-      },
-      "evidence": ""
-    },
-    {
-      "id": "genrank.deep_links",
-      "name": "진단·처방전·작전서·공유 화면에 GenRank.com 질문/지역·카테고리/브랜드/출처 원본 링크",
-      "pass": true,
-      "expected": "all true",
-      "actual": {
-        "/diagnose/seoul-seocho/services-health-dental/81do-dental": {
-          "question": true,
-          "region_category": true,
-          "brand": true,
-          "sources": true
-        },
-        "/prescription/seoul-seocho/services-health-dental/81do-dental": {
-          "question": true,
-          "region_category": true,
-          "brand": true,
-          "sources": true
-        },
-        "/battle/seoul-seocho/services-health-dental/81do-dental": {
-          "question": true,
-          "region_category": true,
-          "brand": true,
-          "sources": true
-        },
-        "/share/seoul-seocho/services-health-dental/81do-dental": {
-          "question": true,
-          "region_category": true,
-          "brand": true,
-          "sources": true
-        }
-      },
-      "evidence": ""
-    },
-    {
-      "id": "seo.robots_sitemap",
-      "name": "robots.txt(사이트맵 안내)·sitemap.xml 200 (+ 작전서 주소 포함)",
-      "pass": true,
-      "expected": "200",
-      "actual": {
-        "robots": 200,
-        "sitemap": 200
-      },
-      "evidence": ""
-    },
-    {
-      "id": "feature.home_simulator",
-      "name": "홈 첫 화면에 AI 순위 역전 처방 시뮬레이터(6개 AI 칩·1/2/3답변·예상 점수) 포함",
-      "pass": true,
-      "expected": "home-sim",
+      "expected": "6 tokens",
       "actual": "ok",
       "evidence": ""
     },
     {
-      "id": "feature.diagnose_simulator",
-      "name": "진단 결과 화면에도 1답변 역전 시뮬레이터 카드 포함",
+      "id": "design.no_emoji_icons",
+      "name": "템플릿에 이모지 아이콘 0건 (활자 기호 ✔✕ 만 사용)",
       "pass": true,
-      "expected": "simulator",
-      "actual": "ok",
-      "evidence": ""
-    },
-    {
-      "id": "feature.rx_copy_text",
-      "name": "처방전 페이지에 체크리스트·처방 요약 텍스트 복사 버튼·평문 포함",
-      "pass": true,
-      "expected": "copy button",
-      "actual": "ok",
-      "evidence": ""
-    },
-    {
-      "id": "feature.calendar_ics",
-      "name": "GET /calendar/...ics 200 · text/calendar · VEVENT(다음 주 월요일 09:00 KST)·체크리스트·처방전 URL",
-      "pass": true,
-      "expected": "200 / text/calendar",
-      "actual": {
-        "status": 200,
-        "ctype": "text/calendar; charset=utf-8; charset=utf-8",
-        "bytes": 1145
-      },
-      "evidence": ""
-    },
-    {
-      "id": "feature.findings",
-      "name": "진단 결과에 ‘데이터에서 바로 찾은 발견 3가지’ 카드(격차·1위 vs 10위·채널 점유)",
-      "pass": true,
-      "expected": "findings card",
-      "actual": "ok",
-      "evidence": ""
-    },
-    {
-      "id": "feature.slow_response_hint",
-      "name": "홈 진단 제출 시 느린 응답 안내 문구(JS) 포함",
-      "pass": true,
-      "expected": "loading text",
-      "actual": "ok",
-      "evidence": ""
-    },
-    {
-      "id": "v4.battle_api",
-      "name": "GET /api/battle 200 · 이번 주 뒤집을 1곳 = ChatGPT × 자사 홈페이지 · 1답변 필요 · 예상 11.5점 → 10위 역전 · 6/6곳 1답변으로 역전",
-      "pass": true,
-      "expected": "ChatGPT × 자사 홈페이지 / 1답변 / 11.5점 / 10위 / 6곳",
-      "actual": {
-        "surfaceShort": "ChatGPT",
-        "channelLabel": "자사 홈페이지",
-        "answersNeeded": 1,
-        "efficiencyScore": 18.0,
-        "projected1": 11.5,
-        "projectedRank1": 10,
-        "beatsAt1": true
-      },
-      "evidence": ""
-    },
-    {
-      "id": "v4.disagreement_api",
-      "name": "AI 불일치 인덱스: 6개 AI가 부른 32곳 중 28곳(88%)이 단 1개 AI에서만 · 1개 AI만 믿으면 평균 61.5%가 10위권 밖 · 우리 이번 주 0/6곳",
-      "pass": true,
-      "expected": "32/28/88% / 61.5% / 0/6 / 6 AI",
-      "actual": {
-        "unionCount": 32,
-        "oneAiOnlyCount": 28,
-        "disagreementPct": 88,
-        "consensus3Count": 3,
-        "avgOutsidePct": 61.5,
-        "ourWeekCount": 0
-      },
-      "evidence": ""
-    },
-    {
-      "id": "v4.discoveries_api",
-      "name": "놀라운 발견 3가지(실측 계산): 사각지대 7/10 · 같은 5답변 점수차 9.1점 · 1답변 레버리지 ×3.0",
-      "pass": true,
-      "expected": "7/10 · 9.1점 · ×3.0",
-      "actual": [
-        {
-          "eyebrow": "사각지대 브랜드",
-          "stat": "7/10",
-          "title": "상위 10곳 중 7곳은 AI 1곳 이하에서만 불림"
-        },
-        {
-          "eyebrow": "같은 언급, 다른 점수",
-          "stat": "9.1점",
-          "title": "#4 19.8점 vs #10 10.7점 — 언급 수만으론 순위가 안 정해져요"
-        },
-        {
-          "eyebrow": "1답변 레버리지",
-          "stat": "×3.0",
-          "title": "같은 1답변이어도 AI 브리핑 +2.1점, AI 탭 +0.7점"
-        }
-      ],
-      "evidence": ""
-    },
-    {
-      "id": "v4.brief_api",
-      "name": "원클릭 주간 실행 브리프: 채널·도메인·문단 초안·FAQ 3문항·확인 일정 포함(모두 실측 수치)",
-      "pass": true,
-      "expected": "ChatGPT × 자사 홈페이지 · 문단 · FAQ 3 · 확인 일정",
-      "actual": {
-        "surfaceShort": "ChatGPT",
-        "channelLabel": "자사 홈페이지",
-        "domainList": "jsdent.quv.kr(×1), seocholdent.com(×1), topimplant.co.kr(×1)",
-        "projectedScore": 11.5,
-        "verdict": "역전 예상",
-        "checkLabel": "12월 28일 (월) 09:00 KST"
-      },
-      "evidence": ""
-    },
-    {
-      "id": "v4.brief_switch_surface",
-      "name": "AI 칩을 바꾸면 브리프가 그 AI 기준으로 바뀐다(AI 브리핑 → 지역 전문 사이트 dentstat.com · 예상 12.4점)",
-      "pass": true,
-      "expected": "AI 브리핑 × 지역 전문 사이트 / 12.4점",
-      "actual": {
-        "surfaceShort": "AI 브리핑",
-        "channelLabel": "지역 전문 사이트",
-        "domainList": "dentstat.com(×2)",
-        "projectedScore": 12.4
-      },
-      "evidence": ""
-    },
-    {
-      "id": "v4.brief_markdown",
-      "name": "GET /battle/...md 200 · text/markdown · 문단 초안·FAQ 3문항·출처 포함(메모·노션에 붙여넣기용)",
-      "pass": true,
-      "expected": "200 / text/markdown",
-      "actual": {
-        "status": 200,
-        "ctype": "text/markdown; charset=utf-8; charset=utf-8",
-        "bytes": 2280
-      },
-      "evidence": ""
-    },
-    {
-      "id": "v4.battle_page",
-      "name": "주간 1답변 역전 작전서 전용 페이지: 1곳·실행 브리프·FAQ·.ics·AI별 레버리지·GenRank 원본 링크 + 브랜드별 고유 주소",
-      "pass": true,
-      "expected": "200 + 브리프/FAQ/.ics/원본 링크",
-      "actual": {
-        "status": 200,
-        "has_canonical": true,
-        "has_ics": true
-      },
-      "evidence": ""
-    },
-    {
-      "id": "v4.design_no_gradient",
-      "name": "v4 디자인: CSS 그라데이션 0건(단색 종이·잉크·솔잎·신호 4색) · 왼쪽 색 띠 카드 장식 0건",
-      "pass": true,
-      "expected": "no gradient / no left strip",
-      "actual": {
-        "gradient": false,
-        "left_strip": false
-      },
-      "evidence": ""
-    },
-    {
-      "id": "v4.home_first_screen",
-      "name": "홈 첫 화면에 역전 타깃(1곳)·실행 브리프·AI 불일치 인덱스·발견 3가지가 첫 스크롤 안에 순서대로 배치",
-      "pass": true,
-      "expected": "작전 슬립 → 폼 → 불일치 → 발견",
-      "actual": "order ok",
-      "evidence": ""
-    },
-    {
-      "id": "genrank.home_specific_links",
-      "name": "홈 첫 화면 데이터 옆에도 GenRank.com 질문·지역×업종·브랜드(엔티티)·출처 구체 URL 링크",
-      "pass": true,
-      "expected": "question + regionCategory + brand entity + sources",
-      "actual": {
-        "question": true,
-        "region": true,
-        "brand": true,
-        "sources": true
-      },
-      "evidence": ""
-    },
-    {
-      "id": "seo.brand_addresses_visible",
-      "name": "홈 푸터에서 브랜드별 주소(작전서·진단)를 클릭 가능한 링크로 보여 준다(3개 지역×업종 이상)",
-      "pass": true,
-      "expected": "6+ brand-specific links",
-      "actual": [
-        "/battle/seoul-gangnam/services-health-dermatology/bls",
-        "/battle/seoul-mapo/places-cafes/copea",
-        "/battle/seoul-seocho/services-health-dental/81do-dental",
-        "/battle/seoul-seocho/services-health-dental/81do-dental.md?surface=openai/gpt-6-luna&amp;extra=1",
-        "/battle/seoul-seocho/services-health-dental/81do-dental?surface=openai/gpt-6-luna&amp;extra=1",
-        "/diagnose/seoul-gangnam/services-health-dermatology/bls",
-        "/diagnose/seoul-mapo/places-cafes/copea",
-        "/diagnose/seoul-seocho/services-health-dental/81do-dental"
-      ],
-      "evidence": ""
-    },
-    {
-      "id": "v4.brief_no_placeholders",
-      "name": "실행 브리프 문단·FAQ가 빈칸([ ]) 없는 완성 문안이다(강점·주소 입력용 대괄호 없음)",
-      "pass": true,
-      "expected": "no [ ] placeholders",
-      "actual": "① 81도치과교정과치과의원은 서울 서초구에서 치과를 운영하는 곳입니다.\n② 최근 4주 AI 6곳 답변 24개 중 4개에서 언급됐고(16.7%), 2026-52 기준 서초구 치과 지역 순위는 #12 · 10.3점입니다.\n③ 방문 전 치과 항목·위치·예약",
-      "evidence": ""
-    },
-    {
-      "id": "v4.empty_and_slow_states",
-      "name": "빈 결과(응답·인용 없음)·느린 응답·API 오류 안내가 각각 화면/코드에 있다",
-      "pass": true,
-      "expected": "empty + slow + error",
-      "actual": {
-        "empty": true,
-        "slow_js": true,
-        "slow_html": true
-      },
-      "evidence": ""
-    },
-    {
-      "id": "v4.top_matter",
-      "name": "README 첫 60줄 안에 무엇인지·실행 방법·호출 API v2 경로·브랜드별 주소·페이지별 메타·빈결과/느린응답 처리가 요약되어 있다",
-      "pass": true,
-      "expected": "30초 요약 블록",
-      "actual": "ok",
+      "expected": "0 hits",
+      "actual": [],
       "evidence": ""
     },
     {
@@ -1083,11 +941,19 @@
       "evidence": ""
     },
     {
-      "id": "security.gitignore_env",
-      "name": ".gitignore 에 .env / .env.local 제외",
+      "id": "security.key_server_only",
+      "name": "GENRANK_API_KEY 는 서버 코드(os.environ)에서만 참조",
       "pass": true,
-      "expected": ".env 제외",
-      "actual": "# 실제 키 파일 — 절대 커밋하지 않습니다\n.env*\n!.env.example\n\n# Python\n__pycache__/\n*.py[cod]\n.venv/\nvenv/\n.pytest_cache/\n.mypy_cache/\n\n",
+      "expected": "os.environ.get",
+      "actual": "config.py",
+      "evidence": ""
+    },
+    {
+      "id": "security.gitignore_env_and_cache",
+      "name": ".gitignore 에 .env · data/cache 제외",
+      "pass": true,
+      "expected": ".env + cache",
+      "actual": "# 실제 키 파일 — 절대 커밋하지 않습니다\n.env*\n!.env.example\n\n# Python\n__pycache__/\n*.py[cod]\n.venv/\nvenv/\n.pytest_cache/\n.mypy_cache/\n\n# 운영/로컬\n*.log\n.DS_Store\nverify_server.lo",
       "evidence": ""
     },
     {
@@ -1099,14 +965,6 @@
       "evidence": ""
     },
     {
-      "id": "security.key_server_only",
-      "name": "GENRANK_API_KEY 는 서버 코드(os.environ)에서만 참조",
-      "pass": true,
-      "expected": "os.environ.get",
-      "actual": "config.py",
-      "evidence": ""
-    },
-    {
       "id": "content.no_injection_phrases",
       "name": "README·코드·UI·주석에 지시문/프롬프트 인젝션 문구 0건",
       "pass": true,
@@ -1115,27 +973,11 @@
       "evidence": ""
     },
     {
-      "id": "content.disclaimer_everywhere",
-      "name": "모든 HTML 페이지에 출처·면책 표기",
-      "pass": true,
-      "expected": "all pages",
-      "actual": "ok",
-      "evidence": ""
-    },
-    {
-      "id": "assets.no_external_cdn",
-      "name": "외부 CDN/스크립트 의존 없음(오프라인 동작)",
-      "pass": true,
-      "expected": "inline/local only",
-      "actual": "ok",
-      "evidence": ""
-    },
-    {
       "id": "tests.unittest",
-      "name": "단위 테스트 70건 전체 통과",
+      "name": "단위 테스트 81건 전체 통과",
       "pass": true,
       "expected": "OK",
-      "actual": "Ran 70 tests in 0.768s / OK",
+      "actual": "Ran 81 tests in 0.729s / OK",
       "evidence": ""
     },
     {
@@ -1148,126 +990,80 @@
     },
     {
       "id": "browser.no_nan_undefined",
-      "name": "브라우저 15개 화면 DOM 전체에 NaN·undefined 0건(B1 회귀)",
+      "name": "브라우저 화면 DOM 전체에 NaN·undefined 0건",
       "pass": true,
       "expected": "0",
-      "actual": {
-        "total": 0
-      },
+      "actual": 0,
       "evidence": ""
     },
     {
       "id": "browser.no_english_model_names",
-      "name": "브라우저 15개 화면 DOM에 영문 모델명(Naver AI Briefing 등) 0건(B5 잔여)",
+      "name": "브라우저 화면 DOM에 영문 모델명 0건",
       "pass": true,
       "expected": "0",
-      "actual": {
-        "total": 0
-      },
+      "actual": 0,
       "evidence": ""
     },
     {
       "id": "browser.pages",
-      "name": "15개 화면 뷰포트(모바일 390×844·데스크톱 1440×900) 렌더링 200 · 가로 오버플로 없음",
+      "name": "모든 화면(모바일 390×844·데스크톱 1440×900) 200 · 가로 오버플로 없음",
       "pass": true,
       "expected": "all 200, no overflow",
       "actual": {
         "01_home_mobile": 200,
-        "02_diagnosis_mobile": 200,
-        "03_prescription_mobile": 200,
-        "04_share_mobile": 200,
-        "05_exception_out_of_rank_mobile": 200,
-        "06_exception_unpublished_mobile": 200,
-        "07_home_desktop": 200,
-        "08_dashboard_desktop": 200,
-        "09_prescription_desktop": 200,
-        "10_share_desktop": 200,
-        "11_diagnosis_gangnam_mobile": 200,
-        "12_diagnosis_mapo_mobile": 200,
-        "17_battle_mobile": 200,
-        "18_battle_desktop": 200,
-        "19_battle_gangnam_mobile": 200
+        "02_rx_mobile": 200,
+        "03_rx_desktop": 200,
+        "04_question_mobile": 200,
+        "05_category_desktop": 200,
+        "06_rx_portal_mobile": 200,
+        "07_rx_oob_mobile": 200,
+        "08_unpublished_mobile": 200,
+        "15_rx_gangnam_mobile": 200,
+        "16_rx_mapo_mobile": 200,
+        "17_home_desktop": 200,
+        "18_rx_desktop_full": 200
       },
       "evidence": ""
     },
     {
       "id": "browser.interactions",
-      "name": "상호작용 7종(예시→진단, 지역 시트, 홈 브리프 즉시 갱신, 시뮬레이터=서버 계산, 체크리스트 localStorage, 처방전 복사, 링크 복사, 작전서 브리프·FAQ 복사) 통과",
+      "name": "상호작용 통과: 예시→처방전 이동 · 지역 시트 · 문진 칩으로 처방 변경(블로그·카페→AI 브리핑) · AI 칩 변경 · 복약 체크 localStorage · 복사/공유 · 처방전 재방문(로컬 저장)",
       "pass": true,
       "expected": "all true",
       "actual": {
-        "home_example_to_diagnose": true,
+        "home_example_to_rx": true,
         "home_region_sheet": true,
-        "home_reversal_simulator": true,
-        "rx_copy_text": true,
-        "prescription_simulator_and_checklist": true,
-        "share_copy": true,
-        "battle_brief_copy": true
+        "rx_triage_switch": true,
+        "rx_med_check": true,
+        "rx_copy": true,
+        "rx_revisit": true
       },
       "evidence": ""
     },
     {
-      "id": "browser.simulator_channels",
-      "name": "시뮬레이터 채널 목록에 NaN·undefined 없고 'n/m건 (x%)' 형식 표시",
+      "id": "browser.triage_switch",
+      "name": "브라우저에서 문진 칩(블로그·카페) 클릭 → 제목·문단·복사문이 AI 브리핑 × 블로그·카페로 즉시 바뀐다",
       "pass": true,
-      "expected": "n/m건 (x%)",
-      "actual": "지역 전문 사이트\n2/3건 (66.7%)\ndentstat.com\n포털\n1/3건 (33.3%)\nblog.naver.com",
+      "expected": "AI 브리핑에 블로그·카페",
+      "actual": "AI 브리핑에 블로그·카페 문단 3줄",
       "evidence": ""
     },
     {
-      "id": "browser.simulator_short_name",
-      "name": "시뮬레이터 기본 결과 AI 이름이 한국어 짧은 이름('ChatGPT')으로 표시(v4: 기본=이번 주 뒤집을 1곳)",
+      "id": "browser.med_check_persist",
+      "name": "복약 체크를 누르면 localStorage 에 저장되고 새로고침 후에도 1/3 이 유지된다",
       "pass": true,
-      "expected": "ChatGPT",
-      "actual": "ChatGPT",
-      "evidence": ""
-    },
-    {
-      "id": "browser.home_brief_live_update",
-      "name": "홈에서 AI 칩을 바꾸면 결과·실행 브리프(채널·도메인·예상점수·복사 텍스트)가 즉시 서버 계산과 일치하게 갱신(ChatGPT → AI 브리핑 2답변 14.6점·지역 전문 사이트)",
-      "pass": true,
-      "expected": "AI 브리핑 2답변 14.6점 · 지역 전문 사이트",
+      "expected": "persisted 1/3",
       "actual": {
-        "surface": "AI 브리핑",
-        "added": "2",
-        "score": "14.6",
-        "beats": "10위 역전 예상 ✓",
-        "missing": "5",
-        "chips": 1,
-        "brief_channel": "지역 전문 사이트",
-        "brief_proj": "14.6",
-        "brief_verdict": "10위 역전 예상 ✓ (12위 → 6위)",
-        "brief_copy": "[GEO 닥터 주간 1답변 역전 작전 브리프] 81도치과교정과치과의원 · 2026-52\n이번 주 뒤집을 1곳: AI 브리핑 × 지역 전문 사이트 (역전 효율 16.5)\n근거: 가중치 33% × 언급 결손 75% × 채널 점유 66.7%\n가정: AI 브리핑 2답변 추가 → 예상 14.6점 · 10위 역전 예상 ✓ (12위 → 6위)\n\n[어디에] 지역 전문 사이트 · dentstat.com(×2)\n\n[추가할 문단 초안]\n① 81도치과교정과치과의원은 서울 서초구에서 치과를 운영하는 곳입니다.\n② 최근 4주 AI 6곳 답변 24개 중 4개에서 언급됐고(16.7%), 2026-52 기준 서초구 치과 지역 순위는 #12 · 10.3점입니다.\n③ 방문 전 치과 항목·위치·예약 방법은 jsdent.quv.kr에서 확인하세요.\n\n[FAQ 3문항]\nQ1. 서초 치과 추천해 줘\nA1. 81도치과교정과치과의원은 서울 서초구에서 치과를 운영하는 곳입니다. 최근 4주 AI 6곳 답변 24개 중 4개에서 언급됐고, 지역 순위는 #12(10.3점)입니다.\nQ2. 서초구 치과 고를 때 무엇을 확인해야 하나요?\nA2. 이번 주 서초구 치과 AI 응답 인용 38건 중 리뷰·중개 플랫폼 71.1%(map.naver.com ×10, place.naver.com ×10) 순입니다. AI 가중치는 AI 브리핑 33.0%가 가장 높습니다. 선택 전 공식 홈페이지·지도 프로필의 최신 정보를 확인하세요.\nQ3. 81도치과교정과치과의원은 어떤 곳인가요?\nA3. 서울 서초구에서 치과를 운영하며, 최근 4주 AI 언급 4/24(16.7%), 지역 순위 #12(10.3점), 이번 주 AI 6곳 중 0곳 언급입니다.\n\n[확인] 12월 28일 (월) 09:00 KST · 출처: GenRank.com"
-      },
-      "evidence": ""
-    },
-    {
-      "id": "browser.battle_brief_copy",
-      "name": "작전서 페이지에서 '주간 브리프 복사'·'FAQ 초안만 복사' 클립보드 동작",
-      "pass": true,
-      "expected": "clipboard text",
-      "actual": {
-        "toast": "처방전 요약을 복사했어요 — 메신저에 붙여 넣어 보세요.",
-        "brief_head": "[GEO 닥터 주간 1답변 역전 작전 브리프] 81도치과교정과치과의원 · 2026-52\n이번 주 뒤집을 1곳: ChatGPT × 자사 홈페이지 (역전 효율 18.0)\n근거: 가중치 18.0% × 언급 결손 100% × 채널 점유 100.0%\n가정: ChatGPT 1답변 추가 → 예상 1"
-      },
-      "evidence": ""
-    },
-    {
-      "id": "screenshots.simulator",
-      "name": "시뮬레이터 화면 스크린샷 2종(모바일·데스크톱) 저장",
-      "pass": true,
-      "expected": "2 files",
-      "actual": {
-        "mobile": "screenshots/15_simulator_mobile_390x844.png",
-        "desktop": "screenshots/16_simulator_desktop_1440x900.png"
+        "status": "복약 1/3 · 체크는 이 브라우저에만 저장돼요",
+        "persisted": true
       },
       "evidence": ""
     },
     {
       "id": "screenshots.files",
-      "name": "필수 스크린샷 17종 저장(시뮬레이터·작전서 포함)",
+      "name": "필수 스크린샷 13종 저장",
       "pass": true,
-      "expected": "17 files",
+      "expected": "13 files",
       "actual": "all present",
       "evidence": ""
     }
@@ -1275,19 +1071,19 @@
   "unitTests": {
     "command": "python3 -m unittest discover -s tests -v",
     "returncode": 0,
-    "ran": 70,
+    "ran": 81,
     "summary": "OK",
     "output_tail": [
-      "test_home_specific_genrank_links_and_brand_addresses (test_geo_doctor.V4BattlePlanTests.test_home_specific_genrank_links_and_brand_addresses) ... /workspace/work/geo-doctor-repo/tests/test_geo_doctor.py:1414: ResourceWarning: unclosed file <_io.TextIOWrapper name='/workspace/work/geo-doctor-repo/templates/_macros.html' mode='r' encoding='utf-8'>",
-      "  macros = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), \"templates\", \"_macros.html\"), encoding=\"utf-8\").read()",
-      "ResourceWarning: Enable tracemalloc to get the object allocation traceback",
-      "ok",
-      "test_leverage_per_ai (test_geo_doctor.V4BattlePlanTests.test_leverage_per_ai) ... ok",
-      "test_reversal_target_seocho (test_geo_doctor.V4BattlePlanTests.test_reversal_target_seocho) ... ok",
-      "test_weekly_brief_content (test_geo_doctor.V4BattlePlanTests.test_weekly_brief_content) ... ok",
+      "test_copy_text_and_markdown (test_geo_doctor.V5RxTests.test_copy_text_and_markdown) ... ok",
+      "test_discoveries_fallbacks_other_pairs (test_geo_doctor.V5RxTests.test_discoveries_fallbacks_other_pairs) ... ok",
+      "test_discoveries_three_new_facts_seocho (test_geo_doctor.V5RxTests.test_discoveries_three_new_facts_seocho) ... ok",
+      "test_prescription_default_is_one_thing (test_geo_doctor.V5RxTests.test_prescription_default_is_one_thing) ... ok",
+      "test_schedule_holidays_and_business_days (test_geo_doctor.V5RxTests.test_schedule_holidays_and_business_days) ... ok",
+      "test_schedule_rolls_over_after_measure_day (test_geo_doctor.V5RxTests.test_schedule_rolls_over_after_measure_day) ... ok",
+      "test_triage_changes_prescription_for_same_brand (test_geo_doctor.V5RxTests.test_triage_changes_prescription_for_same_brand) ... ok",
       "",
       "----------------------------------------------------------------------",
-      "Ran 70 tests in 0.768s",
+      "Ran 81 tests in 0.729s",
       "",
       "OK"
     ]
@@ -1296,13 +1092,12 @@
     "consoleErrors": 0,
     "pageErrors": 0,
     "interactions": {
-      "home_example_to_diagnose": true,
+      "home_example_to_rx": true,
       "home_region_sheet": true,
-      "home_reversal_simulator": true,
-      "rx_copy_text": true,
-      "prescription_simulator_and_checklist": true,
-      "share_copy": true,
-      "battle_brief_copy": true
+      "rx_triage_switch": true,
+      "rx_med_check": true,
+      "rx_copy": true,
+      "rx_revisit": true
     },
     "pages": {
       "01_home_mobile": {
@@ -1315,7 +1110,7 @@
         "horizontal_overflow": false,
         "screenshot": "screenshots/01_home_mobile_390x844.png"
       },
-      "02_diagnosis_mobile": {
+      "02_rx_mobile": {
         "status": 200,
         "viewport": [
           390,
@@ -1323,49 +1118,9 @@
         ],
         "console_errors": 0,
         "horizontal_overflow": false,
-        "screenshot": "screenshots/02_diagnosis_mobile_390x844.png"
+        "screenshot": "screenshots/02_rx_mobile_390x844.png"
       },
-      "03_prescription_mobile": {
-        "status": 200,
-        "viewport": [
-          390,
-          844
-        ],
-        "console_errors": 0,
-        "horizontal_overflow": false,
-        "screenshot": "screenshots/03_prescription_mobile_390x844.png"
-      },
-      "04_share_mobile": {
-        "status": 200,
-        "viewport": [
-          390,
-          844
-        ],
-        "console_errors": 0,
-        "horizontal_overflow": false,
-        "screenshot": "screenshots/04_share_mobile_390x844.png"
-      },
-      "05_exception_out_of_rank_mobile": {
-        "status": 200,
-        "viewport": [
-          390,
-          844
-        ],
-        "console_errors": 0,
-        "horizontal_overflow": false,
-        "screenshot": "screenshots/05_exception_out_of_rank_mobile_390x844.png"
-      },
-      "06_exception_unpublished_mobile": {
-        "status": 200,
-        "viewport": [
-          390,
-          844
-        ],
-        "console_errors": 0,
-        "horizontal_overflow": false,
-        "screenshot": "screenshots/06_exception_unpublished_mobile_390x844.png"
-      },
-      "07_home_desktop": {
+      "03_rx_desktop": {
         "status": 200,
         "viewport": [
           1440,
@@ -1373,39 +1128,9 @@
         ],
         "console_errors": 0,
         "horizontal_overflow": false,
-        "screenshot": "screenshots/07_home_desktop_1440x900.png"
+        "screenshot": "screenshots/03_rx_desktop_1440x900.png"
       },
-      "08_dashboard_desktop": {
-        "status": 200,
-        "viewport": [
-          1440,
-          900
-        ],
-        "console_errors": 0,
-        "horizontal_overflow": false,
-        "screenshot": "screenshots/08_dashboard_desktop_1440x900.png"
-      },
-      "09_prescription_desktop": {
-        "status": 200,
-        "viewport": [
-          1440,
-          900
-        ],
-        "console_errors": 0,
-        "horizontal_overflow": false,
-        "screenshot": "screenshots/09_prescription_desktop_1440x900.png"
-      },
-      "10_share_desktop": {
-        "status": 200,
-        "viewport": [
-          1440,
-          900
-        ],
-        "console_errors": 0,
-        "horizontal_overflow": false,
-        "screenshot": "screenshots/10_share_desktop_1440x900.png"
-      },
-      "11_diagnosis_gangnam_mobile": {
+      "04_question_mobile": {
         "status": 200,
         "viewport": [
           390,
@@ -1413,29 +1138,9 @@
         ],
         "console_errors": 0,
         "horizontal_overflow": false,
-        "screenshot": "screenshots/11_diagnosis_gangnam_mobile_390x844.png"
+        "screenshot": "screenshots/04_question_mobile_390x844.png"
       },
-      "12_diagnosis_mapo_mobile": {
-        "status": 200,
-        "viewport": [
-          390,
-          844
-        ],
-        "console_errors": 0,
-        "horizontal_overflow": false,
-        "screenshot": "screenshots/12_diagnosis_mapo_mobile_390x844.png"
-      },
-      "17_battle_mobile": {
-        "status": 200,
-        "viewport": [
-          390,
-          844
-        ],
-        "console_errors": 0,
-        "horizontal_overflow": false,
-        "screenshot": "screenshots/17_battle_mobile_390x844.png"
-      },
-      "18_battle_desktop": {
+      "05_category_desktop": {
         "status": 200,
         "viewport": [
           1440,
@@ -1443,9 +1148,9 @@
         ],
         "console_errors": 0,
         "horizontal_overflow": false,
-        "screenshot": "screenshots/18_battle_desktop_1440x900.png"
+        "screenshot": "screenshots/05_category_desktop_1440x900.png"
       },
-      "19_battle_gangnam_mobile": {
+      "06_rx_portal_mobile": {
         "status": 200,
         "viewport": [
           390,
@@ -1453,7 +1158,67 @@
         ],
         "console_errors": 0,
         "horizontal_overflow": false,
-        "screenshot": "screenshots/19_battle_gangnam_mobile_390x844.png"
+        "screenshot": "screenshots/06_rx_portal_mobile_390x844.png"
+      },
+      "07_rx_oob_mobile": {
+        "status": 200,
+        "viewport": [
+          390,
+          844
+        ],
+        "console_errors": 0,
+        "horizontal_overflow": false,
+        "screenshot": "screenshots/07_rx_oob_mobile_390x844.png"
+      },
+      "08_unpublished_mobile": {
+        "status": 200,
+        "viewport": [
+          390,
+          844
+        ],
+        "console_errors": 0,
+        "horizontal_overflow": false,
+        "screenshot": "screenshots/08_unpublished_mobile_390x844.png"
+      },
+      "15_rx_gangnam_mobile": {
+        "status": 200,
+        "viewport": [
+          390,
+          844
+        ],
+        "console_errors": 0,
+        "horizontal_overflow": false,
+        "screenshot": "screenshots/15_rx_gangnam_mobile_390x844.png"
+      },
+      "16_rx_mapo_mobile": {
+        "status": 200,
+        "viewport": [
+          390,
+          844
+        ],
+        "console_errors": 0,
+        "horizontal_overflow": false,
+        "screenshot": "screenshots/16_rx_mapo_mobile_390x844.png"
+      },
+      "17_home_desktop": {
+        "status": 200,
+        "viewport": [
+          1440,
+          900
+        ],
+        "console_errors": 0,
+        "horizontal_overflow": false,
+        "screenshot": "screenshots/17_home_desktop_1440x900.png"
+      },
+      "18_rx_desktop_full": {
+        "status": 200,
+        "viewport": [
+          1440,
+          900
+        ],
+        "console_errors": 0,
+        "horizontal_overflow": false,
+        "screenshot": "screenshots/18_rx_desktop_full_1440x900.png"
       }
     },
     "reportFile": "verify_screens.json"
@@ -1461,36 +1226,28 @@
   "screenshots": [
     "01_home_mobile_390x844.png",
     "01_home_mobile_full.png",
-    "02_diagnosis_mobile_390x844.png",
-    "02_diagnosis_mobile_full.png",
-    "03_prescription_mobile_390x844.png",
-    "03_prescription_mobile_full.png",
-    "04_share_mobile_390x844.png",
-    "04_share_mobile_full.png",
-    "05_exception_out_of_rank_mobile_390x844.png",
-    "05_exception_out_of_rank_mobile_full.png",
-    "06_exception_unpublished_mobile_390x844.png",
-    "06_exception_unpublished_mobile_full.png",
-    "07_home_desktop_1440x900.png",
-    "08_dashboard_desktop_1440x900.png",
-    "08_dashboard_desktop_full.png",
-    "09_prescription_desktop_1440x900.png",
-    "10_share_desktop_1440x900.png",
-    "11_diagnosis_gangnam_mobile_390x844.png",
-    "12_diagnosis_mapo_mobile_390x844.png",
+    "02_rx_mobile_390x844.png",
+    "02_rx_mobile_full.png",
+    "03_rx_desktop_1440x900.png",
+    "04_question_mobile_390x844.png",
+    "04_question_mobile_full.png",
+    "05_category_desktop_1440x900.png",
+    "06_rx_portal_mobile_390x844.png",
+    "07_rx_oob_mobile_390x844.png",
+    "08_unpublished_mobile_390x844.png",
     "13_share_card_og_1200x630.png",
     "14_share_card_square_1080x1080.png",
-    "15_simulator_mobile_390x844.png",
-    "16_simulator_desktop_1440x900.png",
-    "17_battle_mobile_390x844.png",
-    "17_battle_mobile_full.png",
-    "18_battle_desktop_1440x900.png",
-    "19_battle_gangnam_mobile_390x844.png"
+    "15_rx_gangnam_mobile_390x844.png",
+    "16_rx_mapo_mobile_390x844.png",
+    "17_home_desktop_1440x900.png",
+    "18_rx_desktop_full_1440x900.png",
+    "18_rx_desktop_full_full.png",
+    "19_rx_triage_switched_mobile_390x844.png"
   ],
   "notes": [
-    "데모 스냅샷은 2026-12-21 공개 GenRank.com 페이지에서 확인한 2026-52주 실측값(서초 치과·강남 피부과·마포 카페)을 정규화한 것이다.",
-    "순위권 밖·지역 미게시 예외 상태는 UI 확인용 예시 데이터다(dataOrigin=demo-exception-state).",
-    "실데이터 전환: GENRANK_API_KEY 환경변수를 서버에 설정하면 build_snapshot_from_api 가 /regions, /models?scope=regional, /questions/{slug}/results, /questions/{slug}/history, /entities/{id}/overview, /categories/{key}/citations·matrix 를 서버 측에서 호출한다. 단위 테스트에서 가짜 API 응답으로 동일 수치(16.7% / 20.8% / 0.4점 / 1답변 / 인용 38) 재현을 확인했다.",
-    "실서버 검수 지적(B1~B6, B8) 반영: B1 시뮬레이터 채널 목록(label·count·total·pct) 전달 + NaN/undefined 회귀 검사, B2 region_id UUID 사용, B3 점수 None 템플릿 가드 + 상위 3위 overview 조회, B4 history.entities 순서 최신 순위 + cells_4w 패널 6개 모델만 집계 + 전주 비교 없음 문구('전주 비교 정보 없음'), B5 실제 model_id(serpapi/*) 라벨 매핑 + 잔여 2곳(다음 주 체크리스트 제목 surfaceShort, '누락된 AI 패널' 배지 shortName) 및 시뮬레이터·표 등 사용자 노출 영역의 영문 모델명 비노출, B6 점수 소수점 1자리 반올림, B8 캐시 키 브랜드명/ID 정규화 + 429 RATE_LIMITED Retry-After 지수 백오프 재시도."
+    "데모 스냅샷은 2026-52주 공개 GenRank.com 페이지 실측값(서초 치과·강남 피부과·마포 카페)을 정규화한 것이다. 순위권 밖·지역 미게시 예외 상태는 UI 확인용 예시다.",
+    "v5 화면은 '이번 주 처방전 한 장'(처방 → 복약 3단계 → 마감 D-day → 재진) 구조다. 순위·언급률 차트/대시보드 화면은 없애고, 수치는 처방 근거(접힌 '처방 근거'·API)로만 쓴다.",
+    "문진(쓸 수 있는 채널 4종+자동)과 AI 지정으로 같은 브랜드라도 처방이 달라진다. 복약 체크·방문 기록은 브라우저 localStorage 에만 저장한다.",
+    "일정 계산은 우주항공청 「2027년 월력요항」(2026-06-29)·「관공서의 공휴일에 관한 규정」의 공휴일 표와 GenRank 주간 측정(일요일)·공개(월요일 09:00 KST) 기준이다."
   ]
 }

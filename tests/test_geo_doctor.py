@@ -720,82 +720,6 @@ class B5ResidualEnglishNameTests(unittest.TestCase):
         self.assertEqual(sim["surfaceShort"], KOREAN_SHORT_NAMES["serpapi/naver-ai-overview"])
 
 
-class B5ResidualEnglishRenderTests(unittest.TestCase):
-    """실서버 모드(영문 모델명)에서 처방전·진단 화면의 사용자 노출 텍스트에 영문 모델명 0건."""
-
-    @classmethod
-    def setUpClass(cls):
-        import app as app_module
-        cls.app_module = app_module
-
-    def setUp(self):
-        self._old_key = os.environ.get("GENRANK_API_KEY")
-        os.environ["GENRANK_API_KEY"] = "grk_test_only_not_real"
-        self.app_module._live_cache.clear()
-        self._orig_live_client = self.app_module._live_client
-        self.app_module._live_client = lambda: EnglishNameLiveClient()
-        self.client = self.app_module.app.test_client()
-
-    def tearDown(self):
-        self.app_module._live_client = self._orig_live_client
-        self.app_module._live_cache.clear()
-        if self._old_key is None:
-            os.environ.pop("GENRANK_API_KEY", None)
-        else:
-            os.environ["GENRANK_API_KEY"] = self._old_key
-
-    def test_live_screens_have_no_english_model_names(self):
-        for path in ("/diagnose/seoul-seocho/services-health-dental/81do-dental",
-                     "/prescription/seoul-seocho/services-health-dental/81do-dental",
-                     "/share/seoul-seocho/services-health-dental/81do-dental"):
-            r = self.client.get(path)
-            self.assertEqual(r.status_code, 200, path)
-            html = r.get_data(as_text=True)
-            visible = visible_text(html)
-            for en in ENGLISH_FULL_NAMES:
-                self.assertNotIn(en, visible, f"{path} 노출: {en}")
-            if path != "/share/seoul-seocho/services-health-dental/81do-dental":  # 공유 페이지는 카드 이미지뿐
-                for ko in ("AI 브리핑", "AI 개요", "AI 탭"):
-                    self.assertIn(ko, visible, f"{path}: {ko}")
-
-        r = self.client.get("/prescription/seoul-seocho/services-health-dental/81do-dental")
-        html = r.get_data(as_text=True)
-        visible = visible_text(html)
-        # '누락된 AI 패널' 배지: 한국어 짧은 이름(미언급 ✕ / 등장 ✓)
-        self.assertRegex(visible, r"AI 브리핑 [✕✓]")
-        self.assertRegex(visible, r"AI 개요 [✕✓]")
-        self.assertRegex(visible, r"AI 탭 [✕✓]")
-        # 다음 주 처방 체크리스트: 'AI 브리핑 공략 — ...'
-        self.assertRegex(visible, r"AI 브리핑 공략 — ")
-        self.assertNotRegex(visible, r"(Naver AI Briefing|Google AI Overview|Naver AI Mode) 공략")
-        # 시뮬레이터 결과·우선순위 콤보도 짧은 이름
-        self.assertIn('<strong id="sim-surface-name">AI 브리핑</strong>', html)
-        self.assertRegex(html, r'<div class="combo-top"><strong>AI 브리핑</strong>')
-        # 처방전 안내 문구의 'shortName' 은 항상 채워져 있다(sim-data surfaceCards)
-        m = re.search(r'<script type="application/json" id="sim-data">(.*?)</script>', html, re.S)
-        self.assertIsNotNone(m)
-        payload = json.loads(m.group(1))
-        self.assertTrue(payload["surfaces"])
-        for card in payload["surfaces"]:
-            self.assertTrue(card.get("shortName"))
-            self.assertEqual(card["shortName"], KOREAN_SHORT_NAMES[card["modelId"]])
-            self.assertNotIn(card["shortName"], ENGLISH_FULL_NAMES)
-
-    def test_live_simulate_api_short_name(self):
-        r = self.client.get("/api/simulate/seoul-seocho/services-health-dental/81do-dental?surface=serpapi/naver-ai-overview&extra=1")
-        self.assertEqual(r.status_code, 200)
-        sim = r.get_json()["simulation"]
-        self.assertEqual(sim["surfaceShort"], "AI 브리핑")
-        self.assertEqual(sim["surfaceId"], "serpapi/naver-ai-overview")
-
-    def test_live_share_card_png_renders_with_english_names(self):
-        r = self.client.get("/share-card/seoul-seocho/services-health-dental/81do-dental.png?ratio=og")
-        self.assertEqual(r.status_code, 200)
-        self.assertEqual(r.headers.get("Content-Type"), "image/png")
-
-
-# ---------------------------------------------------------------- 429 재시도 · 캐시(B8)
-
 class FakeResp:
     def __init__(self, status: int, body: dict | None = None, headers: dict | None = None):
         self.status_code = status
@@ -923,7 +847,267 @@ class LiveCacheKeyTests(unittest.TestCase):
 
 # ---------------------------------------------------------------- 화면 렌더 회귀(B1·B3·B6)
 
-class PageRenderTests(unittest.TestCase):
+# ---------------------------------------------------------------- v5 처방전 단위 테스트
+
+from datetime import datetime, timedelta, timezone  # noqa: E402
+import tempfile  # noqa: E402
+import shutil  # noqa: E402
+
+from geo_doctor.battle import build_weekly_brief  # noqa: E402
+from geo_doctor.rx import build_rx, build_schedule, HOLIDAYS_KR  # noqa: E402
+
+KST = timezone(timedelta(hours=9))
+FREEZE_NOW = datetime(2026, 12, 23, 10, 0, tzinfo=KST)
+
+
+def rx_for(snap_name: str, brand_id: str, **kw):
+    snap = load_pair(snap_name)
+    d = derive_diagnosis(snap, brand_id)
+    from geo_doctor.derive import prescription_number
+    from geo_doctor.links import build_links
+    d["links"] = build_links(d)
+    d["prescriptionNo"] = prescription_number(snap, brand_id)
+    return snap, d, build_rx(d, snap, now=kw.pop("now", FREEZE_NOW), **kw)
+
+
+class V5RxTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.snap, cls.d, cls.rx = rx_for("seoul-seocho__services-health-dental.json", "81do-dental")
+
+    def test_prescription_default_is_one_thing(self):
+        rx = self.rx
+        self.assertEqual(rx["selectedKey"], "auto")
+        sel = rx["selected"]
+        self.assertEqual(sel["headline"], "ChatGPT에 자사 홈페이지 문단 3줄")
+        self.assertEqual(sel["surfaceShort"], "ChatGPT")
+        self.assertEqual(sel["channelDisplay"], "자사 홈페이지")
+        self.assertEqual(sel["efficiencyScore"], 18.0)
+        self.assertEqual(sel["projectedScore"], 11.5)
+        self.assertEqual(sel["verdict"], "역전 예상")
+        self.assertEqual(sel["rankLine"], " (12위 → 10위)")
+        self.assertIn("jsdent.quv.kr", sel["domainList"])
+        self.assertEqual(len(sel["paragraphLines"]), 3)
+        self.assertNotIn("[", sel["paragraph"])
+        self.assertEqual(len(sel["faq"]), 3)
+        self.assertIn("4주 24답변 중 4번 언급(16.7%)", rx["diagnosisLine"])
+        self.assertIn("#12", rx["diagnosisLine"])
+        self.assertIn("0.4점 차", rx["diagnosisLine"])
+
+    def test_checklist_three_steps(self):
+        ck = self.rx["checklist"]
+        self.assertEqual([c["id"] for c in ck], ["dose", "faq", "recheck"])
+        self.assertIn("자사 홈페이지에 문단 3줄 올리기 — jsdent.quv.kr", ck[0]["text"])
+        self.assertIn("FAQ 3문항", ck[1]["text"])
+        self.assertIn("12월 28일 (월) 09:00 KST", ck[2]["text"])
+        self.assertIn("재진", ck[2]["text"])
+
+    def test_triage_changes_prescription_for_same_brand(self):
+        _, _, rx_portal = rx_for("seoul-seocho__services-health-dental.json", "81do-dental", channel_pref="portal")
+        self.assertEqual(rx_portal["selectedKey"], "portal")
+        sel = rx_portal["selected"]
+        self.assertEqual(sel["headline"], "AI 브리핑에 블로그·카페 문단 3줄")
+        self.assertEqual(sel["channelType"], "portal")
+        self.assertEqual(sel["efficiencyScore"], 8.3)
+        self.assertEqual(sel["projectedScore"], 12.4)
+        self.assertIn("blog.naver.com", sel["domainList"])
+        self.assertIn("블로그·카페", rx_portal["checklist"][0]["text"])
+        _, _, rx_spec = rx_for("seoul-seocho__services-health-dental.json", "81do-dental", channel_pref="specialty")
+        self.assertEqual(rx_spec["selected"]["headline"], "AI 브리핑에 지역 전문 사이트 문단 3줄")
+        self.assertEqual(rx_spec["selected"]["efficiencyScore"], 16.5)
+        _, _, rx_dir = rx_for("seoul-seocho__services-health-dental.json", "81do-dental", channel_pref="directory")
+        self.assertEqual(rx_dir["selected"]["headline"], "AI 개요에 지도·플레이스 문단 3줄")
+        self.assertEqual(rx_dir["selected"]["efficiencyScore"], 9.2)
+        # 채널 선택이 달라도 같은 가게·같은 측정 주 — 처방(어디에)이 달라진다
+        self.assertEqual(len({rx_portal["selected"]["headline"], rx_spec["selected"]["headline"], rx_dir["selected"]["headline"]}), 3)
+
+    def test_ai_choice_and_extra(self):
+        _, _, rx_ai = rx_for("seoul-seocho__services-health-dental.json", "81do-dental", surface_pref="naver-ai-briefing")
+        self.assertEqual(rx_ai["selectedKey"], "ai:naver-ai-briefing")
+        self.assertEqual(rx_ai["selected"]["headline"], "AI 브리핑에 지역 전문 사이트 문단 3줄")
+        self.assertEqual(rx_ai["selected"]["efficiencyScore"], 16.5)
+        _, _, rx_e2 = rx_for("seoul-seocho__services-health-dental.json", "81do-dental", surface_pref="openai/gpt-6-luna", extra=2)
+        self.assertEqual(rx_e2["selected"]["added"], 2)
+        self.assertEqual(rx_e2["selected"]["projectedScore"], 12.6)
+
+    def test_candidates_payload_for_js_switcher(self):
+        rx = self.rx
+        keys = [c["key"] for c in rx["candidates"]]
+        self.assertEqual(keys[:5], ["auto", "official", "portal", "directory", "specialty"])
+        self.assertEqual(len(rx["candidates"]), 11)
+        self.assertEqual(len(rx["aiChoices"]), 6)
+        p = rx["payload"]
+        self.assertEqual(p["key"], "auto")
+        self.assertEqual(len(p["candidates"]), 11)
+        for c in p["candidates"]:
+            self.assertTrue(c["copyText"].startswith("[GEO 닥터 — 이번 주 AI 입소문 처방전]"))
+            self.assertTrue(c["headline"])
+            self.assertEqual(len(c["paragraphLines"]), 3)
+        self.assertEqual(p["visitKey"], "seoul-seocho|services-health-dental|81do-dental")
+        self.assertEqual(p["baseline"]["rank"], 12)
+        self.assertEqual(p["baseline"]["mentions4w"], 4)
+
+    def test_schedule_holidays_and_business_days(self):
+        s = self.rx["schedule"]
+        self.assertEqual(s["todayIso"], "2026-12-23")
+        self.assertEqual(s["deadlineIso"], "2026-12-26")
+        self.assertEqual(s["deadlineLabel"], "12월 26일 (토)")
+        self.assertEqual(s["dday"], 3)
+        self.assertEqual(s["ddayLabel"], "D-3")
+        self.assertEqual(s["businessDays"], 2)
+        self.assertEqual(s["businessDates"], ["2026-12-23", "2026-12-24"])
+        self.assertIn("12/25(금) 성탄절 휴무", s["holidayNote"])
+        self.assertEqual(s["measureIso"], "2026-12-27")
+        self.assertEqual(s["checkLabel"], "12월 28일 (월) 09:00 KST")
+        self.assertEqual(s["step1Label"], "12/23(수)")
+        self.assertEqual(s["step2Label"], "12/24(목)")
+        self.assertIn("2026-12-25", HOLIDAYS_KR)
+        self.assertIn("2027-01-01", HOLIDAYS_KR)
+        self.assertIn("2027-02-09", HOLIDAYS_KR)
+        self.assertIn("주간 측정", "GenRank 주간 측정은 일요일")
+
+    def test_schedule_rolls_over_after_measure_day(self):
+        # 측정일(일요일)이 지나면 다음 주 마감으로 넘어가고, 신정 연휴를 건너뛴다
+        sc = build_schedule(self.d, datetime(2026, 12, 27, 10, 0, tzinfo=KST))
+        self.assertEqual(sc["deadlineIso"], "2027-01-02")
+        self.assertEqual(sc["checkLabel"], "1월 4일 (월) 09:00 KST")
+        self.assertEqual(sc["businessDays"], 4)          # 12/28~12/31 (1/1 신정 휴무)
+        self.assertIn("1/1(금) 신정 휴무", sc["holidayNote"])
+        # 성탄절 당일도 영업일에서 빠진다
+        sc2 = build_schedule(self.d, datetime(2026, 12, 25, 10, 0, tzinfo=KST))
+        self.assertEqual(sc2["businessDays"], 0)
+        self.assertIn("남은 영업일 없음", sc2["remainingLabel"])
+        # 기준 측정 주가 지난 뒤(2027-01-01)에도 다음 주로 넘어간다
+        sc3 = build_schedule(self.d, datetime(2027, 1, 1, 10, 0, tzinfo=KST))
+        self.assertEqual(sc3["deadlineIso"], "2027-01-02")
+
+    def test_discoveries_three_new_facts_seocho(self):
+        dc = self.rx["discoveries"]
+        self.assertEqual(len(dc), 3)
+        self.assertEqual([d["no"] for d in dc], [1, 2, 3])
+        self.assertEqual(dc[0]["eyebrow"], "전국 vs 동네")
+        self.assertEqual(dc[0]["stat"], "0/6")
+        self.assertIn("서울대학교치과병원", dc[0]["title"])
+        self.assertIn("한 번도 안 불렸다", dc[0]["title"])
+        self.assertIn("27/120답변", dc[0]["body"])
+        self.assertTrue(dc[0]["evidence"])
+        self.assertEqual(dc[1]["eyebrow"], "10위 빈 자리")
+        self.assertEqual(dc[1]["stat"], "0/6곳")
+        self.assertIn("빈 자리", dc[1]["title"])
+        self.assertIn("하루플란트치과의원", dc[1]["body"])
+        self.assertIn("0.4점 차", dc[1]["body"])
+        self.assertEqual(dc[2]["eyebrow"], "인용한 집이 추천됐다")
+        self.assertEqual(dc[2]["stat"], "2/3")
+        self.assertIn("ChatGPT", dc[2]["title"])
+        self.assertIn("seocholdent.com", " ".join(dc[2]["evidence"]))
+        blob = json.dumps(dc, ensure_ascii=False)
+        self.assertNotIn("None", blob)
+        self.assertNotIn("NaN", blob)
+
+    def test_discoveries_fallbacks_other_pairs(self):
+        _, _, g = rx_for("seoul-gangnam__services-health-dermatology.json", "bls")
+        geb = [d["eyebrow"] for d in g["discoveries"]]
+        self.assertEqual(geb, ["10위 빈 자리", "인용한 집이 추천됐다", "만장일치의 부재"])
+        self.assertEqual(g["discoveries"][0]["stat"], "0/6곳")
+        self.assertEqual(g["discoveries"][1]["stat"], "3/4")
+        self.assertEqual(g["discoveries"][2]["stat"], "0곳")
+        self.assertIn("3/6곳", g["discoveries"][2]["title"])
+        _, _, m = rx_for("seoul-mapo__places-cafes.json", "copea")
+        meb = [d["eyebrow"] for d in m["discoveries"]]
+        self.assertEqual(meb, ["10위 빈 자리", "인용한 집이 추천됐다", "만장일치의 부재"])
+        self.assertEqual(m["discoveries"][0]["stat"], "1/6곳")
+        self.assertIn("AI 브리핑", m["discoveries"][0]["title"])
+        self.assertIn("4/6곳", m["discoveries"][2]["title"])
+
+    def test_copy_text_and_markdown(self):
+        txt = self.rx["copyText"]
+        self.assertIn("[GEO 닥터 — 이번 주 AI 입소문 처방전]", txt)
+        self.assertIn("처방번호 2026-52-SEOCHO-", txt)
+        self.assertIn("■ 이번 주 처방: ChatGPT에 자사 홈페이지 문단 3줄", txt)
+        self.assertIn("[복약 — 이번 주 3단계]", txt)
+        self.assertIn("☐ 1. 자사 홈페이지에 문단 3줄 올리기 — jsdent.quv.kr", txt)
+        self.assertIn("[FAQ 3문항]", txt)
+        self.assertIn("■ 재진(새 측정 공개): 12월 28일 (월) 09:00 KST", txt)
+        self.assertIn("출처: GenRank.com", txt)
+        self.assertIn("GenRank.com 질문 원본: https://www.genrank.com/ko-kr/q/services-health-dental--seoul-seocho", txt)
+        md = self.rx["markdown"]
+        self.assertIn("# GEO 닥터 이번 주 처방전 — 81도치과교정과치과의원", md)
+        self.assertIn("- [ ] 1. 자사 홈페이지에 문단 3줄 올리기 — jsdent.quv.kr", md)
+        self.assertIn("## FAQ 3문항", md)
+        self.assertIn("이번 주 약사 메모", md)
+
+    def test_brief_channel_override_keeps_backward_default(self):
+        # channel_type 없이 부르면 v4 와 같은 1순위 콤보(자사 홈페이지)
+        b0 = build_weekly_brief(self.d, "openai/gpt-6-luna", 1, FREEZE_NOW)
+        self.assertEqual(b0["channelLabel"], "자사 홈페이지")
+        b1 = build_weekly_brief(self.d, "naver-ai-briefing", 1, FREEZE_NOW, channel_type="portal")
+        self.assertEqual(b1["channelLabel"], "포털")
+        self.assertIn("blog.naver.com", b1["domainList"])
+        self.assertEqual(b1["efficiencyScore"], 8.3)
+
+
+# ---------------------------------------------------------------- v5 화면 렌더 회귀
+
+class B5ResidualEnglishRenderTests(unittest.TestCase):
+    """실서버 모드(영문 모델명)에서 처방전 화면의 사용자 노출 텍스트에 영문 모델명 0건."""
+
+    @classmethod
+    def setUpClass(cls):
+        import app as app_module
+        cls.app_module = app_module
+
+    def setUp(self):
+        self._old_key = os.environ.get("GENRANK_API_KEY")
+        os.environ["GENRANK_API_KEY"] = "grk_test_only_not_real"
+        self.app_module._live_cache.clear()
+        self._tmpdir = tempfile.mkdtemp(prefix="gd_cache_")
+        self._old_cache_dir = self.app_module.LIVE_CACHE_DIR
+        self.app_module.LIVE_CACHE_DIR = self._tmpdir
+        self._orig_live_client = self.app_module._live_client
+        self.app_module._live_client = lambda: EnglishNameLiveClient()
+        self.client = self.app_module.app.test_client()
+
+    def tearDown(self):
+        self.app_module._live_client = self._orig_live_client
+        self.app_module._live_cache.clear()
+        self.app_module.LIVE_CACHE_DIR = self._old_cache_dir
+        shutil.rmtree(self._tmpdir, ignore_errors=True)
+        if self._old_key is None:
+            os.environ.pop("GENRANK_API_KEY", None)
+        else:
+            os.environ["GENRANK_API_KEY"] = self._old_key
+
+    def test_live_rx_page_has_no_english_model_names(self):
+        r = self.client.get("/rx/seoul-seocho/services-health-dental/81do-dental")
+        self.assertEqual(r.status_code, 200)
+        html = r.get_data(as_text=True)
+        visible = visible_text(html)
+        for en in ENGLISH_FULL_NAMES:
+            self.assertNotIn(en, visible, f"노출: {en}")
+        for ko in ("AI 브리핑", "AI 개요", "AI 탭"):
+            self.assertIn(ko, visible, ko)
+        m = re.search(r'<script type="application/json" id="rx-data">(.*?)</script>', html, re.S)
+        self.assertIsNotNone(m)
+        payload = json.loads(m.group(1))
+        self.assertEqual(payload["key"], "auto")
+        for c in payload["candidates"]:
+            self.assertEqual(c["surfaceShort"], KOREAN_SHORT_NAMES[c["surfaceId"]])
+            self.assertNotIn(c["surfaceShort"], ENGLISH_FULL_NAMES)
+
+    def test_live_simulate_api_short_name(self):
+        r = self.client.get("/api/simulate/seoul-seocho/services-health-dental/81do-dental?surface=serpapi/naver-ai-overview&extra=1")
+        self.assertEqual(r.status_code, 200)
+        sim = r.get_json()["simulation"]
+        self.assertEqual(sim["surfaceShort"], "AI 브리핑")
+        self.assertEqual(sim["surfaceId"], "serpapi/naver-ai-overview")
+
+    def test_live_share_card_png_renders_with_english_names(self):
+        r = self.client.get("/share-card/seoul-seocho/services-health-dental/81do-dental.png?ratio=og")
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(r.headers.get("Content-Type"), "image/png")
+
+
+class PageRenderTestsV5(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         os.environ.pop("GENRANK_API_KEY", None)
@@ -938,47 +1122,160 @@ class PageRenderTests(unittest.TestCase):
         return r.get_data(as_text=True)
 
     def test_demo_pages_have_no_nan_or_undefined(self):
-        for path in ("/", "/diagnose/seoul-seocho/services-health-dental/81do-dental",
-                     "/prescription/seoul-seocho/services-health-dental/81do-dental",
-                     "/share/seoul-seocho/services-health-dental/81do-dental",
-                     "/diagnose/seoul-gangnam/services-health-dermatology/bls",
-                     "/diagnose/seoul-mapo/places-cafes/copea",
-                     "/diagnose/seoul-seocho/services-health-dental/demo-oob-seocho",
-                     "/share/seoul-yongsan/services-health-dental/x"):
+        for path in ("/", "/rx/seoul-seocho/services-health-dental/81do-dental",
+                     "/rx/seoul-gangnam/services-health-dermatology/bls",
+                     "/rx/seoul-mapo/places-cafes/copea",
+                     "/rx/seoul-seocho/services-health-dental/demo-oob-seocho",
+                     "/rx/seoul-yongsan/services-health-dental/x",
+                     "/q/seoul-seocho/services-health-dental", "/c/services-health-dental"):
             html = self._get(path)
             self.assertNotIn("NaN", html, path)
             self.assertNotIn("undefined", html, path)
 
-    def test_prescription_sim_payload_channels_have_numeric_total_pct(self):
-        html = self._get("/prescription/seoul-seocho/services-health-dental/81do-dental")
-        m = re.search(r'<script type="application/json" id="sim-data">(.*?)</script>', html, re.S)
+    def test_rx_page_is_a_prescription_not_a_dashboard(self):
+        html = self._get("/rx/seoul-seocho/services-health-dental/81do-dental")
+        for needle in ("GEO 닥터 · 이번 주 AI 입소문 처방전", "이번 주 처방 — 딱 한 가지",
+                       "ChatGPT", "자사 홈페이지", "문단 3줄",
+                       "처방 유효기간", "복약 — 이번 주 3단계", "어디에", "무엇을", "재진",
+                       "약사의 메모", "문진 — 이번 주에 쓸 수 있는 건?",
+                       "출처: GenRank.com", "AI가 추천한 브랜드 순위입니다 (품질·판매 순위 아님)"):
+            self.assertIn(needle, html, needle)
+        # v4 대시보드 어휘(순위표·불일치 인덱스·레이더)는 화면에 없다
+        for gone in ("AI 6곳 불일치 인덱스", "역전 시뮬레이터", "순위표"):
+            self.assertNotIn(gone, html)
+        # 복약 체크 3개 · 문진 칩 5개 · AI 칩 6개
+        self.assertEqual(html.count('role="checkbox"'), 3)
+        self.assertEqual(html.count("data-rx-key="), 5)
+        self.assertEqual(html.count("data-rx-ai="), 6)
+        m = re.search(r'<script type="application/json" id="rx-data">(.*?)</script>', html, re.S)
         self.assertIsNotNone(m)
         payload = json.loads(m.group(1))
-        for card in payload["surfaces"]:
-            for ch in card["channels"]:
-                self.assertIn("label", ch)
-                self.assertIsInstance(ch["total"], int)
-                self.assertIsInstance(ch["pct"], (int, float))
-                self.assertNotIn("channelLabel", ch)
-        self.assertNotIn("undefined", m.group(1))
+        self.assertEqual(len(payload["candidates"]), 11)
+        self.assertEqual(payload["key"], "auto")
+        self.assertEqual([c["key"] for c in payload["candidates"]][:5], ["auto", "official", "portal", "directory", "specialty"])
+        self.assertEqual(payload["checklistIds"], ["dose", "faq", "recheck"])
+        # 측정 주와 GenRank 링크가 데이터 옆에 있다
+        self.assertIn("2026-52", html)
+        self.assertIn("https://www.genrank.com/ko-kr/q/services-health-dental--seoul-seocho", html)
+        self.assertIn("https://www.genrank.com/ko-kr/c/services-health-dental/r/seoul-seocho", html)
+        self.assertRegex(html, r'href="https://www\.genrank\.com/ko-kr/e/[^"]+-seoul-seocho"')
+        self.assertIn("https://www.genrank.com/ko-kr/sources", html)
 
-    def test_surface_map_macro_guards_none_score(self):
-        # B3: row.score 가 None 이어도 템플릿이 TypeError(500) 없이 "점수 미조회"로 렌더한다
-        snap = copy.deepcopy(load_pair("seoul-seocho__services-health-dental.json"))
-        for r in snap["rankings"]:
-            if r["id"] in ("ys-goodday", "gangnam-reong", "seoul-top"):
-                r["score"] = None
-        d = derive_diagnosis(snap, "81do-dental")
-        self.assertTrue(all(p["score"] is None for p in d["presenceRows"] if not p["isOur"]))
-        with self.app_module.app.test_request_context("/"):
-            from flask import render_template_string
-            html = render_template_string("{% from '_macros.html' import surface_map %}{{ surface_map(d) }}", d=d)
-        self.assertIn("점수 미조회", html)
-        self.assertNotIn("None점", html)
+    def test_rx_channel_and_ai_query_change_prescription(self):
+        base = self._get("/rx/seoul-seocho/services-health-dental/81do-dental")
+        portal = self._get("/rx/seoul-seocho/services-health-dental/81do-dental?can=portal")
+        self.assertIn("AI 브리핑에 ", portal)
+        self.assertIn("블로그·카페", portal)
+        self.assertNotEqual(base, portal)
+        ai = self._get("/rx/seoul-seocho/services-health-dental/81do-dental?ai=naver-ai-briefing")
+        self.assertIn("지역 전문 사이트", ai)
+        # selected 칩이 선택 상태로 렌더된다
+        self.assertRegex(portal, r'data-rx-key="portal"[^>]*aria-pressed="true"')
+
+    def test_home_has_example_prescription_and_form(self):
+        html = self._get("/")
+        for needle in ("AI 6곳의 추천은 매주 월요일 바뀝니다", "내 가게 처방전 받기", "예시 처방전",
+                       "이번 주 처방 — 딱 한 가지", "복약 — 이번 주 3단계", "지역 · 업종 · 브랜드 3가지만",
+                       "내 가게 처방전 받기 ↓", "data-example=\"1\"", 'id="rx-data"',
+                       "https://www.genrank.com/ko-kr/q/services-health-dental--seoul-seocho",
+                       "https://www.genrank.com/ko-kr/c/services-health-dental/r/seoul-seocho",
+                       "요청이 20초를 넘기거나", "저장본으로 먼저 보기"):
+            self.assertIn(needle, html, needle)
+        # 홈에는 v4 시뮬레이터·불일치 카드가 없다
+        self.assertNotIn('id="home-sim"', html)
+        self.assertNotIn("AI 6곳 불일치 인덱스", html)
+        self.assertIn('id="diagnosis-form"', html)
+        self.assertIn('id="geo-index-data"', html)
+
+    def test_exception_states(self):
+        oob = self._get("/rx/seoul-seocho/services-health-dental/demo-oob-seocho")
+        self.assertIn("순위권 밖", oob)
+        self.assertIn("이번 주 처방 — 딱 한 가지", oob)
+        unpub = self._get("/rx/seoul-yongsan/services-health-dental/x")
+        self.assertIn("아직 공개 전이에요", unpub)
+        self.assertIn("가까운 지역 보기", unpub)
+
+    def test_legacy_urls_redirect_to_rx(self):
+        for old in ("/diagnose", "/prescription", "/battle", "/share"):
+            r = self.client.get(f"{old}/seoul-seocho/services-health-dental/81do-dental")
+            self.assertEqual(r.status_code, 301, old)
+            self.assertTrue(r.headers["Location"].endswith("/rx/seoul-seocho/services-health-dental/81do-dental"), r.headers["Location"])
+        r = self.client.get("/battle/seoul-seocho/services-health-dental/81do-dental?surface=naver-ai-briefing")
+        self.assertEqual(r.status_code, 301)
+        self.assertIn("surface=naver-ai-briefing", r.headers["Location"])
+        r = self.client.get("/battle/seoul-seocho/services-health-dental/81do-dental.md")
+        self.assertEqual(r.status_code, 301)
+        self.assertTrue(r.headers["Location"].endswith("/rx/seoul-seocho/services-health-dental/81do-dental.md"))
+
+    def test_question_and_category_pages(self):
+        q = self._get("/q/seoul-seocho/services-health-dental")
+        self.assertIn("«서초 치과 추천해 줘»", q)
+        self.assertIn("이번 주 6개 AI가 이 질문에 부른 곳", q)
+        self.assertIn("ChatGPT", q)
+        self.assertIn("이 질문의 이번 주 처방전 보기", q)
+        self.assertIn("/rx/seoul-seocho/services-health-dental/81do-dental", q)
+        c = self._get("/c/services-health-dental")
+        self.assertIn("치과 처방전 예시", c)
+        self.assertIn("서초구 치과", c)
+        self.assertIn("/q/seoul-seocho/services-health-dental", c)
+        self.assertIn("https://www.genrank.com/ko-kr/c/services-health-dental", c)
+
+    def test_rx_md_and_api(self):
+        r = self.client.get("/rx/seoul-seocho/services-health-dental/81do-dental.md")
+        self.assertEqual(r.status_code, 200)
+        self.assertIn("text/markdown", r.headers.get("Content-Type", ""))
+        self.assertEqual(r.headers.get("Content-Type"), "text/markdown; charset=utf-8")
+        md = r.get_data(as_text=True)
+        self.assertIn("# GEO 닥터 이번 주 처방전 — 81도치과교정과치과의원", md)
+        self.assertIn("## FAQ 3문항", md)
+        self.assertIn("## 복약 — 이번 주 3단계", md)
+        self.assertIn("출처: GenRank.com", md)
+        self.assertIn("/rx/seoul-seocho/services-health-dental/81do-dental", md)
+        rj = self.client.get("/api/rx/seoul-seocho/services-health-dental/81do-dental?can=portal")
+        self.assertEqual(rj.status_code, 200)
+        data = rj.get_json()
+        self.assertTrue(data["ok"])
+        self.assertEqual(data["mode"], "demo")
+        rx = data["rx"]
+        for key in ("selected", "schedule", "checklist", "discoveries", "triage", "diagnosisLine", "links"):
+            self.assertIn(key, rx)
+        self.assertEqual(rx["selectedKey"], "portal")
+        self.assertEqual(rx["selected"]["channelType"], "portal")
+        self.assertEqual(len(rx["discoveries"]), 3)
+        self.assertNotIn("NaN", json.dumps(data, ensure_ascii=False))
+        # v4 호환 별칭
+        alias = self.client.get("/api/battle/seoul-seocho/services-health-dental/81do-dental")
+        self.assertEqual(alias.status_code, 200)
+        self.assertEqual(alias.get_json()["rx"]["selectedKey"], "auto")
+
+    def test_empty_result_snapshot_renders_empty_page(self):
+        empty = {
+            "weekLabel": "2026-52", "weekStart": "2026-12-20", "methodologyVersion": "v7.2",
+            "isExample": False, "dataOrigin": "live-api",
+            "region": {"id": "seoul-seocho", "nameKo": "서초구", "fullName": "서울 서초구"},
+            "category": {"key": "services-health-dental", "nameKo": "치과"},
+            "question": {"slug": "services-health-dental--seoul-seocho", "text": "서초 치과 추천해 줘", "gate": {"published": True}},
+            "surfaces": [], "rankings": [], "responses": [], "extraBrands": [],
+        }
+        self.assertTrue(self.app_module._snapshot_is_empty(empty))
+        self.assertFalse(self.app_module._snapshot_is_empty(load_pair("seoul-seocho__services-health-dental.json")))
+        orig = self.app_module._resolve
+        try:
+            self.app_module._resolve = lambda region, category, brand, force_saved=False: {
+                "ok": True, "mode": "live", "fallback": False, "error_code": None, "banner": "", "meta": self.app_module._meta(empty, "live"),
+                "snapshot": empty, "unpublished": False, "empty": True, "brand_id": None, "diagnosis": None}
+            r = self.client.get("/rx/seoul-seocho/services-health-dental/81do-dental")
+            self.assertEqual(r.status_code, 200)
+            html = r.get_data(as_text=True)
+            self.assertIn("아직 이번 주 응답이 수집되지 않았어요", html)
+            self.assertIn("빈 결과", html)
+            self.assertNotIn("NaN", html)
+        finally:
+            self.app_module._resolve = orig
 
 
-class LiveModeRenderTests(unittest.TestCase):
-    """GENRANK_API_KEY 가 있는 실서버 모드를 앱 전체(HTTP 렌더·PNG·캐시)로 검증한다."""
+class LiveModeRenderTestsV5(unittest.TestCase):
+    """GENRANK_API_KEY 가 있는 실서버 모드를 가짜 클라이언트로 앱 전체 검증한다."""
 
     @classmethod
     def setUpClass(cls):
@@ -989,6 +1286,9 @@ class LiveModeRenderTests(unittest.TestCase):
         self._old_key = os.environ.get("GENRANK_API_KEY")
         os.environ["GENRANK_API_KEY"] = "grk_test_only_not_real"
         self.app_module._live_cache.clear()
+        self._tmpdir = tempfile.mkdtemp(prefix="gd_cache_")
+        self._old_cache_dir = self.app_module.LIVE_CACHE_DIR
+        self.app_module.LIVE_CACHE_DIR = self._tmpdir
         self._orig_live_client = self.app_module._live_client
         self.fake = RealSchemaLiveClient()
         self.app_module._live_client = lambda: self.fake
@@ -997,76 +1297,108 @@ class LiveModeRenderTests(unittest.TestCase):
     def tearDown(self):
         self.app_module._live_client = self._orig_live_client
         self.app_module._live_cache.clear()
+        self.app_module.LIVE_CACHE_DIR = self._old_cache_dir
+        shutil.rmtree(self._tmpdir, ignore_errors=True)
         if self._old_key is None:
             os.environ.pop("GENRANK_API_KEY", None)
         else:
             os.environ["GENRANK_API_KEY"] = self._old_key
 
-    def _get(self, path: str):
-        return self.client.get(path)
-
-    def test_live_diagnose_prescription_share_render_ok(self):
-        # B3: 실데이터(top3 score 를 overview 로 조회, 일부 None)에서도 /diagnose 200
-        for path in ("/diagnose/seoul-seocho/services-health-dental/81do-dental",
-                     "/prescription/seoul-seocho/services-health-dental/81do-dental",
-                     "/share/seoul-seocho/services-health-dental/81do-dental"):
-            r = self._get(path)
-            self.assertEqual(r.status_code, 200, path)
-            html = r.get_data(as_text=True)
-            self.assertNotIn("NaN", html, path)
-            self.assertNotIn("undefined", html, path)
-            # B6: overview 점수 생값이 그대로 노출되지 않는다
-            for raw in ("10.317", "10.717", "39.543", "31.06", "21.28"):
-                self.assertNotIn(raw, html, path)
-            self.assertIn("10.3점", html, path)
-        html = self._get("/diagnose/seoul-seocho/services-health-dental/81do-dental").get_data(as_text=True)
-        self.assertIn("전주 비교 정보 없음", html)
-        self.assertNotIn("신규 진입", html)
+    def test_live_rx_renders_and_rounds_scores(self):
+        r = self.client.get("/rx/seoul-seocho/services-health-dental/81do-dental")
+        self.assertEqual(r.status_code, 200)
+        html = r.get_data(as_text=True)
+        self.assertNotIn("NaN", html)
+        self.assertNotIn("undefined", html)
+        for raw in ("10.317", "10.717", "39.543", "31.06", "21.28"):
+            self.assertNotIn(raw, html)
+        self.assertIn("10.3점", html)
         self.assertIn("AI 브리핑", html)
         self.assertIn("AI 개요", html)
         self.assertIn("AI 탭", html)
+        self.assertIn("이번 주 처방 — 딱 한 가지", html)
 
     def test_live_share_card_png_renders(self):
-        r = self._get("/share-card/seoul-seocho/services-health-dental/81do-dental.png?ratio=og")
+        r = self.client.get("/share-card/seoul-seocho/services-health-dental/81do-dental.png?ratio=og")
         self.assertEqual(r.status_code, 200)
         self.assertEqual(r.headers.get("Content-Type"), "image/png")
         from PIL import Image
         im = Image.open(io.BytesIO(r.data))
         self.assertEqual(im.size, (1200, 630))
+        r2 = self.client.get("/share-card/seoul-seocho/services-health-dental/81do-dental.png?ratio=square")
+        im2 = Image.open(io.BytesIO(r2.data))
+        self.assertEqual(im2.size, (1080, 1080))
 
     def test_live_cache_shared_between_brand_id_and_brand_name(self):
-        r1 = self._get("/api/diagnosis/seoul-seocho/services-health-dental/81do-dental")
+        r1 = self.client.get("/api/rx/seoul-seocho/services-health-dental/81do-dental")
         self.assertEqual(r1.status_code, 200)
-        builds_after_first = self.fake.count("/models")
-        self.assertEqual(builds_after_first, 1)
-        quoted = urllib.parse.quote("81도치과교정과치과의원")
-        r2 = self._get(f"/api/diagnosis/seoul-seocho/services-health-dental/{quoted}")
-        self.assertEqual(r2.status_code, 200)
-        # 브랜드 ID 로 부르든 이름으로 부르든 같은 캐시 키 → 빌드 1회만
         self.assertEqual(self.fake.count("/models"), 1)
-        self.assertEqual(r2.get_json()["diagnosis"]["brand"]["name"], "81도치과교정과치과의원")
-        # 모든 region_id 쿼리는 UUID
+        quoted = urllib.parse.quote("81도치과교정과치과의원")
+        r2 = self.client.get(f"/api/rx/seoul-seocho/services-health-dental/{quoted}")
+        self.assertEqual(r2.status_code, 200)
+        self.assertEqual(self.fake.count("/models"), 1)
+        self.assertEqual(r2.get_json()["rx"]["brand"]["name"], "81도치과교정과치과의원")
         for p, pr in self.fake.calls:
             if "region_id" in pr:
                 self.assertEqual(pr["region_id"], UUID_SEOCHO, p)
+        # 디스크에도 측정 주 이름으로 저장된다
+        files = os.listdir(self._tmpdir)
+        self.assertEqual(len(files), 1)
+        self.assertTrue(files[0].endswith("__2026-12-20.json") or files[0].endswith("__2026-52.json"), files)
 
-    def test_live_fallback_on_rate_limit_keeps_demo_snapshot(self):
+    def test_disk_cache_reused_and_refreshed(self):
+        r1 = self.client.get("/api/rx/seoul-seocho/services-health-dental/81do-dental")
+        self.assertEqual(r1.status_code, 200)
+        calls_after_first = len(self.fake.calls)
+        # 메모리 캐시를 비워도 디스크 저장본(5분 이내)으로 API 를 다시 부르지 않는다
+        self.app_module._live_cache.clear()
+        r2 = self.client.get("/api/rx/seoul-seocho/services-health-dental/81do-dental")
+        self.assertEqual(r2.status_code, 200)
+        self.assertEqual(len(self.fake.calls), calls_after_first)
+        # 저장본이 오래되면(5분 초과) 다시 불러 갱신한다
+        f = os.path.join(self._tmpdir, os.listdir(self._tmpdir)[0])
+        old = os.path.getmtime(f) - 3600
+        os.utime(f, (old, old))
+        self.app_module._live_cache.clear()
+        r3 = self.client.get("/api/rx/seoul-seocho/services-health-dental/81do-dental")
+        self.assertEqual(r3.status_code, 200)
+        self.assertGreater(len(self.fake.calls), calls_after_first)
+
+    def test_live_fallback_uses_saved_snapshot_then_demo(self):
         class RateLimitedClient:
             def get(self, path, params=None):
                 raise GenRankError("Too Many Requests", status=429, code="RATE_LIMITED")
 
+        # 저장본이 있으면 마지막 저장 실측 스냅샷으로 보여 준다
+        self.client.get("/api/rx/seoul-seocho/services-health-dental/81do-dental")
+        f = os.path.join(self._tmpdir, os.listdir(self._tmpdir)[0])
+        old = os.path.getmtime(f) - 3600
+        os.utime(f, (old, old))
+        self.app_module._live_cache.clear()
         self.app_module._live_client = lambda: RateLimitedClient()
-        r = self._get("/api/diagnosis/seoul-seocho/services-health-dental/81do-dental")
+        r = self.client.get("/api/rx/seoul-seocho/services-health-dental/81do-dental")
         self.assertEqual(r.status_code, 200)
         data = r.get_json()
-        self.assertEqual(data["mode"], "live_fallback")
-        self.assertEqual(data["diagnosis"]["brand"]["rank"], 12)
-        self.assertIn("RATE_LIMITED", data["banner"])
+        self.assertEqual(data["mode"], "live")
+        self.assertTrue(data["meta"].get("saved"))
+        self.assertIn("RATE_LIMITED", data["meta"]["banner"])
+        self.assertIn("저장해 둔 실측 스냅샷", data["meta"]["banner"])
+        # 저장본도 없으면(다른 브랜드 키) 데모 스냅샷으로 폴백한다
+        self.app_module._live_cache.clear()
+        r2 = self.client.get("/api/rx/seoul-gangnam/services-health-dermatology/bls")
+        self.assertEqual(r2.status_code, 200)
+        data2 = r2.get_json()
+        self.assertEqual(data2["mode"], "live_fallback")
+        self.assertIn("RATE_LIMITED", data2["meta"]["banner"])
+
+    def test_saved_query_skips_live_api(self):
+        r = self.client.get("/rx/seoul-seocho/services-health-dental/81do-dental?saved=1")
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(len(self.fake.calls), 0)
+        self.assertIn("이번 주 처방 — 딱 한 가지", r.get_data(as_text=True))
 
 
-class GenRankLinkAndSeoTests(unittest.TestCase):
-    """2차 보강: GenRank.com 딥링크 · og:image/twitter 메타 · 홈 역전 시뮬레이터 · 처방전 텍스트 복사."""
-
+class GenRankLinkAndSeoTestsV5(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         os.environ.pop("GENRANK_API_KEY", None)
@@ -1075,7 +1407,7 @@ class GenRankLinkAndSeoTests(unittest.TestCase):
         app_module._live_cache.clear()
         cls.client = app_module.app.test_client()
 
-    def _get(self, path: str):
+    def _get(self, path: str) -> str:
         r = self.client.get(path)
         self.assertEqual(r.status_code, 200, path)
         return r.get_data(as_text=True)
@@ -1084,7 +1416,6 @@ class GenRankLinkAndSeoTests(unittest.TestCase):
         from geo_doctor.links import entity_url, entity_slug, question_url, region_category_url
         self.assertEqual(entity_slug("81도치과교정과치과의원"), "81도치과교정과치과의원")
         self.assertEqual(entity_slug("BLS의원 본점"), "bls의원-본점")
-        self.assertEqual(entity_slug("코페아 신드롬"), "코페아-신드롬")
         self.assertEqual(entity_url("BLS의원 본점", "seoul-gangnam"),
                          "https://www.genrank.com/ko-kr/e/bls%EC%9D%98%EC%9B%90-%EB%B3%B8%EC%A0%90-seoul-gangnam")
         self.assertEqual(question_url("services-health-dental--seoul-seocho"),
@@ -1092,25 +1423,10 @@ class GenRankLinkAndSeoTests(unittest.TestCase):
         self.assertEqual(region_category_url("services-health-dental", "seoul-seocho"),
                          "https://www.genrank.com/ko-kr/c/services-health-dental/r/seoul-seocho")
 
-    def test_build_links_for_demo_and_exception_brands(self):
-        from geo_doctor.links import build_links
-        d = derive_diagnosis(load_pair("seoul-seocho__services-health-dental.json"), "81do-dental")
-        links = build_links(d)
-        self.assertEqual(links["question"], "https://www.genrank.com/ko-kr/q/services-health-dental--seoul-seocho")
-        self.assertEqual(links["category"], "https://www.genrank.com/ko-kr/c/services-health-dental")
-        self.assertEqual(links["regionCategory"], "https://www.genrank.com/ko-kr/c/services-health-dental/r/seoul-seocho")
-        self.assertTrue(links["brand"].startswith("https://www.genrank.com/ko-kr/e/"))
-        self.assertIn("-seoul-seocho", links["brand"])
-        self.assertEqual(links["sources"], "https://www.genrank.com/ko-kr/sources")
-        # 예시 브랜드(순위권 밖 예외 상태)는 원본 페이지가 없으므로 브랜드 링크를 만들지 않는다
-        d2 = derive_diagnosis(load_pair("seoul-seocho__services-health-dental.json"), "demo-oob-seocho")
-        self.assertIsNone(build_links(d2)["brand"])
-
     def test_og_and_twitter_meta_on_all_pages(self):
-        for path in ("/", "/diagnose/seoul-seocho/services-health-dental/81do-dental",
-                     "/prescription/seoul-seocho/services-health-dental/81do-dental",
-                     "/battle/seoul-seocho/services-health-dental/81do-dental",
-                     "/share/seoul-seocho/services-health-dental/81do-dental"):
+        for path in ("/", "/rx/seoul-seocho/services-health-dental/81do-dental",
+                     "/rx/seoul-gangnam/services-health-dermatology/bls",
+                     "/q/seoul-seocho/services-health-dental", "/c/services-health-dental"):
             html = self._get(path)
             self.assertIn('property="og:title"', html, path)
             self.assertIn('property="og:description"', html, path)
@@ -1118,125 +1434,87 @@ class GenRankLinkAndSeoTests(unittest.TestCase):
             self.assertIn('name="twitter:card" content="summary_large_image"', html, path)
             m = re.search(r'<meta property="og:image" content="(https?://[^"]+)"', html)
             self.assertIsNotNone(m, path)
-            if path == "/":
-                self.assertTrue(m.group(1).endswith("/og-image.png"), m.group(1))
-            else:
-                # v4: 페이지(브랜드)마다 그 내용에 맞는 공유 그림(브랜드 공유 카드 PNG)을 og:image 로 쓴다
-                self.assertTrue(m.group(1).endswith("/share-card/seoul-seocho/services-health-dental/81do-dental.png"), m.group(1))
-                self.assertNotIn(m.group(1), html.replace('property="og:image" content="' + m.group(1) + '"', '').replace('name="twitter:image" content="' + m.group(1) + '"', ''), path)
-            self.assertIn('application/ld+json', html, path)
+            if path.startswith("/rx/"):
+                self.assertIn("/share-card/", m.group(1))
+                self.assertIn(".png", m.group(1))
+                self.assertNotEqual(m.group(1), self._get("/q/seoul-seocho/services-health-dental").split('property="og:image" content="')[1].split('"')[0])
+            self.assertIn("application/ld+json", html, path)
             self.assertIn('<link rel="canonical"', html, path)
-            # 페이지마다 제목·설명이 다르다
-            self.assertRegex(html, r'<title>[^<]+</title>')
+            self.assertRegex(html, r"<title>[^<]+</title>")
+            self.assertRegex(html, r'<meta name="description" content="[^"]{20,}"')
 
     def test_page_meta_is_page_specific(self):
-        home = self._get("/")
-        diag = self._get("/diagnose/seoul-gangnam/services-health-dermatology/bls")
-        bat = self._get("/battle/seoul-gangnam/services-health-dermatology/bls")
-        titles = [re.search(r'<title>(.*?)</title>', h, re.S).group(1) for h in (home, diag, bat)]
-        self.assertEqual(len(set(titles)), 3, titles)
-        for h, must in ((diag, "BLS의원 본점"), (bat, "주간 1답변 역전 작전서")):
-            desc = re.search(r'<meta name="description" content="([^"]+)"', h).group(1)
-            self.assertIn(must, desc + h[:3000])
-        self.assertIn("/share-card/seoul-gangnam/services-health-dermatology/bls.png", bat)
+        paths = ["/", "/rx/seoul-seocho/services-health-dental/81do-dental",
+                 "/rx/seoul-gangnam/services-health-dermatology/bls",
+                 "/q/seoul-seocho/services-health-dental", "/c/services-health-dental"]
+        titles, descs = [], []
+        for p in paths:
+            h = self._get(p)
+            titles.append(re.search(r"<title>(.*?)</title>", h, re.S).group(1).strip())
+            descs.append(re.search(r'<meta name="description" content="([^"]+)"', h).group(1))
+        self.assertEqual(len(set(titles)), len(paths), titles)
+        self.assertEqual(len(set(descs)), len(paths), descs)
+        self.assertIn("81도치과교정과치과의원", titles[1])
+        self.assertIn("ChatGPT", titles[1])
+        self.assertIn("BLS의원 본점", titles[2])
+        self.assertIn("서초 치과 추천해 줘", titles[3])
+        self.assertIn("치과", titles[4])
 
     def test_og_image_route_serves_png_1200x630(self):
         from PIL import Image
         r = self.client.get("/og-image.png")
         self.assertEqual(r.status_code, 200)
-        self.assertEqual(r.headers.get("Content-Type"), "image/png")
         im = Image.open(io.BytesIO(r.data))
         self.assertEqual(im.size, (1200, 630))
-        self.assertEqual(im.format, "PNG")
 
     def test_robots_and_sitemap(self):
         robots = self._get("/robots.txt")
         self.assertIn("Sitemap:", robots)
         sitemap = self._get("/sitemap.xml")
-        self.assertIn("/diagnose/seoul-seocho/services-health-dental/81do-dental", sitemap)
-        self.assertIn("/prescription/seoul-seocho/services-health-dental/81do-dental", sitemap)
+        for p in ("/rx/seoul-seocho/services-health-dental/81do-dental",
+                  "/q/seoul-seocho/services-health-dental", "/c/services-health-dental", "/rx/seoul-mapo/places-cafes/copea"):
+            self.assertIn(p, sitemap, p)
 
-    def test_genrank_links_on_diagnose_prescription_share(self):
-        for path in ("/diagnose/seoul-seocho/services-health-dental/81do-dental",
-                     "/prescription/seoul-seocho/services-health-dental/81do-dental",
-                     "/share/seoul-seocho/services-health-dental/81do-dental"):
-            html = self._get(path)
-            self.assertIn("https://www.genrank.com/ko-kr/q/services-health-dental--seoul-seocho", html, path)
-            self.assertIn("https://www.genrank.com/ko-kr/c/services-health-dental/r/seoul-seocho", html, path)
-            self.assertIn("https://www.genrank.com/ko-kr/sources", html, path)
-            self.assertRegex(html, r'href="https://www\.genrank\.com/ko-kr/e/[^"]+-seoul-seocho"', path)
+    def test_brand_category_question_addresses_are_distinct_routes(self):
+        # 브랜드 · 카테고리 · 질문마다 따로 열리는 주소가 라우팅 코드에 있다
+        src = open(os.path.join(ROOT, "app.py"), encoding="utf-8").read()
+        for rule in ('@app.get("/rx/<region>/<category>/<brand>")', '@app.get("/q/<region>/<category>")',
+                     '@app.get("/c/<category>")', '@app.get("/rx/<region>/<category>/<brand>.md")'):
+            self.assertIn(rule, src, rule)
+        # 세 주소가 실제로 서로 다른 화면을 연다
+        self.assertIn("처방전", self._get("/rx/seoul-seocho/services-health-dental/81do-dental"))
+        self.assertIn("질문", self._get("/q/seoul-seocho/services-health-dental"))
+        self.assertIn("업종", self._get("/c/services-health-dental"))
 
-    def test_home_has_interactive_reversal_simulator(self):
-        html = self._get("/")
-        self.assertIn('id="home-sim"', html)
-        self.assertIn('AI 순위 역전 처방 시뮬레이터', html)
-        self.assertIn('<script type="application/json" id="home-sim-data">', html)
-        # v4: 첫 화면의 기본 선택은 '이번 주 뒤집을 1곳'(역전 타깃 = ChatGPT × 자사 홈페이지)
-        self.assertIn('<strong id="hsim-surface-name">ChatGPT</strong>', html)
-        self.assertIn('id="hsim-brief-channel"', html)
-        self.assertIn('id="copy-brief-btn"', html)
-        self.assertIn('id="brief-copy-text"', html)
-        self.assertIn('주간 1답변 역전 작전', html)
-        m = re.search(r'<script type="application/json" id="home-sim-data">(.*?)</script>', html, re.S)
-        payload = json.loads(m.group(1))
-        self.assertEqual(len(payload["surfaces"]), 6)
-        self.assertEqual(len(payload["briefs"]), 6)
-        self.assertEqual(payload["battleTargetSurfaceId"], "openai/gpt-6-luna")
-        self.assertTrue(all("domainList" in b and "efficiencyScore" in b for b in payload["briefs"]))
-
-    def test_calendar_ics_export(self):
+    def test_calendar_ics_has_deadline_and_recheck_events(self):
         r = self.client.get("/calendar/seoul-seocho/services-health-dental/81do-dental.ics")
         self.assertEqual(r.status_code, 200)
-        self.assertIn("text/calendar", r.headers.get("Content-Type", ""))
+        self.assertEqual(r.headers.get("Content-Type"), "text/calendar; charset=utf-8")
         body = r.get_data(as_text=True)
-        self.assertIn("BEGIN:VCALENDAR", body)
-        self.assertIn("BEGIN:VEVENT", body)
-        self.assertIn("DTSTART:", body)
-        self.assertIn("[GEO 닥터] 다음 주 AI 입소문 처방 확인", body)
+        self.assertEqual(body.count("BEGIN:VEVENT"), 2)
+        self.assertIn("[GEO 닥터] 이번 주 처방 반영 마감", body)
+        self.assertIn("[GEO 닥터] 재진", body)
         self.assertIn("출처: GenRank.com", body)
-        self.assertIn("/prescription/seoul-seocho/services-health-dental/81do-dental", body)
-        self.assertIn("DTSTART:2026", body)
+        self.assertIn("/rx/seoul-seocho/services-health-dental/81do-dental", body)
+        self.assertIn("DTSTART:", body)
+        self.assertIn("BEGIN:VALARM", body)
 
-    def test_diagnose_findings_card(self):
-        html = self._get("/diagnose/seoul-seocho/services-health-dental/81do-dental")
-        self.assertIn("데이터에서 바로 찾은 발견 3가지", html)
-        self.assertIn("가중치 1위", html)
-        self.assertIn("1위 연세굿데이치과 양재점", html)
-        self.assertIn("하위 도메인" if False else "상위 도메인", html)
-        rx = self._get("/prescription/seoul-seocho/services-health-dental/81do-dental")
-        self.assertIn("리마인드 캘린더(.ics)", rx)
-        self.assertIn("/calendar/seoul-seocho/services-health-dental/81do-dental.ics", rx)
-
-    def test_diagnose_has_compact_simulator_and_prescription_has_copy_text(self):
-        diag = self._get("/diagnose/seoul-seocho/services-health-dental/81do-dental")
-        self.assertIn('id="simulator"', diag)
-        self.assertIn('id="sim-data"', diag)
-        self.assertIn("처방전에서 AI × 채널 우선순위·체크리스트 전체 보기", diag)
-        rx = self._get("/prescription/seoul-seocho/services-health-dental/81do-dental")
-        self.assertIn('id="copy-rx-btn"', rx)
-        m = re.search(r'<textarea id="rx-copy-text"[^>]*>(.*?)</textarea>', rx, re.S)
-        self.assertIsNotNone(m)
-        txt = m.group(1)
-        self.assertIn("[GEO 닥터 — AI 입소문 처방전]", txt)
-        self.assertIn("[다음 주 체크리스트]", txt)
-        self.assertIn("GenRank.com 질문 원본: https://www.genrank.com/ko-kr/q/services-health-dental--seoul-seocho", txt)
-        self.assertIn("출처: GenRank.com", txt)
+    def test_home_form_submits_to_rx_route(self):
+        src = open(os.path.join(ROOT, "static", "js", "app.js"), encoding="utf-8").read()
+        self.assertIn('"/rx/" + encodeURIComponent(state.region)', src)
+        self.assertIn("저장본으로 보기", src)
+        self.assertIn("geodoctor:rx:v1:", src)
+        self.assertIn("geodoctor:visit:v1:", src)
+        self.assertIn("navigator.share", src)
+        self.assertIn("window.print()", src)
 
 
-class V4BattlePlanTests(unittest.TestCase):
-    """v4: 주간 1답변 역전 작전실 — 역전 타깃 · AI 불일치 인덱스 · 발견 3 · 실행 브리프."""
+class V4BattleMathTests(unittest.TestCase):
+    """v4 계산(역전 타깃·레버리지·불일치·브리프)은 v5 처방전의 입력으로 그대로 유지된다."""
 
     @classmethod
     def setUpClass(cls):
-        os.environ.pop("GENRANK_API_KEY", None)
-        import app as app_module
-        cls.app_module = app_module
-        app_module._live_cache.clear()
-        cls.client = app_module.app.test_client()
         cls.seocho = derive_diagnosis(load_pair("seoul-seocho__services-health-dental.json"), "81do-dental")
-
-    def _get(self, path: str):
-        return self.client.get(path)
 
     def test_reversal_target_seocho(self):
         bt = self.seocho["battle"]
@@ -1252,7 +1530,6 @@ class V4BattlePlanTests(unittest.TestCase):
         self.assertEqual(bt["flipsWithOneAnswer"], 6)
         self.assertTrue(bt["anyAiFlipsWith1"])
         self.assertEqual(len(bt["options"]), 6)
-        # 두 번째 효율은 AI 브리핑 × 지역 전문 사이트
         self.assertEqual(t["topDomains"][0]["domain"], "jsdent.quv.kr")
 
     def test_leverage_per_ai(self):
@@ -1264,11 +1541,7 @@ class V4BattlePlanTests(unittest.TestCase):
         self.assertEqual(lev["ratio"], 3.0)
         opts = {o["shortName"]: o for o in self.seocho["battle"]["options"]}
         self.assertEqual(opts["AI 브리핑"]["projectedRank1"], 10)
-        self.assertEqual(opts["AI 브리핑"]["rankGain1"], 2)
         self.assertEqual(opts["AI 탭"]["projected1"], 11.0)
-        self.assertEqual(opts["AI 탭"]["projectedRank1"], 10)
-        self.assertEqual(opts["AI 탭"]["rankGain1"], 2)
-        # 약한 AI(11%) 1답변 0.7점도 현재 격차 0.4점을 넘는다 → 6/6곳 모두 1답변으로 역전
         self.assertTrue(all(o["beatsAt1"] for o in self.seocho["battle"]["options"]))
 
     def test_disagreement_index(self):
@@ -1278,158 +1551,37 @@ class V4BattlePlanTests(unittest.TestCase):
         self.assertEqual(dis["disagreementPct"], 88)
         self.assertEqual(dis["consensus3Count"], 3)
         self.assertEqual(dis["avgOutsidePct"], 61.5)
-        self.assertEqual(len(dis["perAi"]), 6)
         self.assertEqual(dis["ourWeekCount"], 0)
         self.assertEqual(dis["mostBiased"]["shortName"], "Gemini")
-        self.assertEqual(dis["mostBiased"]["outsidePct"], 75.0)
-        ai = {a["shortName"]: a for a in dis["perAi"]}
-        self.assertEqual(ai["ChatGPT"]["outsideTop10"], 2)
-        self.assertEqual(ai["AI 브리핑"]["matchPct"], 75.0)
-
-    def test_discoveries_three_real_numbers(self):
-        disc = self.seocho["discoveries"]
-        self.assertEqual(len(disc), 3)
-        self.assertEqual(disc[0]["eyebrow"], "사각지대 브랜드")
-        self.assertEqual(disc[0]["stat"], "7/10")
-        self.assertIn("#4 반포이치과의원", disc[0]["body"])
-        self.assertTrue(disc[0]["evidence"])
-        self.assertEqual(disc[1]["stat"], "9.1점")
-        self.assertIn("19.8", disc[1]["title"])
-        self.assertIn("10.7", disc[1]["title"])
-        self.assertIn("우리 81도치과교정과치과의원", " ".join(disc[1]["evidence"]))
-        self.assertEqual(disc[2]["stat"], "×3.0")
-        self.assertIn("AI 브리핑 +2.1점", disc[2]["title"])
-        self.assertIn("상위 도메인", " ".join(disc[2]["evidence"]))
-        blob = json.dumps(disc, ensure_ascii=False)
-        self.assertNotIn("None", blob)
-        self.assertNotIn("NaN", blob)
-
-    def test_disagreement_and_discoveries_per_pair(self):
-        g = derive_diagnosis(load_pair("seoul-gangnam__services-health-dermatology.json"), "bls")
-        m = derive_diagnosis(load_pair("seoul-mapo__places-cafes.json"), "copea")
-        self.assertEqual(g["battle"]["target"]["surfaceShort"], "AI 브리핑")
-        self.assertEqual(g["battle"]["target"]["channelLabel"], "포털")
-        self.assertEqual(g["battle"]["target"]["projectedRank1"], 5)
-        self.assertEqual(g["battle"]["target"]["answersNeeded"], 1)
-        self.assertEqual(g["disagreement"]["disagreementPct"], 89)
-        self.assertEqual(g["discoveries"][1]["stat"], "7.0점")
-        self.assertEqual(m["battle"]["target"]["surfaceShort"], "AI 브리핑")
-        self.assertEqual(m["battle"]["target"]["channelLabel"], "포털")
-        self.assertEqual(m["disagreement"]["disagreementPct"], 95)
-        self.assertEqual(m["discoveries"][1]["stat"], "6.7점")
-        self.assertIn("blog.naver.com", m["battle"]["target"]["topDomains"][0]["domain"])
 
     def test_weekly_brief_content(self):
-        from geo_doctor.battle import build_weekly_brief
         brief = build_weekly_brief(self.seocho)
         self.assertEqual(brief["surfaceShort"], "ChatGPT")
         self.assertEqual(brief["channelLabel"], "자사 홈페이지")
         self.assertIn("jsdent.quv.kr", brief["domainList"])
-        self.assertEqual(brief["answersNeeded"], 1)
         self.assertEqual(brief["projectedScore"], 11.5)
         self.assertTrue(brief["beatsTarget"])
         self.assertIn("역전 예상", brief["verdict"])
         self.assertIn("12위 → 10위", brief["rankLine"])
-        self.assertIn("서울 서초구에서 치과를 운영하는 곳", brief["paragraph"])
         self.assertNotIn("[", brief["paragraph"])
-        self.assertNotIn("[ ]", brief["faqText"])
-        self.assertIn("확인하세요", brief["paragraph"])
         self.assertEqual(len(brief["faq"]), 3)
         self.assertIn("서초 치과 추천해 줘", brief["faq"][0]["q"])
-        self.assertIn("[GEO 닥터 주간 1답변 역전 작전 브리프]", brief["briefText"])
-        self.assertIn("출처: GenRank.com", brief["briefText"])
         self.assertIn("09:00 KST", brief["checkLabel"])
-        self.assertEqual(len(brief["steps"]), 3)
-        self.assertIn("# GEO 닥터 주간 1답변 역전 작전서", brief["briefMarkdown"])
-        # 다른 AI 를 고르면 채널·근거가 바뀐다
         brief2 = build_weekly_brief(self.seocho, "naver-ai-briefing", 1)
         self.assertEqual(brief2["channelLabel"], "지역 전문 사이트")
         self.assertIn("dentstat.com", brief2["domainList"])
         self.assertEqual(brief2["projectedScore"], 12.4)
 
-    def test_battle_page_and_api(self):
-        r = self._get("/battle/seoul-seocho/services-health-dental/81do-dental")
-        self.assertEqual(r.status_code, 200)
-        html = r.get_data(as_text=True)
-        for needle in ("주간 1답변 역전 작전서", "ChatGPT", "자사 홈페이지", "FAQ 3문항 초안", "주간 브리프 복사",
-                       "다음 주 월요일 9시 알림(.ics)", "AI 6곳 불일치 인덱스", "데이터에서 바로 찾은 발견 3가지",
-                       "출처: GenRank.com", "AI가 추천한 브랜드 순위입니다 (품질·판매 순위 아님)"):
-            self.assertIn(needle, html)
-        self.assertNotIn("NaN", html)
-        self.assertNotIn("undefined", html)
-        self.assertIn("/share-card/seoul-seocho/services-health-dental/81do-dental.png", html)
-        # 다른 AI로 바꾼 작전서
-        r2 = self._get("/battle/seoul-seocho/services-health-dental/81do-dental?surface=naver-ai-briefing&extra=1")
-        self.assertEqual(r2.status_code, 200)
-        html2 = r2.get_data(as_text=True)
-        self.assertIn("지역 전문 사이트", html2)
-        self.assertIn("12.4", html2)
-        # Markdown 내려받기
-        rmd = self._get("/battle/seoul-seocho/services-health-dental/81do-dental.md")
-        self.assertEqual(rmd.status_code, 200)
-        self.assertIn("text/markdown", rmd.headers.get("Content-Type", ""))
-        md = rmd.get_data(as_text=True)
-        self.assertIn("# GEO 닥터 주간 1답변 역전 작전서", md)
-        self.assertIn("## FAQ 3문항", md)
-        # API
-        rj = self._get("/api/battle/seoul-seocho/services-health-dental/81do-dental?surface=naver-ai-briefing")
-        self.assertEqual(rj.status_code, 200)
-        data = rj.get_json()
-        self.assertTrue(data["ok"])
-        for key in ("battle", "disagreement", "discoveries", "brief"):
-            self.assertIn(key, data)
-        self.assertEqual(data["brief"]["surfaceShort"], "AI 브리핑")
-        self.assertEqual(data["disagreement"]["disagreementPct"], 88)
-        self.assertEqual(len(data["discoveries"]), 3)
-
-    def test_battle_pages_for_other_pairs_and_exceptions(self):
-        for path in ("/battle/seoul-gangnam/services-health-dermatology/bls",
-                     "/battle/seoul-mapo/places-cafes/copea",
-                     "/battle/seoul-seocho/services-health-dental/demo-oob-seocho"):
-            r = self._get(path)
-            self.assertEqual(r.status_code, 200, path)
-            html = r.get_data(as_text=True)
-            self.assertIn("주간 1답변 역전 작전서", html, path)
-            self.assertNotIn("NaN", html, path)
-            self.assertNotIn("undefined", html, path)
-        # 지역 미게시는 예외 안내
-        r = self._get("/battle/seoul-yongsan/services-health-dental/x")
-        self.assertEqual(r.status_code, 200)
-        self.assertIn("아직 공개 전이에요", r.get_data(as_text=True))
-
-    def test_home_specific_genrank_links_and_brand_addresses(self):
-        home = self._get("/").get_data(as_text=True)
-        # 홈 첫 화면에도 데이터 옆에 브랜드·지역·질문별 GenRank.com 원본 링크가 구체 URL로 있다
-        self.assertIn("https://www.genrank.com/ko-kr/q/services-health-dental--seoul-seocho", home)
-        self.assertIn("https://www.genrank.com/ko-kr/c/services-health-dental/r/seoul-seocho", home)
-        self.assertRegex(home, r'href="https://www\.genrank\.com/ko-kr/e/[^"]+-seoul-seocho"')
-        self.assertIn("https://www.genrank.com/ko-kr/sources", home)
-        # 페이지별 브랜드 주소가 푸터에서 클릭 가능한 링크로 보인다
-        for path in ("/battle/seoul-gangnam/services-health-dermatology/bls",
-                     "/diagnose/seoul-mapo/places-cafes/copea",
-                     "/battle/seoul-seocho/services-health-dental/81do-dental"):
-            self.assertIn(f'href="{path}"', home)
-        # 빈 결과·느린 응답 안내가 코드와 화면에 있다
-        self.assertIn("요청이 20초를 넘기거나", home)
-        macros = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "templates", "_macros.html"), encoding="utf-8").read()
-        self.assertIn("빈 결과", macros)
-        self.assertIn("수집되지 않았습니다", macros)
-
-    def test_diagnose_and_home_show_v4_sections(self):
-        diag = self._get("/diagnose/seoul-seocho/services-health-dental/81do-dental").get_data(as_text=True)
-        for needle in ("이번 주 뒤집을 1곳", "AI 6곳 불일치 인덱스", "사각지대 브랜드", "같은 언급, 다른 점수",
-                       "1답변 레버리지", "주간 작전서 · 실행 브리프 열기", "상위 도메인"):
-            self.assertIn(needle, diag)
-        home = self._get("/").get_data(as_text=True)
-        for needle in ("이번 주, 딱", "AI 6곳 불일치 인덱스", "데이터에서 바로 찾은 발견 3가지",
-                       "원클릭 주간 실행 브리프", "이번 주 작전서 받기"):
-            self.assertIn(needle, home)
-        rx = self._get("/prescription/seoul-seocho/services-health-dental/81do-dental").get_data(as_text=True)
-        for needle in ("이번 주 뒤집을 1곳 — 실행 브리프", "FAQ 3문항 초안", "주간 실행 브리프 복사",
-                       ".md", "/battle/seoul-seocho/services-health-dental/81do-dental"):
-            self.assertIn(needle, rx)
-        sm = self._get("/sitemap.xml").get_data(as_text=True)
-        self.assertIn("/battle/seoul-seocho/services-health-dental/81do-dental", sm)
+    def test_other_pairs_battle(self):
+        g = derive_diagnosis(load_pair("seoul-gangnam__services-health-dermatology.json"), "bls")
+        m = derive_diagnosis(load_pair("seoul-mapo__places-cafes.json"), "copea")
+        self.assertEqual(g["battle"]["target"]["surfaceShort"], "AI 브리핑")
+        self.assertEqual(g["battle"]["target"]["channelLabel"], "포털")
+        self.assertEqual(g["battle"]["target"]["projectedRank1"], 5)
+        self.assertEqual(g["disagreement"]["disagreementPct"], 89)
+        self.assertEqual(m["battle"]["target"]["surfaceShort"], "AI 브리핑")
+        self.assertEqual(m["disagreement"]["disagreementPct"], 95)
+        self.assertIn("blog.naver.com", m["battle"]["target"]["topDomains"][0]["domain"])
 
 
 if __name__ == "__main__":

@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}질문 «{{ q.text }}» — AI 6곳 답변과 이번 주 처방 | GEO 닥터{% endblock %}
+{% block container_class %}container-question{% endblock %}
+{% block content %}
+<nav class="crumbs" aria-label="위치"><a href="{{ url_for('home') }}">← 이번 주 처방전</a></nav>
+<header class="q-head">
+  <span class="mono-label">GenRank 질문 · 측정 주 {{ snap.weekLabel }} ({{ snap.weekStart }})</span>
+  <h1 class="q-title">«{{ q.text }}»</h1>
+  <p class="q-meta">{{ snap.region.fullName or snap.region.nameKo }} · {{ snap.category.nameKo }} · 이번 주 AI {{ snap.responses|length }}곳 응답 · 후보 브랜드 {{ snap.districtTotal or '—' }}곳
+    {% if q.gate %} · {{ q.gate.weeks or '—' }}주 측정{% if q.gate.modelsAgreeing %} · {{ q.gate.modelsAgreeing }}개 AI 합의{% endif %}{% endif %}</p>
+  <p class="q-actions">
+    <a class="btn btn-primary" href="{{ url_for('rx', region=snap.region.id, category=snap.category.key, brand=(primary or {}).get('id')) }}">이 질문의 이번 주 처방전 보기 →</a>
+    <a class="btn btn-ghost" href="{{ links.question }}" target="_blank" rel="noopener">GenRank.com 질문 원본 ↗</a>
+    <a class="btn btn-ghost" href="{{ links.regionCategory }}" target="_blank" rel="noopener">지역×업종 결과 ↗</a>
+    <a class="btn btn-ghost" href="{{ links.category }}" target="_blank" rel="noopener">카테고리 페이지 ↗</a>
+    {% if links.brand %}<a class="btn btn-ghost" href="{{ links.brand }}" target="_blank" rel="noopener">{{ (primary or {}).get('name', '') }} 브랜드 페이지 ↗</a>{% endif %}
+    <a class="btn btn-ghost" href="{{ links.sources }}" target="_blank" rel="noopener">AI가 인용한 출처 ↗</a>
+  </p>
+</header>
+
+<section class="q-answers" aria-labelledby="q-answers-title">
+  <h2 id="q-answers-title" class="mono-label">이번 주 6개 AI가 이 질문에 부른 곳 (상위 3곳)</h2>
+  <ol class="q-ai-grid">
+    {% for a in answers %}
+    <li class="q-ai-card{% if a.missing %} is-missing{% endif %}">
+      <div class="q-ai-head"><strong>{{ a.shortName }}</strong><span>가중치 {{ a.weightPct|pct0 }}%</span></div>
+      {% if a.entities %}
+      <ol class="q-ai-ents">
+        {% for e in a.entities[:3] %}<li><span class="q-ent-rank">{{ e.rank }}</span> {{ e.name }}</li>{% endfor %}
+      </ol>
+      {% else %}
+      <p class="q-ai-empty">이번 주 응답이 수집되지 않았어요.</p>
+      {% endif %}
+      <p class="q-ai-foot">{{ a.entities|length }}곳 언급{% if our_name and our_name in a.names %} · 우리({{ our_name }}) 등장{% endif %} · 4주 {{ a.mentions4w }}/{{ a.trials4w }}{% if a.missing %} · 우리 누락{% endif %}</p>
+    </li>
+    {% endfor %}
+  </ol>
+</section>
+
+<section class="q-cta card">
+  <h2 class="card-title">이 질문에서 우리 가게는 어떻게 처방되나</h2>
+  <p>질문마다 · 브랜드마다 처방전 주소가 따로 있습니다. 아래 예시를 열거나, 홈에서 내 가게를 고르면 이 질문 기준의 처방전 한 장이 나와요.</p>
+  <p class="q-links">
+    {% for b in brands %}
+    <a class="btn btn-ghost" href="{{ url_for('rx', region=snap.region.id, category=snap.category.key, brand=b.id) }}">{{ b.name }} 처방전</a>
+    {% endfor %}
+    <a class="btn btn-primary" href="{{ url_for('home') }}#rx-form">내 가게로 받기</a>
+  </p>
+</section>
+{% endblock %}

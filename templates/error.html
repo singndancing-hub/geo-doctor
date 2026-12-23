@@ -2,13 +2,10 @@
 {% block title %}{{ title }} | GEO 닥터{% endblock %}
 {% block container_class %}container-share{% endblock %}
 {% block content %}
-<div class="topbar">
-  <a class="back-link" href="{{ url_for('home') }}">‹ 홈</a>
-  <h1 class="topbar-title">진단 안내</h1>
-</div>
+<nav class="crumbs" aria-label="위치"><a href="{{ url_for('home') }}">← 이번 주 처방전</a></nav>
 <section class="card error-card" role="alert">
   <span class="error-code">{{ code }}</span>
-  <h2 class="error-title">{{ title }}</h2>
+  <h1 class="error-title">{{ title }}</h1>
   <p class="error-message">{{ message }}</p>
   <div class="error-actions">
     <a class="btn btn-primary" href="{{ url_for('home') }}">홈으로 돌아가기</a>
