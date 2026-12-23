@@ -2,7 +2,7 @@
 {% set sel = rx.selected %}
 {% set s = rx.schedule %}
 <article class="rx-sheet" data-rx-root data-selected="{{ rx.selectedKey }}"{% if is_example %} data-example="1"{% endif %} aria-labelledby="rx-headline">
-  {% if is_example %}<p class="rx-example-tag">예시 처방전 — 저장본 2026-52 기준 · 내 가게 처방전은 아래에서 받아요</p>{% endif %}
+  {% if is_example %}<p class="rx-example-tag">예시 처방전 — 저장본 2026-52 기준 · 내 가게 처방전은 위에서 받아요</p>{% endif %}
   <header class="rx-masthead">
     <span class="rx-mast-l">GEO 닥터 · 이번 주 AI 입소문 처방전</span>
     <span class="rx-mast-r">제 {{ rx.no }}호 · 측정 주 {{ rx.weekLabel }} ({{ rx.weekStart }})</span>
@@ -21,6 +21,13 @@
 
   <p class="rx-dose-line">문단 3줄 + FAQ 3문항을 <strong id="rx-dose-channel">{{ sel.channelDisplay }}</strong>(<span class="mono-inline" id="rx-dose-domain">{{ sel.domainList }}</span>)에 그대로 올려 주세요.</p>
   <p class="rx-diagnosis" id="rx-diagnosis">{{ rx.diagnosisLine }}</p>
+  <p class="rx-gr-row" aria-label="이 수치가 나온 GenRank.com 원본 페이지">
+    <span class="mono-label">원본</span>
+    {% if rx.links.question %}<a class="gr-link gr-link-mini" href="{{ rx.links.question }}" target="_blank" rel="noopener">질문 «{{ rx.question.text }}» ↗</a>{% endif %}
+    {% if rx.links.brand %}<a class="gr-link gr-link-mini" href="{{ rx.links.brand }}" target="_blank" rel="noopener">{{ rx.brand.name }} 페이지 ↗</a>{% endif %}
+    {% if rx.links.regionCategory %}<a class="gr-link gr-link-mini" href="{{ rx.links.regionCategory }}" target="_blank" rel="noopener">{{ rx.region.nameKo }} {{ rx.category.nameKo }} 결과 ↗</a>{% endif %}
+    {% if rx.links.sources %}<a class="gr-link gr-link-mini" href="{{ rx.links.sources }}" target="_blank" rel="noopener">인용 출처 ↗</a>{% endif %}
+  </p>
 
   <dl class="rx-why" aria-label="처방 근거 숫자 3개">
     <div><dt>지금</dt><dd><strong>{{ rx.brand.rankLabel }}</strong> · {{ rx.brand.scoreLabel }}점<small id="rx-why-ours">4주 {{ rx.brand.mentions4w }}/{{ rx.brand.trials4w }} ({{ rx.brand.mentionRatePct }})</small></dd></div>
@@ -32,7 +39,7 @@
     <h2 id="rx-window-title" class="mono-label">처방 유효기간</h2>
     <p class="rx-dday"><strong>{{ s.ddayLabel }}</strong> · <span>{{ s.deadlineLabel }} {{ s.deadlineTime }}까지 반영</span> · {{ s.remainingLabel }}</p>
     {% if s.holidayNote %}<p class="rx-holiday">{{ s.holidayNote }}</p>{% endif %}
-    <p class="rx-window-note">GenRank 주간 측정은 일요일({{ s.measureLabel }}), 결과 공개는 다음 날 {{ s.checkLabel }}예요. 그 전에 반영해야 다음 측정에 잡혀요.</p>
+    <p class="rx-window-note">GenRank 주간 측정은 일요일({{ s.measureLabel }}), 결과 공개는 다음 날 {{ s.checkLabel }}예요. 그 전에 반영해야 다음 측정에 잡혀요. <a class="gr-link gr-link-mini" href="{{ rx.links.methodology }}" target="_blank" rel="noopener">측정 일정·방법론 {{ rx.methodologyVersion }} ↗</a></p>
   </section>
 
   <section class="rx-med" aria-labelledby="rx-med-title">
@@ -148,6 +155,7 @@
       <button type="button" class="btn btn-ghost" id="rx-share-btn">공유</button>
     </div>
     <p class="rx-foot-source">출처: GenRank.com · 측정 주 {{ rx.weekLabel }} ({{ rx.weekStart }}) · 방법론 {{ rx.methodologyVersion }} · 질문 «{{ rx.question.text }}»</p>
+    <p class="rx-foot-fallback">응답이 늦어지면 8초 뒤 ‘저장본으로 먼저 보기’가 나타나고, 요청이 20초를 넘기거나 API 오류가 나면 마지막으로 저장한 실측 스냅샷(디스크 저장본)으로 보여 드리며 위쪽 배너로 알려 드려요.</p>
     <p class="rx-foot-fine"><strong>AI가 추천한 브랜드 순위입니다 (품질·판매 순위 아님)</strong> · 복약 체크·방문 기록은 이 브라우저에만 저장되고 서버로 보내지 않습니다.</p>
   </footer>
 </article>

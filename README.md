@@ -1,6 +1,6 @@
-# GEO 닥터 — 이번 주 AI 입소문 처방전 (v5)
+# GEO 닥터 — 이번 주 AI 입소문 처방전 (v5.1)
 
-> 「GenRank.com 개발·영상 공모전 2027」 개발 트랙 (참가번호 0227) · **v5 (2026-12-23)** · `appVersion 2026-12-23.1`
+> 「GenRank.com 개발·영상 공모전 2027」 개발 트랙 (참가번호 0227) · **v5.1 (2026-12-23)** · `appVersion 2026-12-23.2` · `uiVersion v5.1-prescription`
 > 측정 주 **2026-52 (2026-12-20)** · 방법론 **v7.2** · 데이터 **출처: GenRank.com**
 
 **라이브 배포 → [https://web-production-114459f0.up.railway.app](https://web-production-114459f0.up.railway.app)** (로그인 없이 바로 사용 · Railway `GENRANK_API_KEY` 주입 → **실데이터 live 모드**)
@@ -20,7 +20,7 @@ GEO 닥터는 **순위표·차트·대시보드를 보여 주는 대신, 이번 
 - **실제 호출하는 GenRank.com API v2 경로** (Base `https://www.genrank.com/api/v2`, 서버 전용 `Authorization: Bearer $GENRANK_API_KEY`):
   `GET /models?scope=regional` · `GET /regions` · `GET /categories/{key}` · `GET /categories/{key}/questions?region_id={uuid}` · `GET /questions/{slug}/results?region_id={uuid}&week=` · `GET /questions/{slug}/history?region_id={uuid}&weeks=5[&entity=]` · `GET /entities/search?q=&region_id={uuid}` · `GET /entities/{id}/overview?region_id={uuid}` · `GET /categories/{key}/citations?limit=50&urls=0` · `GET /categories/{key}/matrix?limit=10` · `GET /methodology`
 - **페이지 주소(역할마다 따로 열리는 주소)**:
-  - 홈 `/` — 예시 처방전 한 장 + “내 가게 처방전 받기” 입력 폼
+  - 홈 `/` — 한 줄 소개 + “내 가게 처방전 받기” 입력 폼(지역·업종·브랜드 3선택) + 예시 처방전 한 장
   - 처방전 `/rx/{region}/{category}/{brand}` — 예: `/rx/seoul-seocho/services-health-dental/81do-dental` · `/rx/seoul-gangnam/services-health-dermatology/bls` · `/rx/seoul-mapo/places-cafes/copea`
   - 처방전 메모 `/rx/{region}/{category}/{brand}.md` (`text/markdown`)
   - **질문** `/q/{region}/{category}` — 예: `/q/seoul-seocho/services-health-dental` («서초 치과 추천해 줘» 에 6개 AI가 부른 상위 3곳)
@@ -30,7 +30,8 @@ GEO 닥터는 **순위표·차트·대시보드를 보여 주는 대신, 이번 
   - 옛 주소 `/diagnose/…` `/prescription/…` `/battle/…` `/share/…` 는 `/rx/…` 로 **301 이동**
 - **페이지별 메타**: 홈·처방전·질문·업종마다 `<title>`·`<meta name="description">`이 그 화면의 값(5개 화면 전부 다름). `og:image`는 홈 `/og-image.png`, 처방전은 그 브랜드의 처방전 카드 PNG `/share-card/{region}/{category}/{brand}.png`(1200×630). 모든 페이지에 `canonical`·`twitter:card=summary_large_image`·JSON-LD. 표는 아래 “페이지별 주소·메타” 절.
 - **빈 결과 · 느린 응답 · API 오류**: 응답 0건 → 전용 `templates/empty.html` “아직 이번 주 응답이 수집되지 않았어요 … 0점으로 채우지 않고 빈 결과라고 알려 드려요” (`app.py _snapshot_is_empty`, 테스트 `test_empty_result_snapshot_renders_empty_page`) / 느린 응답 → 버튼 “AI 6곳 응답 분석 중… (실데이터 최대 15초)”+`aria-busy`, **8초 뒤** `#form-slow` “응답이 평소보다 느려요 … 저장본으로 보기 →”(`?saved=1`) (`static/js/app.js`) / 20초 초과·API 오류 → 마지막으로 저장해 둔 실측 스냅샷(`data/cache/live`, 5분 TTL) → 없으면 데모 저장본 자동 전환 + 상단 배너 (`app.py _resolve`, `_live_snapshot`).
-- **검증**: 단위 테스트 **81건 OK** · `scripts/verify.py` **99항목 PASS** · Playwright **12화면** 콘솔 에러 0 · 페이지 에러 0 · 가로 오버플로 0 · NaN/undefined 0 · 영문 모델명 0 · 상호작용 **6종** 통과(문진 스위처·AI 스위처·복약 체크 localStorage·복사·재진 비교·홈 폼 이동).
+- **검증**: 단위 테스트 **81건 OK** · `scripts/verify.py` **101항목 PASS** · Playwright **12화면** 콘솔 에러 0 · 페이지 에러 0 · 가로 오버플로 0 · NaN/undefined 0 · 영문 모델명 0 · 상호작용 **6종** 통과(문진 스위처·AI 스위처·복약 체크 localStorage·복사·재진 비교·홈 폼 이동).
+- **첫 화면에서 바로 쓰기(v5.1)**: 홈 첫 화면은 한 줄 소개 → **지역·업종·브랜드 3선택 폼 + ‘이번 주 처방전 받기’ 버튼** → 예시 처방전(그 아래) 순서입니다. 처방전 본문의 ‘원본’ 줄에 GenRank.com 질문·브랜드·지역×업종·인용 출처 링크가 항상 보이고, 꼭지에 느린 응답·저장본 폴백 안내가 있습니다.
 
 ---
 
@@ -91,6 +92,16 @@ GenRank 주간 측정은 **일요일**, 결과 공개는 **다음 날 월요일 
 | 3 | **인용한 집이 추천됐다** | **ChatGPT가 추천한 3곳 중 2곳은 ChatGPT가 인용한 그 가게 페이지의 주인** — `서초엘치과 ← seocholdent.com`, `제이에스(JS)치과 ← jsdent.quv.kr` (라이브 실측은 **3/3**: `서울탑치과병원 ← topimplant.co.kr`) | 같은 응답의 `citations.title`(인용 페이지 제목) ↔ `entities`(추천 목록) 이름 매칭 (`geo_doctor/textmatch.py`) |
 
 - 데이터가 없는 조합(예: 전국 벤치마크가 없는 강남 피부과·마포 카페)은 **‘만장일치의 부재’** — “AI 6곳이 만장일치로 부른 곳은 0곳, 가장 많이 불려도 3~4/6곳” — 로 채워 항상 3장이 됩니다. 10위 자리를 이번 주에 1곳이 부르는 경우(마포)는 “10위 자리를 이번 주 1곳(AI 브리핑)이 부르고 있다”로 표현합니다.
+
+---
+
+## 🆕 v5.1 — 첫 심사평(55.4/80) 직후 보정
+
+| 지적 | 보정 |
+|---|---|
+| “첫 화면은 예시 처방전이고 내 가게 정보를 넣어야 쓸 수 있어 바로 행동하기 어렵다” (사용자와 문제) | 홈 첫 화면을 **리드 → 입력 폼(지역·업종·브랜드 3선택 + ‘이번 주 처방전 받기’ 버튼) → 예시 처방전** 순서로 바꿈. 리드에 ‘매주 월요일 오전 9시, 새 측정 주가 공개된 직후 여는 화면’이라는 구체적 순간을 적음. |
+| “페이지 안의 GenRank.com 링크가 데이터 옆의 개별 브랜드/카테고리 페이지로 확인되지 않는다” (GenRank.com 연결) | 처방전 본문, 진단 한 줄 바로 아래에 **‘원본’ 줄**(질문 «…» 원본 · 브랜드 페이지 · 지역×업종 결과 · 인용 출처)을 항상 보이게 두고, 처방 유효기간에 방법론 v7.2 링크를 답. (접힌 ‘처방 근거’ 안에도 그대로 유지) |
+| “느린 응답과 실패를 화면에서 알리는 처리가 확인되지 않는다” (안정성) | 처방전 꼭지에 “응답이 늦어지면 8초 뒤 ‘저장본으로 먼저 보기’ … 20초를 넘기거나 API 오류가 나면 디스크 저장본으로 보여 드리며 위쪽 배너로 알려 드려요” 문구를 서버 렌더로 추가. |
 
 ---
 
@@ -168,12 +179,12 @@ pip install -r requirements.txt
 python3 app.py                                          # http://127.0.0.1:5000 (키 없으면 데모)
 python3 -m unittest discover -s tests -v                # 81 tests OK
 python3 scripts/screenshots.py http://127.0.0.1:5000    # Playwright 12화면 + 상호작용 6종 → verify_screens.json
-python3 scripts/verify.py http://127.0.0.1:5000         # 99 checks PASS → verify_report.json
+python3 scripts/verify.py http://127.0.0.1:5000         # 101 checks PASS → verify_report.json
 python3 scripts/design_audit.py                         # 디자인 감사 → docs/design_audit.json
 ```
 
 - **단위 테스트 81건**: 손계산 검산(서초 치과 12위·10.3점·4/24=16.7%·0.4점 차 등), 라이브 빌더(가짜 API 응답: UUID `region_id`, `serpapi/*` 모델 id, `cells_4w` 패널 6개만, 점수 반올림), 429 재시도·ETag 캐시, 캐시 키 정규화, **v5 처방전**(schedule 공휴일·롤오버, 문진 채널 4종 후보, AI 지정, 발견 3종·폴백, copyText/markdown), 화면 렌더(처방전 구성·문진·빈 결과·301 이동·질문/업종 페이지·메타), 라이브 모드(디스크 캐시 재사용/갱신, 저장본 폴백, `?saved=1`), v4 계산 유지.
-- **`scripts/verify.py` 99항목**: 헬스·인덱스·손계산(16)·예외 상태·`/api/rx`(처방·진단 한 줄·일정·복약·발견·문진·채널/AI 전환)·HTML 11화면·.md/.ics/공유 카드/OG/sitemap·v5 화면 구성(대시보드 어휘 0, 체크박스 3, 문진 5, AI 6, rx-data 후보 11)·SEO/GenRank 링크·301 이동·영문 모델명 0·디자인 정적 검사(그라데이션/그림자/유리/색 띠/이모지 0)·보안(키 노출 0, .gitignore)·프롬프트 인젝션 문구 0·단위 테스트·브라우저 결과 결합.
+- **`scripts/verify.py` 101항목**: 헬스·인덱스·손계산(16)·예외 상태·`/api/rx`(처방·진단 한 줄·일정·복약·발견·문진·채널/AI 전환)·HTML 11화면·.md/.ics/공유 카드/OG/sitemap·v5 화면 구성(대시보드 어휘 0, 체크박스 3, 문진 5, AI 6, rx-data 후보 11)·SEO/GenRank 링크·301 이동·영문 모델명 0·디자인 정적 검사(그라데이션/그림자/유리/색 띠/이모지 0)·보안(키 노출 0, .gitignore)·프롬프트 인젝션 문구 0·단위 테스트·브라우저 결과 결합.
 - **브라우저(Playwright Chromium)**: 12화면(390×844 · 1440×900) 콘솔 에러 0 · 페이지 에러 0 · 가로 오버플로 0 · NaN/undefined 0 · 영문 모델명 0. 상호작용 6종: ① 홈 예시 칩 → 강남 피부과 → CTA → `/rx/…` ② 홈 지역 시트 검색 ③ **문진 칩 ‘블로그·카페’ → 제목·문단·복사문·URL 이 AI 브리핑 × 블로그·카페로 즉시 변경** ④ AI 칩 → 지역 전문 사이트 ⑤ **복약 체크 → 새로고침 후에도 1/3 유지(localStorage)** ⑥ 처방전 전체 복사 + **재진 비교 문구(지난 방문 2026-51 대비)**.
 
 ---
@@ -205,7 +216,7 @@ tests/test_geo_doctor.py     # 81 tests
 screenshots/                 # 로컬 실측 캡처 12화면 + 공유 카드 2종
 ```
 
-Docker: `docker build -t geo-doctor . && docker run -p 8000:8000 -e GENRANK_API_KEY=... geo-doctor` · 헬스체크 `GET /api/health` (`mode: "live"|"demo"`, `appVersion: "2026-12-23.1"`, `uiVersion: "v5-prescription"`).
+Docker: `docker build -t geo-doctor . && docker run -p 8000:8000 -e GENRANK_API_KEY=... geo-doctor` · 헬스체크 `GET /api/health` (`mode: "live"|"demo"`, `appVersion: "2026-12-23.2"`, `uiVersion: "v5.1-prescription"`).
 
 ---
 

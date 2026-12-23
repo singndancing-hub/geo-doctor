@@ -7,16 +7,14 @@
 <aside class="home-lead" aria-label="서비스 소개">
   <p class="lead-kicker">AI 입소문 처방전 · GEO 닥터</p>
   <h2 class="lead-title">AI 6곳의 추천은 매주 월요일 바뀝니다. 이번 주에 쓸 처방전은 <em>딱 한 장</em>.</h2>
-  <p class="lead-sub">순위표나 대시보드 대신, 사장님이 이번 주에 할 수 있는 <strong>한 가지</strong>를 처방전으로 씁니다 — 어디에, 무엇을, 언제까지. 반영한 뒤 다음 주 측정에서 그 AI가 우리를 불렀는지 확인하는 <strong>재진</strong>까지 한 장에 이어져요.</p>
-  <p class="lead-actions"><a class="btn btn-primary" href="#rx-form">내 가게 처방전 받기 ↓</a><span class="lead-note">아래는 서울 서초구 치과 81도치과교정과치과의원의 예시 처방전(2026-52 저장본)이에요.</span></p>
+  <p class="lead-sub">서초구 치과·동네 가게 사장이 <strong>매주 월요일 오전 9시, 새 측정 주가 공개된 직후</strong> 여는 화면이에요. 3가지만 고르면 <strong>처방 1가지·복약 3단계·마감 D-day</strong>가 처방전 한 장으로 바로 나옵니다.</p>
+  <p class="lead-actions"><a class="btn btn-primary" href="#rx-form">내 가게 처방전 받기 ↓</a><span class="lead-note">아래 3가지만 고르면 돼요 · 예시 처방전은 그 아래에 있어요.</span></p>
 </aside>
-
-{{ rx_sheet(home_rx, calendar_url=home_calendar_url, md_url=home_md_url, is_example=true) }}
 
 <section class="card form-card" id="rx-form" aria-labelledby="form-title">
   <div class="form-head-row">
     <div>
-      <span class="mono-label">내 가게 처방전 받기</span>
+      <span class="mono-label">내 가게 처방전 받기 · 바로 쓰기</span>
       <h2 id="form-title" class="card-title">지역 · 업종 · 브랜드 3가지만 고르면 이번 주 처방전 한 장이 나와요</h2>
     </div>
     <span class="time-hint">매주 월요일 갱신 · 약 10초</span>
@@ -77,9 +75,12 @@
         지역 미게시 예시
       </a>
     </div>
-    <p class="examples-note">칩을 누르면 조건이 채워지고, 위 버튼으로 바로 이번 주 처방전을 볼 수 있어요.</p>
+    <p class="examples-note">칩을 누르면 조건이 채워지고, 위 ‘이번 주 처방전 받기’ 버튼으로 바로 열려요.</p>
   </div>
 </section>
+
+<p class="example-lead mono-label" id="example-lead">이렇게 나와요 — 예시 처방전 · 서울 서초구 치과 81도치과교정과치과의원 (2026-52 저장본)</p>
+{{ rx_sheet(home_rx, calendar_url=home_calendar_url, md_url=home_md_url, is_example=true) }}
 
 <section class="home-explain" aria-labelledby="explain-title">
   <h2 id="explain-title" class="mono-label">처방전이 만들어지는 순서</h2>

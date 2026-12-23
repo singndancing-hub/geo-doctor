@@ -1160,6 +1160,18 @@ class PageRenderTestsV5(unittest.TestCase):
         self.assertIn("https://www.genrank.com/ko-kr/c/services-health-dental/r/seoul-seocho", html)
         self.assertRegex(html, r'href="https://www\.genrank\.com/ko-kr/e/[^"]+-seoul-seocho"')
         self.assertIn("https://www.genrank.com/ko-kr/sources", html)
+        # v5.1: 원본 링크가 접힌 ‘처방 근거’ 밖 처방전 본문에 보이게 있다
+        gr_row = re.search(r'<p class="rx-gr-row".*?</p>', html, re.S).group(0)
+        self.assertIn("https://www.genrank.com/ko-kr/q/services-health-dental--seoul-seocho", gr_row)
+        self.assertIn("https://www.genrank.com/ko-kr/c/services-health-dental/r/seoul-seocho", gr_row)
+        self.assertIn("https://www.genrank.com/ko-kr/sources", gr_row)
+        self.assertRegex(gr_row, r'href="https://www\.genrank\.com/ko-kr/e/[^"]+-seoul-seocho"')
+        self.assertIn("https://www.genrank.com/methodology", html)
+        # v5.1: 홈 첫 화면은 폼이 예시 처방전보다 먼저 온다
+        home = self._get("/")
+        self.assertTrue(home.index('id="rx-form"') < home.index('data-example="1"'))
+        self.assertIn("매주 월요일 오전 9시, 새 측정 주가 공개된 직후", home)
+        self.assertIn("응답이 늦어지면 8초 뒤", html)
 
     def test_rx_channel_and_ai_query_change_prescription(self):
         base = self._get("/rx/seoul-seocho/services-health-dental/81do-dental")

@@ -1,5 +1,5 @@
 {
-  "base_url": "http://127.0.0.1:5056",
+  "base_url": "http://127.0.0.1:5058",
   "pages": {
     "01_home_mobile": {
       "path": "/",
@@ -283,7 +283,7 @@
       "ok": true,
       "brand_field": "BLS의원 본점",
       "category_field": "피부과",
-      "url_after": "http://127.0.0.1:5056/rx/seoul-gangnam/services-health-dermatology/bls",
+      "url_after": "http://127.0.0.1:5058/rx/seoul-gangnam/services-health-dermatology/bls",
       "console_errors": []
     },
     "home_region_sheet": {
@@ -299,7 +299,7 @@
       "before_channel": "자사 홈페이지",
       "after_headline": "AI 브리핑에 블로그·카페 문단 3줄",
       "after_domain": "blog.naver.com",
-      "after_url": "http://127.0.0.1:5056/rx/seoul-seocho/services-health-dental/81do-dental?can=portal",
+      "after_url": "http://127.0.0.1:5058/rx/seoul-seocho/services-health-dental/81do-dental?can=portal",
       "ai_switch": "AI 브리핑 × 지역 전문 사이트",
       "console_errors": []
     },

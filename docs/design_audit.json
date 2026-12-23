@@ -4,8 +4,8 @@
     "css": "static/css/app.css",
     "templates": "templates/*.html (9개)"
   },
-  "cssBytes": 23865,
-  "cssLines": 350,
+  "cssBytes": 24218,
+  "cssLines": 354,
   "palette": {
     "--paper": "#F6F3EA",
     "--paper-2": "#FDFBF5",
@@ -140,6 +140,7 @@
       22.0,
       23.0,
       24.0,
+      25.0,
       26.0,
       28.0,
       30.0,
@@ -206,8 +207,12 @@
       "position": 18
     },
     {
-      "label": "CTA '내 가게 처방전 받기 ↓'",
-      "position": 795
+      "label": "입력 폼(rx-form)",
+      "position": 915
+    },
+    {
+      "label": "CTA '이번 주 처방전 받기 →'",
+      "position": 3382
     },
     {
       "label": "예시 처방전(rx-sheet)",
@@ -232,10 +237,6 @@
     {
       "label": "문진",
       "position": -1
-    },
-    {
-      "label": "입력 폼",
-      "position": 1035
     }
   ],
   "responsive": {

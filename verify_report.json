@@ -1,11 +1,11 @@
 {
   "reportTitle": "GEO 닥터 v5 — 이번 주 AI 입소문 처방전 검증 리포트",
-  "generatedAt": "2026-12-23T09:34:06+09:00",
+  "generatedAt": "2026-12-23T09:44:50+09:00",
   "app": {
     "name": "GEO 닥터 (AI 입소문 처방전)",
-    "ui": "v5-prescription",
+    "ui": "v5.1-prescription",
     "stack": "Python 3.12 · Flask 3 · Jinja2 · Vanilla JS/CSS · Pillow(PNG 카드)",
-    "baseUrl": "http://127.0.0.1:5056",
+    "baseUrl": "http://127.0.0.1:5058",
     "week": "2026-52",
     "weekStart": "2026-12-20",
     "methodologyVersion": "v7.2",
@@ -19,8 +19,8 @@
     "pillow": "13.0.0"
   },
   "summary": {
-    "total": 99,
-    "passed": 99,
+    "total": 101,
+    "passed": 101,
     "failed": 0,
     "allPassed": true
   },
@@ -59,10 +59,10 @@
     },
     {
       "id": "health.app_version",
-      "name": "appVersion 2026-12-23.1 · uiVersion v5-prescription",
+      "name": "appVersion 2026-12-23.2 · uiVersion v5.1-prescription",
       "pass": true,
-      "expected": "2026-12-23.1 / v5-prescription",
-      "actual": "2026-12-23.1 / v5-prescription",
+      "expected": "2026-12-23.2 / v5.1-prescription",
+      "actual": "2026-12-23.2 / v5.1-prescription",
       "evidence": ""
     },
     {
@@ -715,10 +715,15 @@
     },
     {
       "id": "v5.home_first_screen",
-      "name": "홈 첫 화면: 한 줄 소개 → '내 가게 처방전 받기' CTA → 예시 처방전(예시 태그) → 입력 폼 순서",
+      "name": "홈 첫 화면: 한 줄 소개 → '내 가게 처방전 받기' 폼(지역·업종·브랜드 3선택+CTA) → 예시 처방전(예시 태그) → 원본 링크 순서 — 첫 화면에서 바로 쓸 수 있다",
       "pass": true,
-      "expected": "lead → CTA → 예시 처방전 → 폼",
-      "actual": "order ok",
+      "expected": "lead → 폼(CTA) → 예시 처방전",
+      "actual": {
+        "lead": 308,
+        "form": 4550,
+        "cta": 7017,
+        "example": 8875
+      },
       "evidence": ""
     },
     {
@@ -726,6 +731,22 @@
       "name": "문진 문구가 '같은 가게라도 쓸 수 있는 채널이 다르면 처방이 달라진다'를 화면에 설명",
       "pass": true,
       "expected": "triage lead text",
+      "actual": "ok",
+      "evidence": ""
+    },
+    {
+      "id": "v5.rx_visible_gr_links",
+      "name": "처방전 본문(접힘 밖)의 ‘원본’ 줄에 GenRank.com 질문·브랜드·지역×업종·인용 출처 링크가 보이게 있다",
+      "pass": true,
+      "expected": "4 links visible + methodology",
+      "actual": "<p class=\"rx-gr-row\" aria-label=\"이 수치가 나온 GenRank.com 원본 페이지\">\n    <span class=\"mono-label\">원본</span>\n    <a class=\"gr-link gr-link-mini\" href=\"https://www.genr",
+      "evidence": ""
+    },
+    {
+      "id": "v5.rx_fallback_note",
+      "name": "처방전 꼭지에 느린 응답·저장본 폴백 안내 문구가 있다",
+      "pass": true,
+      "expected": "fallback note",
       "actual": "ok",
       "evidence": ""
     },
@@ -751,11 +772,11 @@
       "pass": true,
       "expected": "all true",
       "actual": {
-        "home": "http://127.0.0.1:5056/og-image.png",
-        "rx": "http://127.0.0.1:5056/share-card/seoul-seocho/services-health-dental/81do-dental.png",
-        "rx_gangnam": "http://127.0.0.1:5056/share-card/seoul-gangnam/services-health-dermatology/bls.png",
-        "question": "http://127.0.0.1:5056/og-image.png",
-        "category": "http://127.0.0.1:5056/og-image.png"
+        "home": "http://127.0.0.1:5058/og-image.png",
+        "rx": "http://127.0.0.1:5058/share-card/seoul-seocho/services-health-dental/81do-dental.png",
+        "rx_gangnam": "http://127.0.0.1:5058/share-card/seoul-gangnam/services-health-dermatology/bls.png",
+        "question": "http://127.0.0.1:5058/og-image.png",
+        "category": "http://127.0.0.1:5058/og-image.png"
       },
       "evidence": ""
     },
@@ -977,7 +998,7 @@
       "name": "단위 테스트 81건 전체 통과",
       "pass": true,
       "expected": "OK",
-      "actual": "Ran 81 tests in 0.729s / OK",
+      "actual": "Ran 81 tests in 0.682s / OK",
       "evidence": ""
     },
     {
@@ -1083,7 +1104,7 @@
       "test_triage_changes_prescription_for_same_brand (test_geo_doctor.V5RxTests.test_triage_changes_prescription_for_same_brand) ... ok",
       "",
       "----------------------------------------------------------------------",
-      "Ran 81 tests in 0.729s",
+      "Ran 81 tests in 0.682s",
       "",
       "OK"
     ]

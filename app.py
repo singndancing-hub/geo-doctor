@@ -41,7 +41,7 @@ from geo_doctor.share_card import render_share_card
 from geo_doctor.snapshots import SnapshotStore, get_store
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-APP_VERSION = "2026-12-23.1"
+APP_VERSION = "2026-12-23.2"
 OG_IMAGE_PATH = os.path.join(BASE_DIR, "static", "og", "geo-doctor-og-1200x630.png")
 app = Flask(__name__, template_folder=os.path.join(BASE_DIR, "templates"), static_folder=os.path.join(BASE_DIR, "static"))
 app.config["JSON_AS_ASCII"] = False
@@ -584,7 +584,7 @@ def api_health():
         "service": "geo-doctor",
         "source": "GenRank.com",
         "appVersion": APP_VERSION,
-        "uiVersion": "v5-prescription",
+        "uiVersion": "v5.1-prescription",
         "mode": config.mode(),
         "live": config.live_enabled(),
         "apiKeyConfigured": config.live_enabled(),

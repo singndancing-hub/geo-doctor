@@ -76,8 +76,8 @@ def main() -> int:
           "mode=demo, apiKeyConfigured=false", f"mode={health.get('mode')}, apiKeyConfigured={health.get('apiKeyConfigured')}")
     check("health.week", "측정 주 2026-52 (week_start 2026-12-20) · 방법론 v7.2", health.get("weekLabel") == "2026-52" and health.get("weekStart") == "2026-12-20" and health.get("methodologyVersion") == "v7.2",
           "2026-52 / 2026-12-20 / v7.2", f"{health.get('weekLabel')} / {health.get('weekStart')} / {health.get('methodologyVersion')}")
-    check("health.app_version", "appVersion 2026-12-23.1 · uiVersion v5-prescription", health.get("appVersion") == "2026-12-23.1" and health.get("uiVersion") == "v5-prescription",
-          "2026-12-23.1 / v5-prescription", f"{health.get('appVersion')} / {health.get('uiVersion')}")
+    check("health.app_version", "appVersion 2026-12-23.2 · uiVersion v5.1-prescription", health.get("appVersion") == "2026-12-23.2" and health.get("uiVersion") == "v5.1-prescription",
+          "2026-12-23.2 / v5.1-prescription", f"{health.get('appVersion')} / {health.get('uiVersion')}")
     check("health.manifest", "스냅샷 manifest SHA-256 검증", health.get("manifestValid") is True and not health.get("manifestErrors"), True, health.get("manifestValid"))
     check("health.banner", "데모 모드 배너 문구 정확 일치", health.get("banner") == DEMO_BANNER, DEMO_BANNER, health.get("banner"))
     check("health.no_key_value", "health 응답에 API 키 값/키 문자열 없음", ("grk_" not in json.dumps(health)) and ("Bearer" not in json.dumps(health)), "no key material", "ok")
@@ -287,12 +287,23 @@ def main() -> int:
           len(payload.get("candidates") or []) == 11 and all(len(c.get("paragraphLines") or []) == 3 and c.get("copyText", "").startswith("[GEO 닥터 — 이번 주 AI 입소문 처방전]") for c in payload.get("candidates") or [])
           and payload.get("visitKey") == "seoul-seocho|services-health-dental|81do-dental" and (payload.get("baseline") or {}).get("rank") == 12,
           "11 candidates + visitKey + baseline", {"n": len(payload.get("candidates") or []), "visitKey": payload.get("visitKey")})
-    check("v5.home_first_screen", "홈 첫 화면: 한 줄 소개 → '내 가게 처방전 받기' CTA → 예시 처방전(예시 태그) → 입력 폼 순서",
-          home_html.index("AI 6곳의 추천은 매주 월요일 바뀝니다") < home_html.index("내 가게 처방전 받기 ↓") < home_html.index("data-example=\"1\"") < home_html.index('id="rx-form"'),
-          "lead → CTA → 예시 처방전 → 폼", "order ok")
+    check("v5.home_first_screen", "홈 첫 화면: 한 줄 소개 → '내 가게 처방전 받기' 폼(지역·업종·브랜드 3선택+CTA) → 예시 처방전(예시 태그) → 원본 링크 순서 — 첫 화면에서 바로 쓸 수 있다",
+          home_html.index("AI 6곳의 추천은 매주 월요일 바뀝니다") < home_html.index('id="rx-form"') < home_html.index('id="diagnose-cta"') < home_html.index("data-example=\"1\"")
+          and "매주 월요일 오전 9시, 새 측정 주가 공개된 직후" in home_html,
+          "lead → 폼(CTA) → 예시 처방전",
+          {"lead": home_html.index("AI 6곳의 추천은 매주 월요일 바뀝니다"), "form": home_html.index('id="rx-form"'), "cta": home_html.index('id="diagnose-cta"'), "example": home_html.index("data-example=\"1\"")})
     check("v5.triage_explains_same_brand_different_result", "문진 문구가 '같은 가게라도 쓸 수 있는 채널이 다르면 처방이 달라진다'를 화면에 설명",
           "같은 가게라도 쓸 수 있는 채널이 다르면 처방이 달라져요" in rx_html and "같은 가게라도 쓸 수 있는 채널이 다르면 처방이 달라져요" in home_html,
           "triage lead text", "ok")
+    gr_row_m = re.search(r'<p class="rx-gr-row".*?</p>', rx_html, re.S)
+    gr_row = gr_row_m.group(0) if gr_row_m else ""
+    check("v5.rx_visible_gr_links", "처방전 본문(접힘 밖)의 ‘원본’ 줄에 GenRank.com 질문·브랜드·지역×업종·인용 출처 링크가 보이게 있다",
+          "ko-kr/q/services-health-dental--seoul-seocho" in gr_row and "ko-kr/c/services-health-dental/r/seoul-seocho" in gr_row
+          and "ko-kr/sources" in gr_row and re.search(r'ko-kr/e/[^"]+-seoul-seocho', gr_row) is not None
+          and "https://www.genrank.com/methodology" in rx_html,
+          "4 links visible + methodology", gr_row[:160])
+    check("v5.rx_fallback_note", "처방전 꼭지에 느린 응답·저장본 폴백 안내 문구가 있다",
+          "응답이 늦어지면 8초 뒤" in rx_html and "디스크 저장본" in rx_html, "fallback note", "ok")
     js_src = open(os.path.join(ROOT, "static", "js", "app.js"), encoding="utf-8").read()
     check("v5.revisit_and_medicine_storage", "복약 체크·재진 비교·최근 처방전이 localStorage(geodoctor:rx:v1 / visit:v1 / recent:v5)에 저장",
           "geodoctor:rx:v1:" in js_src and "geodoctor:visit:v1:" in js_src and "geodoctor:recent:v5" in js_src and "재진 — 지난 방문" in js_src,
@@ -492,7 +503,7 @@ def main() -> int:
     report = {
         "reportTitle": "GEO 닥터 v5 — 이번 주 AI 입소문 처방전 검증 리포트",
         "generatedAt": datetime.now(KST).isoformat(timespec="seconds"),
-        "app": {"name": "GEO 닥터 (AI 입소문 처방전)", "ui": "v5-prescription", "stack": "Python 3.12 · Flask 3 · Jinja2 · Vanilla JS/CSS · Pillow(PNG 카드)",
+        "app": {"name": "GEO 닥터 (AI 입소문 처방전)", "ui": "v5.1-prescription", "stack": "Python 3.12 · Flask 3 · Jinja2 · Vanilla JS/CSS · Pillow(PNG 카드)",
                 "baseUrl": BASE, "week": "2026-52", "weekStart": "2026-12-20", "methodologyVersion": "v7.2",
                 "source": "GenRank.com", "mode": health.get("mode"), "apiKeyConfigured": health.get("apiKeyConfigured")},
         "environment": {"python": sys.version.split()[0], "flask": _pkg_version("flask"), "pillow": _pkg_version("pillow")},

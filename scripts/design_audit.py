@@ -79,10 +79,11 @@ def main() -> int:
 
     home = tpl.get("home.html", "")
     order = []
-    for label, needle in [("한 줄 소개", "AI 6곳의 추천은 매주 월요일 바뀝니다"), ("CTA '내 가게 처방전 받기 ↓'", "내 가게 처방전 받기 ↓"),
+    for label, needle in [("한 줄 소개", "AI 6곳의 추천은 매주 월요일 바뀝니다"), ("입력 폼(rx-form)", 'id="rx-form"'),
+                          ("CTA '이번 주 처방전 받기 →'", 'id="diagnose-cta"'),
                           ("예시 처방전(rx-sheet)", 'data-example="1"'), ("처방명", "rx-headline"),
                           ("처방 유효기간", "rx-window"), ("복약 3단계", "rx-med-title"), ("약사 메모", "rx-notes-title"),
-                          ("문진", "rx-triage-title"), ("입력 폼", 'id="rx-form"')]:
+                          ("문진", "rx-triage-title")]:
         order.append({"label": label, "position": home.find(needle)})
 
     audit = {

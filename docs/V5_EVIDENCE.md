@@ -48,3 +48,12 @@ v4 의 ‘주간 1답변 역전 작전서’(순위·언급률·불일치·추�
 - 재작성: `app.py`, `templates/base.html`, `templates/home.html`, `templates/unpublished.html`, `templates/error.html`, `static/css/app.css`, `static/js/app.js`, `geo_doctor/share_card.py`, `scripts/verify.py`, `scripts/screenshots.py`, `tests/test_geo_doctor.py`, `README.md`
 - 삭제: `templates/diagnose.html`, `templates/battle.html`, `templates/prescription.html`, `templates/share.html`, `templates/_macros.html`
 - 수정: `geo_doctor/battle.py`(`build_weekly_brief(channel_type=)`), `geo_doctor/derive.py`(인용 유형 보정: 제목이 추천 브랜드면 official), `.gitignore`(data/cache)
+
+## 6. v5 1차 제출 결과와 v5.1 보정 (2026-12-23)
+
+- **v5 1차(커밋 `2e1ba20`) = 55.4 / 80** (v4.1 53.8 → +1.6). 항목별: 독창성 0.8 · 데이터의 새 쓰임 **7.5**(4.8→7.5, 홈페이지·일정 교차 6/6 만점) · 사용자와 문제 3.3(6.7→3.3) · 핵심 기능 9.5(10.0→9.5) · 디자인과 만듦새 **7.0**(4.8→7.0) · 검색 노출 **9.5**(8.5→9.5) · GenRank.com 연결 8.3(9.7→8.3) · 안정성 **9.5**(8.5→9.5). 심사위원: Claude 47 · GPT 43 · Gemini 57 · JEV 57 · Drex 57 · Liquid 72.
+- 심사평에서 바로 고칠 수 있는 세 가지를 v5.1로 보정:
+  1. **사용자와 문제** — “첫 화면은 예시 처방전이고 내 가게 정보를 넣어야 쓸 수 있어 바로 행동하기 어렵다 / 어떤 사장님이 어느 순간 여는지 좁히지 않았다” → 홈 첫 화면 순서를 **리드 → 입력 폼(지역·업종·브랜드 3선택+CTA) → 예시 처방전**으로 바꾸고, 리드에 “서초구 치과·동네 가게 사장이 **매주 월요일 오전 9시, 새 측정 주가 공개된 직후** 여는 화면”이라고 적음.
+  2. **GenRank.com 연결** — “데이터 옆의 개별 브랜드/카테고리 페이지 링크가 확인되지 않는다” → 처방전 본문 진단 한 줄 아래에 **‘원본’ 줄**(질문 «…» 원본 · 브랜드 페이지 · 지역×업종 결과 · 인용 출처)을 항상 보이게 두고, 처방 유효기간에 방법론 v7.2 링크 추가(접힌 ‘처방 근거’ 안 링크도 유지).
+  3. **안정성** — “느린 응답·실패를 화면에서 알리는 처리가 확인되지 않는다” → 처방전 꼭지에 8초 느린 응답 안내·20초 타임아웃·디스크 저장본 폴백 문구를 서버 렌더로 추가.
+- 버전: `appVersion 2026-12-23.2` · `uiVersion v5.1-prescription`. 테스트 81건 OK · verify 101항목 PASS.
